@@ -37,14 +37,14 @@ export default function PublicFooter({ settings }) {
   return (
     <footer
       id="footer"
-      className="relative z-20 bg-[#0B1528] dark:bg-[#050C16] text-white pt-16 pb-12 border-t border-blue-900/40 dark:border-emerald-950/70 select-none transition-colors duration-500 shadow-2xl"
+      className="relative z-20 bg-[#0B1528] dark:bg-[#050C16] text-white pt-16 pb-12 border-t border-blue-900/40 dark:border-blue-950/70 select-none transition-colors duration-500 shadow-2xl"
     >
       <div className="max-w-[1540px] mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-12">
           {/* Brand Info with Official Clean EDUCO Logo */}
           <div className="lg:col-span-4 space-y-4">
             <div className="flex items-center gap-3">
-              <img
+              <img loading="lazy" decoding="async"
                 src="/educo-logo-white.png"
                 alt="EDUCO"
                 className="h-8 sm:h-9 w-auto object-contain"
@@ -124,7 +124,7 @@ export default function PublicFooter({ settings }) {
           {/* Quick Nav Links */}
           <div className="lg:col-span-2 space-y-3">
             <h4 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-blue-500 dark:bg-emerald-400" />
+              <span className="w-2 h-2 rounded-full bg-blue-500 dark:bg-blue-400" />
               <span>Tezkor Bo‘limlar</span>
             </h4>
             <ul className="space-y-2 text-xs sm:text-sm text-gray-300 dark:text-gray-400">
@@ -132,7 +132,7 @@ export default function PublicFooter({ settings }) {
                 <a
                   href="#courses"
                   onClick={(e) => handleNavClick(e, '#courses')}
-                  className="hover:text-blue-400 dark:hover:text-emerald-400 transition-colors"
+                  className="hover:text-blue-400 dark:hover:text-blue-400 transition-colors"
                 >
                   Barcha Kurslar
                 </a>
@@ -141,7 +141,7 @@ export default function PublicFooter({ settings }) {
                 <a
                   href="#subjects"
                   onClick={(e) => handleNavClick(e, '#subjects')}
-                  className="hover:text-blue-400 dark:hover:text-emerald-400 transition-colors"
+                  className="hover:text-blue-400 dark:hover:text-blue-400 transition-colors"
                 >
                   Fanlar & Yo‘nalishlar
                 </a>
@@ -150,7 +150,7 @@ export default function PublicFooter({ settings }) {
                 <a
                   href="#teachers"
                   onClick={(e) => handleNavClick(e, '#teachers')}
-                  className="hover:text-blue-400 dark:hover:text-emerald-400 transition-colors"
+                  className="hover:text-blue-400 dark:hover:text-blue-400 transition-colors"
                 >
                   Ustozlarimiz
                 </a>
@@ -159,7 +159,7 @@ export default function PublicFooter({ settings }) {
                 <a
                   href="#gallery"
                   onClick={(e) => handleNavClick(e, '#gallery')}
-                  className="hover:text-blue-400 dark:hover:text-emerald-400 transition-colors"
+                  className="hover:text-blue-400 dark:hover:text-blue-400 transition-colors"
                 >
                   Darslardan Lavhalar
                 </a>
@@ -168,7 +168,7 @@ export default function PublicFooter({ settings }) {
                 <a
                   href="#news"
                   onClick={(e) => handleNavClick(e, '#news')}
-                  className="hover:text-blue-400 dark:hover:text-emerald-400 transition-colors"
+                  className="hover:text-blue-400 dark:hover:text-blue-400 transition-colors"
                 >
                   Yangiliklar
                 </a>
@@ -177,7 +177,7 @@ export default function PublicFooter({ settings }) {
                 <a
                   href="#videos"
                   onClick={(e) => handleNavClick(e, '#videos')}
-                  className="hover:text-blue-400 dark:hover:text-emerald-400 transition-colors"
+                  className="hover:text-blue-400 dark:hover:text-blue-400 transition-colors"
                 >
                   Video Lavhalar
                 </a>
@@ -188,14 +188,14 @@ export default function PublicFooter({ settings }) {
           {/* Platform Links */}
           <div className="lg:col-span-2 space-y-3">
             <h4 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-blue-500 dark:bg-emerald-400" />
+              <span className="w-2 h-2 rounded-full bg-blue-500 dark:bg-blue-400" />
               <span>Platforma</span>
             </h4>
             <ul className="space-y-2 text-xs sm:text-sm text-gray-300 dark:text-gray-400">
               <li>
                 <a
                   href="/login"
-                  className="hover:text-blue-400 dark:hover:text-emerald-400 transition-colors font-bold text-white"
+                  className="hover:text-blue-400 dark:hover:text-blue-400 transition-colors font-bold text-white"
                 >
                   Kabinetga kirish (Login)
                 </a>
@@ -204,7 +204,7 @@ export default function PublicFooter({ settings }) {
                 <a
                   href="#about"
                   onClick={(e) => handleNavClick(e, '#about')}
-                  className="hover:text-blue-400 dark:hover:text-emerald-400 transition-colors"
+                  className="hover:text-blue-400 dark:hover:text-blue-400 transition-colors"
                 >
                   Biz haqimizda
                 </a>
@@ -213,7 +213,7 @@ export default function PublicFooter({ settings }) {
                 <a
                   href="#stats"
                   onClick={(e) => handleNavClick(e, '#stats')}
-                  className="hover:text-blue-400 dark:hover:text-emerald-400 transition-colors"
+                  className="hover:text-blue-400 dark:hover:text-blue-400 transition-colors"
                 >
                   Natijalarimiz
                 </a>
@@ -222,7 +222,7 @@ export default function PublicFooter({ settings }) {
                 <a
                   href="#contact"
                   onClick={(e) => handleNavClick(e, '#contact')}
-                  className="hover:text-blue-400 dark:hover:text-emerald-400 transition-colors"
+                  className="hover:text-blue-400 dark:hover:text-blue-400 transition-colors"
                 >
                   Bepul Sinov Darsi
                 </a>
@@ -233,12 +233,12 @@ export default function PublicFooter({ settings }) {
           {/* Contact Details */}
           <div className="lg:col-span-4 space-y-3">
             <h4 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-blue-500 dark:bg-emerald-400" />
+              <span className="w-2 h-2 rounded-full bg-blue-500 dark:bg-blue-400" />
               <span>Aloqa & Manzil</span>
             </h4>
             <div className="space-y-3 text-xs sm:text-sm text-gray-300 dark:text-gray-400">
               <div className="flex items-start gap-2.5">
-                <MapPin className="w-4 h-4 text-blue-400 dark:text-emerald-400 shrink-0 mt-0.5" />
+                <MapPin className="w-4 h-4 text-blue-400 dark:text-blue-400 shrink-0 mt-0.5" />
                 <span>{settings?.address || 'Toshkent shahar, Yunusobod tumani, Amir Temur ko‘chasi, 107-B bino'}</span>
               </div>
               <div className="flex items-center gap-2.5">
@@ -297,7 +297,7 @@ export default function PublicFooter({ settings }) {
             <button
               type="button"
               onClick={scrollToTop}
-              className="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-blue-600 dark:hover:bg-emerald-600 text-gray-200 hover:text-white transition-all flex items-center gap-1.5 cursor-pointer shadow-sm active:scale-95"
+              className="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-blue-600 dark:hover:bg-blue-600 text-gray-200 hover:text-white transition-all flex items-center gap-1.5 cursor-pointer shadow-sm active:scale-95"
               title="Yuqoriga qaytish"
             >
               <span>Tepaga</span>

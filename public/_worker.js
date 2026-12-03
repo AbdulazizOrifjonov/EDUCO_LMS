@@ -995,10 +995,6 @@ async function sendGradeTelegramNotification({ studentId, gradeValue, topic, fee
     await sendMessage(botToken, student.parent_telegram_chat_id, parentMsg);
   }
 }
-      `<i>EDUCO LMS ta'lim monitoring markazi</i>`;
-    await sendMessage(botToken, student.parent_telegram_chat_id, parentMsg);
-  }
-}
 
 // Callback Query Handler
 async function handleTelegramCallbackQuery(cq, env, botToken) {

@@ -10,6 +10,45 @@ const isRealSupabase = Boolean(
   rawUrl.startsWith('http')
 );
 
+/**
+ * Evaluates a single PostgREST-style comparison (used by the mock `or()` / `not()` filters).
+ * Values arrive as strings when parsed from an `or()` expression.
+ */
+export function matchesFilter(value, op, raw) {
+  const isNil = value === null || value === undefined;
+  const str = (v) => String(v ?? '').toLowerCase();
+  switch (op) {
+    case 'eq':
+      return !isNil && String(value) === String(raw);
+    case 'neq':
+      return isNil || String(value) !== String(raw);
+    case 'is': {
+      const target = raw === null || raw === 'null' ? null : raw === true || raw === 'true' ? true : raw === false || raw === 'false' ? false : raw;
+      if (target === null) return isNil;
+      return value === target;
+    }
+    case 'like':
+    case 'ilike': {
+      const needle = str(raw).replace(/%/g, '');
+      return str(value).includes(needle);
+    }
+    case 'in': {
+      const list = Array.isArray(raw) ? raw : String(raw).replace(/^\(|\)$/g, '').split(',');
+      return !isNil && list.map(String).includes(String(value));
+    }
+    case 'gt':
+      return !isNil && value > raw;
+    case 'gte':
+      return !isNil && value >= raw;
+    case 'lt':
+      return !isNil && value < raw;
+    case 'lte':
+      return !isNil && value <= raw;
+    default:
+      return false;
+  }
+}
+
 // Mock Query Builder that executes queries against localStore without network failures
 function createMockTable(tableName) {
   let selectedFields = '*';
@@ -135,16 +174,24 @@ function createMockTable(tableName) {
     },
     or(cond) {
       if (typeof cond === 'string') {
-        const parts = cond.split(',').map((p) => p.trim());
-        filters.push((row) => {
-          return parts.some((p) => {
-            const [field, op, val] = p.split('.');
-            if (op === 'eq') return String(row[field]) === String(val);
-            if (op === 'is' && val === 'null') return row[field] === null || row[field] === undefined;
-            return false;
-          });
-        });
+        // PostgREST syntax: "field.op.value,field.op.value" — the value may itself contain dots.
+        const parts = cond
+          .split(',')
+          .map((p) => p.trim())
+          .filter(Boolean)
+          .map((p) => {
+            const first = p.indexOf('.');
+            const second = p.indexOf('.', first + 1);
+            if (first < 0 || second < 0) return null;
+            return [p.slice(0, first), p.slice(first + 1, second), p.slice(second + 1)];
+          })
+          .filter(Boolean);
+        filters.push((row) => parts.some(([field, op, val]) => matchesFilter(row[field], op, val)));
       }
+      return builder;
+    },
+    not(col, op, val) {
+      filters.push((row) => !matchesFilter(row[col], op, val));
       return builder;
     },
     order(col, opts = {}) {

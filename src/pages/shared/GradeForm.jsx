@@ -144,7 +144,7 @@ export default function GradeForm({
 
         {/* Grade 1-5 Selection Buttons */}
         <div className="flex flex-col gap-1.5">
-          <label className="text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300">
+          <label className="text-[13px] font-medium text-gray-700 dark:text-gray-300">
             {t('grades.gradeValue', 'Performance Score (1 - 5 Scale)')}
           </label>
           <div className="grid grid-cols-5 gap-1.5 sm:gap-2">
@@ -177,7 +177,7 @@ export default function GradeForm({
 
         {/* Lesson Topic */}
         <div className="flex flex-col gap-1.5">
-          <label className="text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300">
+          <label className="text-[13px] font-medium text-gray-700 dark:text-gray-300">
             {t('grades.topic', 'Dars mavzusi / Mashgʻulot')}
           </label>
           <input
@@ -190,7 +190,7 @@ export default function GradeForm({
 
         {/* Feedback Textarea */}
         <div className="flex flex-col gap-1.5">
-          <label className="text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300">
+          <label className="text-[13px] font-medium text-gray-700 dark:text-gray-300">
             {t('grades.feedback', 'Ustoz izohi va tavsiyalari')}
           </label>
           <textarea
@@ -201,7 +201,7 @@ export default function GradeForm({
           />
         </div>
 
-        <div className="flex items-center justify-end gap-3 pt-3 border-t border-gray-100 dark:border-gray-800">
+        <div className="flex flex-wrap items-center justify-end gap-3 pt-3 border-t border-gray-100 dark:border-gray-800">
           <Button variant="ghost" onClick={onClose} disabled={isSubmitting}>
             {t('common.cancel', 'Cancel')}
           </Button>

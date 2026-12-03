@@ -157,7 +157,7 @@ export default function TelegramVideoPlayer({
           {/* Telegram Play Icon Overlay when paused */}
           {!isPlaying && (
             <div className="absolute inset-0 flex items-center justify-center bg-black/30 group-hover/circle:bg-black/40 transition-colors">
-              <div className="w-14 h-14 rounded-full bg-blue-600/90 dark:bg-emerald-600/90 text-white flex items-center justify-center shadow-xl group-hover/circle:scale-110 transition-transform">
+              <div className="w-14 h-14 rounded-full bg-blue-600/90 dark:bg-blue-600/90 text-white flex items-center justify-center shadow-xl group-hover/circle:scale-110 transition-transform">
                 <Play className="w-6 h-6 fill-current ml-0.5" />
               </div>
             </div>
@@ -246,7 +246,7 @@ export default function TelegramVideoPlayer({
           onClick={togglePlay}
           className="absolute inset-0 flex items-center justify-center bg-black/25 cursor-pointer transition-colors hover:bg-black/40"
         >
-          <div className="w-14 h-14 rounded-full bg-blue-600/90 hover:bg-blue-600 dark:bg-emerald-600/90 dark:hover:bg-emerald-600 text-white flex items-center justify-center shadow-2xl hover:scale-105 active:scale-95 transition-all">
+          <div className="w-14 h-14 rounded-full bg-blue-600/90 hover:bg-blue-600 dark:bg-blue-600/90 dark:hover:bg-blue-600 text-white flex items-center justify-center shadow-2xl hover:scale-105 active:scale-95 transition-all">
             <Play className="w-6 h-6 fill-current ml-0.5" />
           </div>
         </div>

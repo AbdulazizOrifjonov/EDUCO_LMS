@@ -509,7 +509,7 @@ export default function StudentTeacherFeedbackPage() {
           </div>
 
           {/* Submit Action */}
-          <div className="flex items-center justify-end gap-3 pt-2">
+          <div className="flex flex-wrap items-center justify-end gap-3 pt-2">
             <Button
               type="submit"
               variant="primary"

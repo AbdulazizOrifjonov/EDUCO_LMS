@@ -272,7 +272,7 @@ export default function TeacherAttendance() {
             icon={CheckCheck}
             onClick={handleMarkAllPresent}
             disabled={loading || stats.pending === 0}
-            className="h-10 !rounded-xl !bg-blue-600 hover:!bg-blue-700 dark:!bg-emerald-600 dark:hover:!bg-emerald-500 text-white shadow-md shadow-blue-600/25 dark:shadow-emerald-600/25 font-semibold text-xs sm:text-sm"
+            className="h-10 !rounded-xl !bg-blue-600 hover:!bg-blue-700 dark:!bg-emerald-600 dark:hover:!bg-emerald-500 text-white shadow-md shadow-blue-600/25 dark:shadow-blue-600/25 font-semibold text-xs sm:text-sm"
           >
             Hammasini kelgan deb belgilash
           </Button>
@@ -771,7 +771,7 @@ export default function TeacherAttendance() {
           <div className="space-y-4">
             {/* Status Choice */}
             <div>
-              <label className="text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300 block mb-2">
+              <label className="text-[13px] font-medium text-gray-700 dark:text-gray-300 block mb-2">
                 Davomat holati
               </label>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -799,7 +799,7 @@ export default function TeacherAttendance() {
 
             {/* Note text */}
             <div>
-              <label className="text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300 block mb-1">
+              <label className="text-[13px] font-medium text-gray-700 dark:text-gray-300 block mb-1">
                 Admin izohi / Sababi
               </label>
               <textarea
@@ -811,7 +811,7 @@ export default function TeacherAttendance() {
               />
             </div>
 
-            <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-gray-100 dark:border-gray-800">
+            <div className="flex flex-wrap items-center justify-end gap-2.5 pt-3 border-t border-gray-100 dark:border-gray-800">
               <Button variant="ghost" size="sm" onClick={() => setSelectedRecordForNote(null)}>
                 Bekor qilish
               </Button>

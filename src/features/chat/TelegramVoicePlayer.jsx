@@ -164,7 +164,7 @@ export default function TelegramVoicePlayer({
         className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 shadow-md transition-all active:scale-95 cursor-pointer ${
           isOwn
             ? 'bg-white text-[#123D78] hover:bg-white/95'
-            : 'bg-blue-600 hover:bg-blue-700 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white'
+            : 'bg-blue-600 hover:bg-blue-700 dark:bg-emerald-600 dark:hover:bg-blue-500 text-white'
         }`}
         title={isPlaying ? 'Pauza' : 'Ijro etish'}
       >

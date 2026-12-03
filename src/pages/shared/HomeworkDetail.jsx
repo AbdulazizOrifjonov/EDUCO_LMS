@@ -260,7 +260,7 @@ export default function HomeworkDetail({ homeworkId: propHwId }) {
 
           <form onSubmit={handleStudentSubmit} className="space-y-4">
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300 block mb-1.5">
+              <label className="text-[13px] font-medium text-gray-700 dark:text-gray-300 block mb-1.5">
                 {t('homework.submissionText', 'Answer / Written Submission')}
               </label>
               <textarea
@@ -275,7 +275,7 @@ export default function HomeworkDetail({ homeworkId: propHwId }) {
 
             {/* Attachments for Student */}
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300 block mb-1.5">
+              <label className="text-[13px] font-medium text-gray-700 dark:text-gray-300 block mb-1.5">
                 {t('homework.attachments', 'Attach Completed Files / Solution')}
               </label>
 
@@ -457,7 +457,7 @@ export default function HomeworkDetail({ homeworkId: propHwId }) {
 
           {/* Feedback */}
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300">
+            <label className="text-[13px] font-medium text-gray-700 dark:text-gray-300">
               Instructor Feedback / Corrections
             </label>
             <textarea
@@ -469,7 +469,7 @@ export default function HomeworkDetail({ homeworkId: propHwId }) {
             />
           </div>
 
-          <div className="flex items-center justify-end gap-3 pt-3 border-t border-gray-100 dark:border-gray-800">
+          <div className="flex flex-wrap items-center justify-end gap-3 pt-3 border-t border-gray-100 dark:border-gray-800">
             <Button variant="ghost" onClick={() => setIsGradeModalOpen(false)}>
               {t('common.cancel', 'Cancel')}
             </Button>

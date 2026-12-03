@@ -67,7 +67,7 @@ export default function SubjectsSection({ subjects = [] }) {
                 key={sub.id || idx}
                 animation={idx % 2 === 0 ? 'left' : 'right'}
                 delay={(idx % 3) * 80}
-                className="p-6 rounded-3xl bg-white dark:bg-[#1a2332] border border-gray-200/80 dark:border-gray-800 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 cursor-pointer group flex flex-col justify-between"
+                className="p-6 rounded-3xl bg-white dark:bg-[#111A2C] border border-gray-200/80 dark:border-gray-800 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 cursor-pointer group flex flex-col justify-between"
                 onClick={scrollToCourses}
               >
                 <div className="space-y-4">

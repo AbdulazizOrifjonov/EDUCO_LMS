@@ -32,7 +32,7 @@ export function CourseDetailModal({ course, onClose, onRegister, onEnroll }) {
       onClick={onClose}
     >
       <div
-        className="w-full max-w-2xl bg-white dark:bg-[#1a2332] rounded-3xl overflow-hidden shadow-2xl border border-gray-100 dark:border-gray-800 animate-in zoom-in-95 duration-150 flex flex-col max-h-[92vh] sm:max-h-[90vh]"
+        className="w-full max-w-2xl bg-white dark:bg-[#111A2C] rounded-3xl overflow-hidden shadow-2xl border border-gray-100 dark:border-gray-800 animate-in zoom-in-95 duration-150 flex flex-col max-h-[92vh] sm:max-h-[90vh]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Cover Image */}
@@ -55,7 +55,7 @@ export function CourseDetailModal({ course, onClose, onRegister, onEnroll }) {
           </button>
 
           <div className="absolute bottom-3 left-4 right-4 sm:bottom-4 sm:left-5 sm:right-5 text-white">
-            <span className="px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full text-[11px] sm:text-xs font-bold bg-blue-600 dark:bg-emerald-500 text-white inline-block mb-1.5 sm:mb-2">
+            <span className="px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full text-[11px] sm:text-xs font-bold bg-blue-600 dark:bg-blue-500 text-white inline-block mb-1.5 sm:mb-2">
               {course.category}
             </span>
             <h2 className="text-lg sm:text-2xl font-black line-clamp-2">{course.title}</h2>
@@ -90,11 +90,11 @@ export function CourseDetailModal({ course, onClose, onRegister, onEnroll }) {
                 {course.level}
               </span>
             </div>
-            <div className="p-3 rounded-2xl bg-blue-50 dark:bg-emerald-950/60 border border-blue-200 dark:border-emerald-800">
-              <span className="text-[11px] text-blue-700 dark:text-emerald-300 block font-semibold">
+            <div className="p-3 rounded-2xl bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800">
+              <span className="text-[11px] text-blue-700 dark:text-blue-300 block font-semibold">
                 Oylik to‘lov
               </span>
-              <span className="text-sm font-black text-blue-700 dark:text-emerald-300">
+              <span className="text-sm font-black text-blue-700 dark:text-blue-300">
                 {course.price}
               </span>
             </div>
@@ -138,7 +138,7 @@ export function CourseDetailModal({ course, onClose, onRegister, onEnroll }) {
           <button
             type="button"
             onClick={handleEnrollClick}
-            className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-blue-700 to-indigo-700 hover:from-blue-800 dark:from-emerald-600 dark:to-teal-700 dark:hover:from-emerald-700 text-white font-bold text-xs sm:text-sm shadow-md transition-all flex items-center gap-1.5 cursor-pointer"
+            className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-blue-700 to-indigo-700 hover:from-blue-800 dark:from-blue-600 dark:to-blue-700 dark:hover:from-blue-700 text-white font-bold text-xs sm:text-sm shadow-md transition-all flex items-center gap-1.5 cursor-pointer"
           >
             <span>Ushbu kursga yozilish</span>
             <ArrowRight className="w-4 h-4 rtl:rotate-180" />
@@ -158,7 +158,7 @@ export function TeacherModal({ teacher, onClose }) {
       onClick={onClose}
     >
       <div
-        className="w-full max-w-lg bg-white dark:bg-[#1a2332] rounded-3xl overflow-hidden shadow-2xl border border-gray-100 dark:border-gray-800 animate-in zoom-in-95 duration-150 p-4 sm:p-7 space-y-4 sm:space-y-6 max-h-[92vh] overflow-y-auto"
+        className="w-full max-w-lg bg-white dark:bg-[#111A2C] rounded-3xl overflow-hidden shadow-2xl border border-gray-100 dark:border-gray-800 animate-in zoom-in-95 duration-150 p-4 sm:p-7 space-y-4 sm:space-y-6 max-h-[92vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-2">
@@ -242,7 +242,7 @@ export function NewsDetailModal({ newsItem, news, onClose }) {
       onClick={onClose}
     >
       <div
-        className="w-full max-w-2xl bg-white dark:bg-[#1a2332] rounded-3xl overflow-hidden shadow-2xl border border-gray-100 dark:border-gray-800 animate-in zoom-in-95 duration-150 flex flex-col max-h-[92vh] sm:max-h-[90vh]"
+        className="w-full max-w-2xl bg-white dark:bg-[#111A2C] rounded-3xl overflow-hidden shadow-2xl border border-gray-100 dark:border-gray-800 animate-in zoom-in-95 duration-150 flex flex-col max-h-[92vh] sm:max-h-[90vh]"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="relative h-48 sm:h-60 w-full bg-gray-900 shrink-0">

@@ -569,7 +569,7 @@ export default function VideoRecorder({
             <button
               type="button"
               onClick={() => frontCameraInputRef.current?.click()}
-              className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white text-xs font-bold shadow-md"
+              className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-500 text-white text-xs font-bold shadow-md"
             >
               Kamerani ochish
             </button>
@@ -674,7 +674,7 @@ export default function VideoRecorder({
               <button
                 type="button"
                 onClick={handleSend}
-                className="flex items-center gap-2 px-6 py-2.5 rounded-full bg-blue-600 hover:bg-blue-700 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white text-sm font-bold shadow-lg shadow-blue-600/40 dark:shadow-emerald-600/40 transition-transform active:scale-95"
+                className="flex items-center gap-2 px-6 py-2.5 rounded-full bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-500 text-white text-sm font-bold shadow-lg shadow-blue-600/40 dark:shadow-blue-600/40 transition-transform active:scale-95"
               >
                 <Send className="w-4 h-4" />
                 <span>Yuborish</span>
@@ -699,7 +699,7 @@ export default function VideoRecorder({
                 <button
                   type="button"
                   onClick={handleSend}
-                  className="w-16 h-16 rounded-full bg-blue-600 hover:bg-blue-700 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white flex items-center justify-center shadow-xl shadow-blue-600/50 dark:shadow-emerald-600/50 transition-transform active:scale-95 ring-4 ring-blue-400/30 dark:ring-emerald-400/30"
+                  className="w-16 h-16 rounded-full bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-500 text-white flex items-center justify-center shadow-xl shadow-blue-600/50 dark:shadow-blue-600/50 transition-transform active:scale-95 ring-4 ring-blue-400/30 dark:ring-blue-400/30"
                   title="Yozishni yakunlash va yuborish"
                 >
                   <Send className="w-7 h-7" />

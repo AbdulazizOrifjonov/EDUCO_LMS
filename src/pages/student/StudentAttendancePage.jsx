@@ -347,7 +347,7 @@ export default function StudentAttendancePage() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <CheckSquare className="w-5 h-5 text-[#123D78] dark:text-blue-400" />
-              <span className="text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300">
+              <span className="text-[13px] font-medium text-gray-700 dark:text-gray-300">
                 Guruh bo‘yicha filtr:
               </span>
             </div>
@@ -386,7 +386,7 @@ export default function StudentAttendancePage() {
       )}
 
       {/* Header Banner */}
-      <div className="bg-gradient-to-r from-[#123D78] via-[#1b4b8a] to-[#2563EB] dark:from-emerald-600 dark:via-emerald-700 dark:to-teal-700 rounded-3xl p-6 sm:p-8 text-white shadow-lg relative overflow-hidden">
+      <div className="bg-gradient-to-r from-[#123D78] via-[#1b4b8a] to-[#2563EB] dark:from-blue-600 dark:via-blue-700 dark:to-blue-700 rounded-3xl p-6 sm:p-8 text-white shadow-lg relative overflow-hidden">
         <div className="absolute right-0 top-0 -mt-6 -mr-6 w-56 h-56 bg-white/10 rounded-full blur-2xl pointer-events-none" />
         <div className="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
           <div className="space-y-2">
@@ -397,17 +397,17 @@ export default function StudentAttendancePage() {
             <h1 className="text-2xl sm:text-3xl font-black tracking-tight">
               Mening davomatim
             </h1>
-            <p className="text-sm text-blue-100 dark:text-emerald-100 max-w-xl">
+            <p className="text-sm text-blue-100 dark:text-blue-100 max-w-xl">
               Guruh: <strong className="text-white">{studentGroup.name}</strong> • {studentGroup.course_name}
             </p>
           </div>
 
           <div className="flex items-center gap-3.5 bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-3.5 sm:p-4">
-            <div className="min-w-[4.5rem] h-14 px-2.5 rounded-2xl bg-white/15 border border-white/20 flex items-center justify-center font-black text-xl text-sky-300 dark:text-emerald-300 shrink-0 shadow-inner tracking-tight">
+            <div className="min-w-[4.5rem] h-14 px-2.5 rounded-2xl bg-white/15 border border-white/20 flex items-center justify-center font-black text-xl text-sky-300 dark:text-blue-300 shrink-0 shadow-inner tracking-tight">
               {stats.rate}%
             </div>
             <div>
-              <span className="text-xs text-blue-200 dark:text-emerald-200 block uppercase font-bold">Umumiy ko‘rsatkich</span>
+              <span className="text-xs text-blue-200 dark:text-blue-200 block uppercase font-bold">Umumiy ko‘rsatkich</span>
               <span className="text-sm font-bold text-white">
                 {stats.total > 0
                   ? `${stats.total} ta darsdan ${stats.attendedCount} tasida qatnashgan`
@@ -487,7 +487,7 @@ export default function StudentAttendancePage() {
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-gray-100 dark:border-gray-800 pb-5">
           <div>
             <div className="flex items-center gap-2.5">
-              <div className="w-10 h-10 rounded-2xl bg-blue-100 dark:bg-emerald-950/80 text-[#123D78] dark:text-emerald-400 flex items-center justify-center">
+              <div className="w-10 h-10 rounded-2xl bg-blue-100 dark:bg-blue-950/80 text-[#123D78] dark:text-blue-400 flex items-center justify-center">
                 <CalendarIcon className="w-5 h-5" />
               </div>
               <div>
@@ -614,7 +614,7 @@ export default function StudentAttendancePage() {
 
                 // 1. If today
                 if (d.isToday) {
-                  bgClass = 'bg-gradient-to-br from-blue-50/90 via-sky-50 to-indigo-50/50 dark:from-blue-950/40 dark:via-indigo-950/30 dark:to-gray-900 border-2 border-blue-600 dark:border-emerald-500 shadow-md shadow-blue-500/20 ring-2 ring-blue-400/40 dark:ring-emerald-400/30';
+                  bgClass = 'bg-gradient-to-br from-blue-50/90 via-sky-50 to-indigo-50/50 dark:from-blue-950/40 dark:via-indigo-950/30 dark:to-gray-900 border-2 border-blue-600 dark:border-blue-500 shadow-md shadow-blue-500/20 ring-2 ring-blue-400/40 dark:ring-blue-400/30';
                 }
 
                 // 2. Attendance status (Past lessons)
@@ -713,7 +713,7 @@ export default function StudentAttendancePage() {
                       <span
                         className={`text-xs sm:text-sm font-bold ${
                           d.isToday
-                            ? 'w-6 h-6 sm:w-7 sm:h-7 rounded-xl bg-blue-600 dark:bg-emerald-600 text-white flex items-center justify-center font-black shadow-xs'
+                            ? 'w-6 h-6 sm:w-7 sm:h-7 rounded-xl bg-blue-600 dark:bg-blue-600 text-white flex items-center justify-center font-black shadow-xs'
                             : d.dayOfWeek === 7
                             ? 'text-rose-600 dark:text-rose-400 font-black'
                             : d.dayOfWeek === 6
@@ -815,7 +815,7 @@ export default function StudentAttendancePage() {
           >
             <div className="flex items-center justify-between border-b border-gray-100 dark:border-gray-800 pb-4">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-blue-100 dark:bg-emerald-950 text-[#123D78] dark:text-emerald-400 flex items-center justify-center shadow-xs">
+                <div className="w-10 h-10 rounded-2xl bg-blue-100 dark:bg-blue-950 text-[#123D78] dark:text-blue-400 flex items-center justify-center shadow-xs">
                   <CalendarIcon className="w-5 h-5" />
                 </div>
                 <div>
@@ -871,8 +871,8 @@ export default function StudentAttendancePage() {
               </div>
 
               {/* Teacher Remark / Note */}
-              <div className="p-3.5 rounded-2xl bg-blue-50/70 dark:bg-emerald-950/30 border border-blue-200/70 dark:border-emerald-800/70 space-y-1.5">
-                <span className="text-[11px] text-blue-800 dark:text-emerald-300 uppercase font-bold block flex items-center gap-1">
+              <div className="p-3.5 rounded-2xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200/70 dark:border-blue-800/70 space-y-1.5">
+                <span className="text-[11px] text-blue-800 dark:text-blue-300 uppercase font-bold block flex items-center gap-1">
                   <Info className="w-3.5 h-3.5" />
                   Ustoz izohi / Sababi
                 </span>

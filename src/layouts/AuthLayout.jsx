@@ -29,7 +29,7 @@ export default function AuthLayout() {
   return (
     <div
       dir={isRtl ? 'rtl' : 'ltr'}
-      className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-gradient-to-br from-[#0b2447] via-[#123D78] to-[#1a4f9a] p-4 sm:p-6 lg:p-8 dark:from-[#080d17] dark:via-[#101827] dark:to-[#162235]"
+      className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-gradient-to-br from-[#0b2447] via-[#123D78] to-[#1a4f9a] p-4 sm:p-6 lg:p-8 dark:from-[#080d17] dark:via-[#0B1220] dark:to-[#162235]"
     >
       {/* Decorative background glow & mesh circles */}
       <div className="pointer-events-none absolute -top-40 -left-40 h-96 w-96 rounded-full bg-blue-400/20 blur-3xl" />
@@ -65,7 +65,7 @@ export default function AuthLayout() {
 
             {langMenuOpen && (
               <div
-                className={`absolute top-full mt-2 w-40 rounded-xl border border-white/20 bg-[#123D78] p-1.5 shadow-2xl backdrop-blur-xl dark:border-gray-700 dark:bg-[#101827] z-50
+                className={`absolute top-full mt-2 w-40 rounded-xl border border-white/20 bg-[#123D78] p-1.5 shadow-2xl backdrop-blur-xl dark:border-gray-700 dark:bg-[#0B1220] z-50
                   ${isRtl ? 'left-0' : 'right-0'}
                 `}
               >
@@ -118,7 +118,7 @@ export default function AuthLayout() {
 
       {/* Main Auth Card Container */}
       <div className="relative z-10 w-full max-w-md my-auto pt-16 pb-8">
-        <div className="rounded-3xl border border-white/20 bg-white/95 p-6 sm:p-8 shadow-2xl backdrop-blur-xl transition-all dark:border-gray-800 dark:bg-[#1a2332]/95 sm:rounded-[2rem]">
+        <div className="rounded-3xl border border-white/20 bg-white/95 p-6 sm:p-8 shadow-2xl backdrop-blur-xl transition-all dark:border-gray-800 dark:bg-[#111A2C]/95 sm:rounded-[2rem]">
           {/* Logo Header */}
           <div className="mb-6 flex flex-col items-center text-center">
             <div className="mb-3 flex items-center justify-center">

@@ -256,7 +256,7 @@ export default function CourseManagement() {
       className: 'text-right rtl:text-left',
       cellClassName: 'text-right rtl:text-left',
       render: (row) => (
-        <div className="flex items-center justify-end gap-1.5">
+        <div className="flex flex-nowrap items-center justify-end gap-1.5">
           {/* Read / View Course Details */}
           <Button
             variant="ghost"

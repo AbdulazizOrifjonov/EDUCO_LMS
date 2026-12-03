@@ -871,7 +871,7 @@ export default function MessageBubble({
                   }}
                   className={`w-7 h-7 flex items-center justify-center rounded-full text-base hover:scale-130 transition-transform active:scale-90 cursor-pointer select-none ${
                     hasReacted
-                      ? 'bg-blue-100 dark:bg-emerald-900/60 ring-2 ring-blue-500 dark:ring-emerald-400'
+                      ? 'bg-blue-100 dark:bg-blue-900/60 ring-2 ring-blue-500 dark:ring-blue-400'
                       : 'hover:bg-gray-100 dark:hover:bg-gray-700'
                   }`}
                   title={emoji}
@@ -969,7 +969,7 @@ export default function MessageBubble({
                       onClick={runMenuAction(() => handleReact(emoji))}
                       className={`w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center rounded-full hover:scale-125 transition-transform active:scale-90 text-base sm:text-lg cursor-pointer shrink-0 select-none ${
                         hasReacted
-                          ? 'bg-blue-100 dark:bg-emerald-900/60 ring-2 ring-blue-500 dark:ring-emerald-400'
+                          ? 'bg-blue-100 dark:bg-blue-900/60 ring-2 ring-blue-500 dark:ring-blue-400'
                           : 'hover:bg-gray-100 dark:hover:bg-gray-700'
                       }`}
                       title={emoji}

@@ -52,6 +52,7 @@ import {
   saveAttendanceRecords,
   getLessons,
   getTeacherAndGroupAttendanceAnalytics,
+  resolveLessonContext,
 } from '@/services/attendanceService';
 import { ROLES } from '@/lib/constants';
 import { useSearch } from '@/context/SearchContext';
@@ -59,6 +60,9 @@ import { localStore } from '@/lib/localStore';
 
 const TeacherAttendance = React.lazy(() => import('./TeacherAttendance'));
 const AttendanceReport = React.lazy(() => import('./AttendanceReport'));
+
+/** Rate for display: "—" until attendance has been recorded. */
+const pct = (value) => (typeof value === 'number' ? `${value}%` : '—');
 
 export default function AttendancePage() {
   const { t } = useTranslation();
@@ -404,7 +408,9 @@ export default function AttendancePage() {
 
   const lessonTimeInfo = useMemo(() => {
     if (!currentRosterGroup || selectedDate !== todayStr) return { isBeforeStart: false };
-    const startTimeStr = currentRosterGroup.start_time || (currentRosterGroup.schedule?.match(/(\d{1,2}:\d{2})/)?.[1] ? `${currentRosterGroup.schedule.match(/(\d{1,2}:\d{2})/)[1]}:00` : null);
+    // Use the timetable slot for this weekday; on days without a scheduled lesson there is no wait.
+    const ctx = resolveLessonContext(currentRosterGroup.id, selectedDate);
+    const startTimeStr = ctx.isScheduledDay ? ctx.startTime : null;
     if (!startTimeStr) return { isBeforeStart: false };
     const [h, m] = startTimeStr.split(':').map(Number);
     const now = new Date();
@@ -422,8 +428,7 @@ export default function AttendancePage() {
     return { isBeforeStart: false };
   }, [currentRosterGroup, selectedDate, todayStr, attendanceStatus.hasAttendance]);
 
-  const isTestMode = true;
-  const canEdit = isTestMode || ((!attendanceStatus.isLocked || selectedDate === todayStr || isOwnerOrAdmin) && (!lessonTimeInfo.isBeforeStart || isOwnerOrAdmin));
+  const canEdit = ((!attendanceStatus.isLocked || selectedDate === todayStr || isOwnerOrAdmin) && (!lessonTimeInfo.isBeforeStart || isOwnerOrAdmin));
 
   const setStatus = (studentId, status) => {
     if (!canEdit) {
@@ -483,30 +488,6 @@ export default function AttendancePage() {
         remark: data.remark,
       }));
 
-      const effectiveCourseName =
-        currentRosterGroup?.name ||
-        currentRosterGroup?.course_name ||
-        currentRosterGroup?.courses?.name ||
-        'Matematika 1.2';
-
-      const teacherFullName =
-        `${profile?.first_name || ''} ${profile?.last_name || ''}`.trim() ||
-        profile?.name ||
-        profile?.fullName ||
-        currentRosterGroup?.teacher_name ||
-        'Abdulazizbek Orifjonov';
-
-      const scheduleMatch = currentRosterGroup?.schedule?.match(/(\d{1,2}:\d{2}\s*-\s*\d{1,2}:\d{2})/);
-      const effectiveLessonTime =
-        lessonTimeInfo?.startTime && lessonTimeInfo?.endTime
-          ? `${lessonTimeInfo.startTime} - ${lessonTimeInfo.endTime}`
-          : scheduleMatch
-            ? scheduleMatch[1].replace(/\s+/g, ' ')
-            : currentRosterGroup?.start_time && currentRosterGroup?.end_time
-              ? `${currentRosterGroup.start_time.slice(0, 5)} - ${currentRosterGroup.end_time.slice(0, 5)}`
-              : currentLesson?.start_time && currentLesson?.end_time
-                ? `${currentLesson.start_time.slice(0, 5)} - ${currentLesson.end_time.slice(0, 5)}`
-                : '08:30 - 10:00';
 
       const beforeQueueIds = new Set(
         (localStore.getSmsQueue ? localStore.getSmsQueue() : []).map((q) => q.id)
@@ -515,9 +496,6 @@ export default function AttendancePage() {
       await saveAttendanceRecords(currentLesson.id, records, profile?.id, {
         groupId: currentRosterGroup?.id,
         groupName: currentRosterGroup?.name,
-        courseName: effectiveCourseName,
-        teacherName: teacherFullName,
-        lessonTime: effectiveLessonTime,
         date: selectedDate,
       });
       const now = new Date().toISOString();
@@ -614,7 +592,7 @@ export default function AttendancePage() {
       isLoading={savingRoster}
       disabled={loadingRoster || rosterStudents.length === 0}
       onClick={handleSaveRoster}
-      className={`!bg-blue-600 hover:!bg-blue-700 dark:!bg-emerald-600 dark:hover:!bg-emerald-500 text-white shadow-md shadow-blue-600/25 dark:shadow-emerald-600/25 cursor-pointer flex items-center gap-1.5 ${extraClassName}`}
+      className={`!bg-blue-600 hover:!bg-blue-700 dark:!bg-emerald-600 dark:hover:!bg-emerald-500 text-white shadow-md shadow-blue-600/25 dark:shadow-blue-600/25 cursor-pointer flex items-center gap-1.5 ${extraClassName}`}
     >
       <span>
         {attendanceStatus.hasAttendance
@@ -977,7 +955,7 @@ export default function AttendancePage() {
             onClick={() => setActiveTab('analytics')}
             className={`flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
               activeTab === 'analytics'
-                ? 'bg-blue-600 dark:bg-emerald-600 text-white shadow-md shadow-blue-600/30 dark:shadow-emerald-600/30 font-bold'
+                ? 'bg-blue-600 dark:bg-emerald-600 text-white shadow-md shadow-blue-600/30 dark:shadow-blue-600/30 font-bold'
                 : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-surface-dark-secondary bg-gray-50/80 dark:bg-surface-dark-secondary/50 border border-gray-200/60 dark:border-gray-800'
             }`}
           >
@@ -1003,7 +981,7 @@ export default function AttendancePage() {
             onClick={() => setActiveTab('roster')}
             className={`flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
               activeTab === 'roster'
-                ? 'bg-blue-600 dark:bg-emerald-600 text-white shadow-md shadow-blue-600/30 dark:shadow-emerald-600/30 font-bold'
+                ? 'bg-blue-600 dark:bg-emerald-600 text-white shadow-md shadow-blue-600/30 dark:shadow-blue-600/30 font-bold'
                 : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-surface-dark-secondary bg-gray-50/80 dark:bg-surface-dark-secondary/50 border border-gray-200/60 dark:border-gray-800'
             }`}
           >
@@ -1018,7 +996,7 @@ export default function AttendancePage() {
                 onClick={() => setActiveTab('staff')}
                 className={`flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
                   activeTab === 'staff'
-                    ? 'bg-blue-600 dark:bg-emerald-600 text-white shadow-md shadow-blue-600/30 dark:shadow-emerald-600/30 font-bold'
+                    ? 'bg-blue-600 dark:bg-emerald-600 text-white shadow-md shadow-blue-600/30 dark:shadow-blue-600/30 font-bold'
                     : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-surface-dark-secondary bg-gray-50/80 dark:bg-surface-dark-secondary/50 border border-gray-200/60 dark:border-gray-800'
                 }`}
               >
@@ -1031,7 +1009,7 @@ export default function AttendancePage() {
                 onClick={() => setActiveTab('reports')}
                 className={`flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
                   activeTab === 'reports'
-                    ? 'bg-blue-600 dark:bg-emerald-600 text-white shadow-md shadow-blue-600/30 dark:shadow-emerald-600/30 font-bold'
+                    ? 'bg-blue-600 dark:bg-emerald-600 text-white shadow-md shadow-blue-600/30 dark:shadow-blue-600/30 font-bold'
                     : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-surface-dark-secondary bg-gray-50/80 dark:bg-surface-dark-secondary/50 border border-gray-200/60 dark:border-gray-800'
                 }`}
               >
@@ -1058,7 +1036,7 @@ export default function AttendancePage() {
                   </span>
                   <div className="flex items-baseline gap-2 mt-1">
                     <span className="text-3xl font-extrabold text-emerald-600 dark:text-emerald-400">
-                      {analyticsData?.overallRate || 93}%
+                      {pct(analyticsData?.overallRate)}
                     </span>
                     <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800">
                       A'lo
@@ -1160,7 +1138,7 @@ export default function AttendancePage() {
                     ...(analyticsData?.teachers || []).map((t) => ({
                       value: t.id,
                       label: t.fullName,
-                      subtitle: `${t.teacherRate}% davomat • ${t.groupsCount} ta guruh`,
+                      subtitle: `${pct(t.teacherRate)} davomat • ${t.groupsCount} ta guruh`,
                       color: '#123D78',
                     })),
                   ]}
@@ -1185,7 +1163,7 @@ export default function AttendancePage() {
                     ...availableGroupsForFilter.map((g) => ({
                       value: g.id,
                       label: g.name,
-                      subtitle: `${g.groupRate}% davomat • ${g.enrolledCount} ta talaba`,
+                      subtitle: `${pct(g.groupRate)} davomat • ${g.enrolledCount} ta talaba`,
                       color: g.courseColor || '#10b981',
                     })),
                   ]}
@@ -1330,7 +1308,7 @@ export default function AttendancePage() {
                               : 'text-rose-600 dark:text-rose-400'
                           }`}
                         >
-                          {drillGroup.groupRate}%
+                          {pct(drillGroup.groupRate)}
                         </span>
                       </div>
 
@@ -1448,7 +1426,7 @@ export default function AttendancePage() {
                                       ? 'bg-amber-500'
                                       : 'bg-rose-500'
                                   }`}
-                                  style={{ width: `${student.attendanceRate}%` }}
+                                  style={{ width: `${student.attendanceRate ?? 0}%` }}
                                 />
                               </div>
                               <span
@@ -1462,7 +1440,7 @@ export default function AttendancePage() {
                                     : 'text-rose-600 dark:text-rose-400'
                                 }`}
                               >
-                                {student.attendanceRate}%
+                                {pct(student.attendanceRate)}
                               </span>
                             </div>
                           </td>
@@ -1480,7 +1458,11 @@ export default function AttendancePage() {
                           </td>
 
                           <td className="py-3 px-3 text-center">
-                            {student.attendanceRate >= 90 ? (
+                            {student.attendanceRate == null ? (
+                              <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-gray-100 text-gray-500 dark:bg-white/5 dark:text-gray-400 border border-gray-200 dark:border-white/10">
+                                Ma'lumot yo'q
+                              </span>
+                            ) : student.attendanceRate >= 90 ? (
                               <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
                                 A'lo (90%+)
                               </span>
@@ -1584,13 +1566,13 @@ export default function AttendancePage() {
                       <div className="text-center px-2 sm:px-3">
                         <span className="text-[10px] uppercase font-bold text-gray-400 block truncate">Ustoz davomati</span>
                         <span className="text-lg font-black text-emerald-600 dark:text-emerald-400">
-                          {drillTeacher.teacherSelfRate || 98}%
+                          {pct(drillTeacher.teacherSelfRate)}
                         </span>
                       </div>
                       <div className="text-center px-2 sm:px-3 border-l border-gray-200 dark:border-gray-700">
                         <span className="text-[10px] uppercase font-bold text-gray-400 block truncate">O'tgan darslari</span>
                         <span className="text-lg font-black text-gray-900 dark:text-white">
-                          {drillTeacher.lessonsTaughtCount || 24} ta
+                          {drillTeacher.lessonsTaughtCount ?? 0} ta
                         </span>
                       </div>
                       <div className="text-center px-2 sm:px-3 border-t sm:border-t-0 sm:border-l border-gray-200 dark:border-gray-700 pt-2 sm:pt-0">
@@ -1602,7 +1584,7 @@ export default function AttendancePage() {
                       <div className="text-center px-2 sm:px-3 border-t sm:border-t-0 border-l border-gray-200 dark:border-gray-700 pt-2 sm:pt-0">
                         <span className="text-[10px] uppercase font-bold text-gray-400 block truncate">Guruhlar davomati</span>
                         <span className="text-lg font-black text-emerald-600 dark:text-emerald-400">
-                          {drillTeacher.teacherRate}%
+                          {pct(drillTeacher.teacherRate)}
                         </span>
                       </div>
                     </div>
@@ -1655,7 +1637,7 @@ export default function AttendancePage() {
                                       : 'text-rose-600 dark:text-rose-400'
                                   }`}
                                 >
-                                  {grp.groupRate}%
+                                  {pct(grp.groupRate)}
                                 </span>
                               </div>
                             </div>
@@ -1739,7 +1721,7 @@ export default function AttendancePage() {
                     onClick={() => setStaffRoleFilter('all')}
                     className={`flex items-center justify-center text-center px-1 sm:px-3.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition-all cursor-pointer truncate ${
                       staffRoleFilter === 'all'
-                        ? 'bg-blue-600 dark:bg-emerald-600 text-white shadow-sm shadow-blue-600/30 dark:shadow-emerald-600/30 ring-2 ring-blue-500/40 dark:ring-emerald-500/40'
+                        ? 'bg-blue-600 dark:bg-emerald-600 text-white shadow-sm shadow-blue-600/30 dark:shadow-blue-600/30 ring-2 ring-blue-500/40 dark:ring-blue-500/40'
                         : 'bg-gray-100 hover:bg-gray-200 dark:bg-surface-dark-tertiary dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300'
                     }`}
                   >
@@ -1814,13 +1796,13 @@ export default function AttendancePage() {
                                 <div>
                                   <span className="text-[9px] uppercase font-bold text-gray-400 block">Ustoz davomati</span>
                                   <span className="text-base font-black text-emerald-600 dark:text-emerald-400">
-                                    {person.teacherSelfRate || 98}%
+                                    {pct(person.teacherSelfRate)}
                                   </span>
                                 </div>
                                 <div className="border-l border-gray-200 dark:border-gray-700">
                                   <span className="text-[9px] uppercase font-bold text-gray-400 block">O'tgan darslari</span>
                                   <span className="text-base font-black text-gray-900 dark:text-white">
-                                    {person.lessonsTaughtCount || 24} ta
+                                    {person.lessonsTaughtCount ?? 0} ta
                                   </span>
                                 </div>
                                 <div className="border-l border-gray-200 dark:border-gray-700">
@@ -1832,7 +1814,7 @@ export default function AttendancePage() {
                                 <div className="border-l border-gray-200 dark:border-gray-700">
                                   <span className="text-[9px] uppercase font-bold text-gray-400 block">Guruh davomati</span>
                                   <span className="text-base font-black text-emerald-600 dark:text-emerald-400">
-                                    {person.teacherRate}%
+                                    {pct(person.teacherRate)}
                                   </span>
                                 </div>
                               </div>
@@ -1841,7 +1823,7 @@ export default function AttendancePage() {
                                 <div>
                                   <span className="text-[9px] uppercase font-bold text-gray-400 block">Xodim davomati</span>
                                   <span className="text-base font-black text-emerald-600 dark:text-emerald-400">
-                                    {person.teacherSelfRate || 99}%
+                                    {pct(person.teacherSelfRate)}
                                   </span>
                                 </div>
                                 <div className="border-l border-gray-200 dark:border-gray-700">
@@ -1947,7 +1929,7 @@ export default function AttendancePage() {
 
               {/* Quick Mark All Buttons */}
               <div>
-                <label className="text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300 block mb-1">
+                <label className="text-[13px] font-medium text-gray-700 dark:text-gray-300 block mb-1">
                   {t('attendance.quickActions', 'Barcha talabalarga belgilash')}
                 </label>
                 <div className="flex items-center gap-2">
@@ -2294,7 +2276,7 @@ export default function AttendancePage() {
                       : 'text-amber-600 dark:text-amber-400'
                   }`}
                 >
-                  {selectedStudentForModal.attendanceRate}%
+                  {pct(selectedStudentForModal.attendanceRate)}
                 </span>
               </div>
             </div>

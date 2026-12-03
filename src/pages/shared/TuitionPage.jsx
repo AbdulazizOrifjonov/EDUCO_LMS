@@ -625,7 +625,7 @@ export default function TuitionPage() {
               shrink-0 flex items-center gap-2 py-3 px-1 border-b-2 font-medium text-sm transition-colors whitespace-nowrap cursor-pointer
               ${
                 activeTab === 'summary'
-                  ? 'border-blue-600 text-blue-600 dark:border-emerald-400 dark:text-emerald-400 font-semibold'
+                  ? 'border-blue-600 text-blue-600 dark:border-emerald-400 dark:text-blue-400 font-semibold'
                   : 'border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400'
               }
             `}
@@ -643,7 +643,7 @@ export default function TuitionPage() {
               shrink-0 flex items-center gap-2 py-3 px-1 border-b-2 font-medium text-sm transition-colors whitespace-nowrap cursor-pointer
               ${
                 activeTab === 'history'
-                  ? 'border-blue-600 text-blue-600 dark:border-emerald-400 dark:text-emerald-400 font-semibold'
+                  ? 'border-blue-600 text-blue-600 dark:border-emerald-400 dark:text-blue-400 font-semibold'
                   : 'border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400'
               }
             `}
@@ -683,7 +683,7 @@ export default function TuitionPage() {
                     px-3 py-1 text-xs font-medium rounded-md capitalize transition-colors
                     ${
                       statusFilter === st
-                        ? 'bg-white dark:bg-surface-dark-tertiary text-blue-600 dark:text-emerald-400 shadow-sm font-semibold'
+                        ? 'bg-white dark:bg-surface-dark-tertiary text-blue-600 dark:text-blue-400 shadow-sm font-semibold'
                         : 'text-gray-600 dark:text-gray-400 hover:text-gray-900'
                     }
                   `}
@@ -753,7 +753,7 @@ export default function TuitionPage() {
                           selectedDebtors.size === eligibleDebtors.length
                         }
                         onChange={handleToggleSelectAllDebtors}
-                        className="w-4 h-4 rounded text-blue-600 dark:text-emerald-500 focus:ring-blue-500 dark:focus:ring-emerald-400 border-gray-300 dark:border-gray-700 cursor-pointer"
+                        className="w-4 h-4 rounded text-blue-600 dark:text-blue-500 focus:ring-blue-500 dark:focus:ring-blue-400 border-gray-300 dark:border-gray-700 cursor-pointer"
                         title={
                           eligibleDebtors.length === 0
                             ? "Qarzdor talabalar yo‘q"
@@ -880,7 +880,7 @@ export default function TuitionPage() {
 
                         {!isStudent && (
                           <td className="px-5 py-4 text-right rtl:text-left">
-                            <div className="flex items-center justify-end gap-1.5 flex-wrap">
+                            <div className="flex flex-nowrap items-center justify-end gap-1.5">
                               {/* 1-Click To'landi Button */}
                               {isDebtor ? (
                                 <Button
@@ -1170,7 +1170,7 @@ export default function TuitionPage() {
                           selectedPayments.size === filteredHistory.length
                         }
                         onChange={handleSelectAllPayments}
-                        className="w-4 h-4 rounded text-blue-600 dark:text-emerald-500 focus:ring-blue-500 dark:focus:ring-emerald-400 border-gray-300 dark:border-gray-700 cursor-pointer"
+                        className="w-4 h-4 rounded text-blue-600 dark:text-emerald-500 focus:ring-blue-500 dark:focus:ring-blue-400 border-gray-300 dark:border-gray-700 cursor-pointer"
                         title="Barchasini tanlash"
                       />
                     </th>
@@ -1219,7 +1219,7 @@ export default function TuitionPage() {
                             type="checkbox"
                             checked={selectedPayments.has(h.id)}
                             onChange={() => handleSelectPayment(h.id)}
-                            className="w-4 h-4 rounded text-blue-600 dark:text-emerald-500 focus:ring-blue-500 dark:focus:ring-emerald-400 border-gray-300 dark:border-gray-700 cursor-pointer"
+                            className="w-4 h-4 rounded text-blue-600 dark:text-blue-500 focus:ring-blue-500 dark:focus:ring-blue-400 border-gray-300 dark:border-gray-700 cursor-pointer"
                           />
                         </td>
                       )}
@@ -1227,7 +1227,7 @@ export default function TuitionPage() {
                         <div className="font-semibold text-gray-900 dark:text-gray-100">{h.studentName}</div>
                         <div className="text-xs text-gray-500 dark:text-gray-400">{h.studentEmail}</div>
                       </td>
-                      <td className="px-6 py-4 font-bold text-emerald-600 dark:text-emerald-400">
+                      <td className="px-6 py-4 font-bold text-emerald-600 dark:text-blue-400">
                         {formatCurrency(h.amount)}
                       </td>
                       <td className="px-6 py-4 text-gray-700 dark:text-gray-300 font-medium">
@@ -1292,7 +1292,7 @@ export default function TuitionPage() {
                           type="checkbox"
                           checked={selectedPayments.has(h.id)}
                           onChange={() => handleSelectPayment(h.id)}
-                          className="mt-0.5 w-4 h-4 rounded text-blue-600 dark:text-emerald-500 focus:ring-blue-500 dark:focus:ring-emerald-400 border-gray-300 dark:border-gray-700 cursor-pointer"
+                          className="mt-0.5 w-4 h-4 rounded text-blue-600 dark:text-blue-500 focus:ring-blue-500 dark:focus:ring-blue-400 border-gray-300 dark:border-gray-700 cursor-pointer"
                         />
                       )}
                       <div>
@@ -1380,7 +1380,7 @@ export default function TuitionPage() {
 
             {/* Discount Type Selection */}
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300 block mb-2">
+              <label className="text-[13px] font-medium text-gray-700 dark:text-gray-300 block mb-2">
                 Chegirma turi yoki maxsus to‘lov
               </label>
               <div className="grid grid-cols-2 gap-2">
@@ -1413,7 +1413,7 @@ export default function TuitionPage() {
             {/* Value Input */}
             {discountType !== 'none' && (
               <div className="space-y-1">
-                <label className="text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300">
+                <label className="text-[13px] font-medium text-gray-700 dark:text-gray-300">
                   {discountType === 'percent'
                     ? "Chegirma foizi (%)"
                     : discountType === 'fixed'
@@ -1476,7 +1476,7 @@ export default function TuitionPage() {
 
             {/* Reason */}
             <div className="space-y-1">
-              <label className="text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300">
+              <label className="text-[13px] font-medium text-gray-700 dark:text-gray-300">
                 Chegirma sababi / Izoh
               </label>
               <Input
@@ -1487,7 +1487,7 @@ export default function TuitionPage() {
             </div>
 
             {/* Modal Actions */}
-            <div className="flex items-center justify-end gap-2 pt-3 border-t border-gray-100 dark:border-gray-800">
+            <div className="flex flex-wrap items-center justify-end gap-2 pt-3 border-t border-gray-100 dark:border-gray-800">
               <Button
                 variant="ghost"
                 onClick={() => {
@@ -1570,7 +1570,7 @@ export default function TuitionPage() {
             </div>
           )}
 
-          <div className="flex items-center justify-end gap-2 pt-3 border-t border-gray-100 dark:border-gray-800">
+          <div className="flex flex-wrap items-center justify-end gap-2 pt-3 border-t border-gray-100 dark:border-gray-800">
             <Button
               variant="ghost"
               onClick={() => {
@@ -1623,14 +1623,14 @@ export default function TuitionPage() {
                 </p>
               </div>
             </div>
-            <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300">
+            <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 dark:bg-blue-950/60 text-emerald-800 dark:text-emerald-300">
               Antispam himoyasi faol
             </span>
           </div>
 
           {/* Recipient Target Radio */}
           <div className="space-y-1.5">
-            <label className="text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300">
+            <label className="text-[13px] font-medium text-gray-700 dark:text-gray-300">
               Xabar qaysi raqamga yuborilsin?
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
@@ -1716,7 +1716,7 @@ export default function TuitionPage() {
           {/* SMS Template Editor */}
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300">
+              <label className="text-[13px] font-medium text-gray-700 dark:text-gray-300">
                 SMS Xabar matni:
               </label>
               <button
@@ -1786,7 +1786,7 @@ export default function TuitionPage() {
           )}
 
           {/* Modal Actions */}
-          <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-gray-100 dark:border-gray-800">
+          <div className="flex flex-wrap items-center justify-end gap-2.5 pt-3 border-t border-gray-100 dark:border-gray-800">
             <Button
               variant="ghost"
               onClick={() => {
@@ -1834,7 +1834,7 @@ export default function TuitionPage() {
             </p>
           </div>
 
-          <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-gray-100 dark:border-gray-800">
+          <div className="flex flex-wrap items-center justify-end gap-2.5 pt-3 border-t border-gray-100 dark:border-gray-800">
             <Button
               variant="ghost"
               onClick={() => setShowAllPaidConfirm(false)}

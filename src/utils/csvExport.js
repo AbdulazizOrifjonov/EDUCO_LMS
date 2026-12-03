@@ -1,4 +1,16 @@
-import { exportToExcel, exportUsersMasterExcel } from './excelExport';
+/**
+ * Excel exports load the XLSX writer (~400 KB) on demand so it stays out of the main bundle.
+ * Import from '@/utils/excelExport' directly when a synchronous result is required.
+ */
+export async function exportToExcel(...args) {
+  const mod = await import('./excelExport');
+  return mod.exportToExcel(...args);
+}
+
+export async function exportUsersMasterExcel(...args) {
+  const mod = await import('./excelExport');
+  return mod.exportUsersMasterExcel(...args);
+}
 
 /**
  * Formats a date value locale-sensitively.
@@ -116,8 +128,6 @@ export function exportToCSV(columns = [], rows = [], filename = 'export.csv') {
 
   return blob;
 }
-
-export { exportToExcel, exportUsersMasterExcel };
 
 export default {
   exportToCSV,

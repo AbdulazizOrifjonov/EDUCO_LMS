@@ -254,8 +254,8 @@ export default function GlobalSearchBar({
             setSearchQuery(e.target.value);
             if (!isOpen) setIsOpen(true);
           }}
-          placeholder={pagePlaceholder || 'Qidirish (Ctrl+K)...'}
-          className="w-full h-10 rounded-xl border border-gray-200 dark:border-gray-700/80 bg-gray-50/80 hover:bg-gray-100/60 dark:bg-surface-dark-tertiary/70 dark:hover:bg-surface-dark-tertiary py-2 pl-9 pr-14 text-xs sm:text-sm text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-400 outline-none transition-all shadow-xs focus:border-blue-500 dark:focus:border-emerald-500 focus:bg-white dark:focus:bg-surface-dark-secondary focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-emerald-500/20 truncate"
+          placeholder={pagePlaceholder || t('common.searchShortcut', 'Qidirish (Ctrl+K)...')}
+          className="w-full h-10 rounded-xl border border-gray-200 dark:border-gray-700/80 bg-gray-50/80 hover:bg-gray-100/60 dark:bg-surface-dark-tertiary/70 dark:hover:bg-surface-dark-tertiary py-2 pl-9 pr-14 text-xs sm:text-sm text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-400 outline-none transition-all shadow-xs focus:border-blue-500 dark:focus:border-blue-500 focus:bg-white dark:focus:bg-surface-dark-secondary focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-500/20 truncate"
         />
 
         {/* Clear (X) or Ctrl+K Indicator */}

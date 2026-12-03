@@ -121,7 +121,7 @@ export default function ChatPage() {
     <div
       dir={isRtl ? 'rtl' : 'ltr'}
       style={{ height: '100%', minHeight: 0 }}
-      className="flex flex-1 min-h-0 h-full w-full max-w-full overflow-hidden bg-[#F5F7FA] dark:bg-[#101827] border-0 md:border border-gray-200 dark:border-gray-800 rounded-none md:rounded-2xl shadow-none md:shadow-sm my-0"
+      className="flex flex-1 min-h-0 h-full w-full max-w-full overflow-hidden bg-[#F5F7FA] dark:bg-[#0B1220] border-0 md:border border-gray-200 dark:border-gray-800 rounded-none md:rounded-2xl shadow-none md:shadow-sm my-0"
     >
       {/* Sidebar: Group list */}
       <div

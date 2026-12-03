@@ -136,7 +136,7 @@ export default function TimePicker({
       {label && (
         <label
           htmlFor={id}
-          className="block text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300 mb-1.5"
+          className="block text-[13px] font-medium text-gray-700 dark:text-gray-300 mb-1.5"
         >
           {label}
         </label>
@@ -157,7 +157,7 @@ export default function TimePicker({
           error
             ? 'border-red-500 focus:ring-2 focus:ring-red-500/30'
             : isOpen
-            ? 'border-blue-600 dark:border-emerald-500 ring-2 ring-blue-500/20 dark:ring-emerald-500/20'
+            ? 'border-blue-600 dark:border-emerald-500 ring-2 ring-blue-500/20 dark:ring-blue-500/20'
             : 'border-gray-300 dark:border-gray-700 hover:border-gray-400 dark:hover:border-gray-600'
         } ${
           disabled
@@ -166,7 +166,7 @@ export default function TimePicker({
         }`}
       >
         <div className="flex items-center gap-2.5 min-w-0">
-          <Clock className="w-4 h-4 text-blue-600 dark:text-emerald-400 shrink-0" />
+          <Clock className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
           <span className="text-sm font-bold tracking-wider text-gray-900 dark:text-gray-100 font-mono">
             {formattedTime}
           </span>
@@ -177,7 +177,7 @@ export default function TimePicker({
 
         <div className="flex items-center gap-1.5 shrink-0 text-gray-400">
           <ChevronDown
-            className={`w-4 h-4 transition-transform duration-200 ${isOpen ? 'rotate-180 text-blue-600 dark:text-emerald-400' : ''}`}
+            className={`w-4 h-4 transition-transform duration-200 ${isOpen ? 'rotate-180 text-blue-600 dark:text-blue-400' : ''}`}
           />
         </div>
       </div>
@@ -198,7 +198,7 @@ export default function TimePicker({
           <div className="p-2.5 sm:p-3 bg-gradient-to-r from-blue-50 via-white to-blue-50 dark:from-gray-800 dark:via-gray-800/90 dark:to-gray-800 border-b border-gray-100 dark:border-gray-700/80">
             <div className="flex items-center justify-between gap-1 mb-1.5">
               <span className="text-[10px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider flex items-center gap-1.5 truncate">
-                <Clock className="w-3.5 h-3.5 text-blue-600 dark:text-emerald-400 shrink-0" />
+                <Clock className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
                 <span className="truncate">24 soatlik Toshkent vaqti</span>
               </span>
               <div className="flex items-center gap-1 text-[10px] font-bold shrink-0">
@@ -210,7 +210,7 @@ export default function TimePicker({
             {/* Large Digital Display */}
             <div className="flex items-center justify-center gap-1.5 py-0.5">
               <div className="px-3 py-1 rounded-xl bg-white dark:bg-gray-900 border border-blue-200 dark:border-gray-700 shadow-xs text-center">
-                <span className="text-lg sm:text-xl font-black font-mono text-blue-600 dark:text-emerald-400 tracking-wider">
+                <span className="text-lg sm:text-xl font-black font-mono text-blue-600 dark:text-blue-400 tracking-wider">
                   {String(currentHour).padStart(2, '0')}
                 </span>
                 <span className="block text-[8px] font-bold uppercase text-gray-400 tracking-wider">
@@ -219,7 +219,7 @@ export default function TimePicker({
               </div>
               <span className="text-lg sm:text-xl font-black text-gray-400 font-mono -mt-2">:</span>
               <div className="px-3 py-1 rounded-xl bg-white dark:bg-gray-900 border border-blue-200 dark:border-gray-700 shadow-xs text-center">
-                <span className="text-lg sm:text-xl font-black font-mono text-blue-600 dark:text-emerald-400 tracking-wider">
+                <span className="text-lg sm:text-xl font-black font-mono text-blue-600 dark:text-blue-400 tracking-wider">
                   {String(currentMinute).padStart(2, '0')}
                 </span>
                 <span className="block text-[8px] font-bold uppercase text-gray-400 tracking-wider">
@@ -236,7 +236,7 @@ export default function TimePicker({
               <button
                 type="button"
                 onClick={handleSetCurrentTime}
-                className="text-blue-600 dark:text-emerald-400 hover:underline cursor-pointer flex items-center gap-1 lowercase text-[10px]"
+                className="text-blue-600 dark:text-blue-400 hover:underline cursor-pointer flex items-center gap-1 lowercase text-[10px]"
               >
                 <Sparkles className="w-2.5 h-2.5" /> hozirgi vaqt
               </button>
@@ -343,7 +343,7 @@ export default function TimePicker({
             <button
               type="button"
               onClick={() => setIsOpen(false)}
-              className="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 dark:bg-emerald-600 dark:hover:bg-emerald-700 text-white text-xs font-bold shadow-xs active:scale-95 transition-all cursor-pointer shrink-0"
+              className="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-700 text-white text-xs font-bold shadow-xs active:scale-95 transition-all cursor-pointer shrink-0"
             >
               Tayyor
             </button>

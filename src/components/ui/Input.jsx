@@ -99,7 +99,7 @@ const Input = forwardRef(function Input(
       {label && (
         <label
           htmlFor={inputId}
-          className="text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300"
+          className="text-[13px] font-medium text-gray-700 dark:text-gray-300"
         >
           {label}
           {required && <span className="text-brand-red ml-1">*</span>}
@@ -128,17 +128,17 @@ const Input = forwardRef(function Input(
           placeholder={resolvedPlaceholder}
           autoComplete={props.autoComplete !== undefined ? props.autoComplete : 'off'}
           className={`
-            w-full rounded-xl border bg-white dark:!bg-surface-dark-secondary text-gray-900 dark:text-gray-100 transition-colors duration-150
+            w-full rounded-xl border bg-white dark:!bg-white/[0.03] text-gray-900 dark:text-gray-100 shadow-2xs transition-[border-color,box-shadow,background-color] duration-150
             ${size === 'sm' ? 'h-10 text-xs px-3' : size === 'lg' ? 'h-12 text-base px-4' : 'h-11 text-sm px-3.5'}
             placeholder-gray-400 dark:placeholder-gray-500
-            focus:outline-none focus:ring-2 focus:ring-offset-1 dark:focus:ring-offset-surface-dark dark:focus:!bg-surface-dark-secondary
-            disabled:bg-gray-100 dark:disabled:bg-surface-dark-tertiary disabled:cursor-not-allowed disabled:text-gray-400
+            focus:outline-none focus:ring-4
+            disabled:bg-gray-50 dark:disabled:bg-white/[0.02] disabled:cursor-not-allowed disabled:text-gray-400
             ${Icon && iconPosition === 'left' ? '!pl-9 rtl:!pl-3.5 rtl:!pr-9' : ''}
             ${Icon && iconPosition === 'right' ? '!pr-9 rtl:!pr-3.5 rtl:!pl-9' : ''}
             ${
               error
-                ? 'border-brand-red focus:border-brand-red focus:ring-brand-red'
-                : 'border-gray-300 dark:border-gray-600 focus:border-brand-navy focus:ring-brand-navy dark:focus:border-blue-500 dark:focus:ring-blue-500'
+                ? 'border-red-400 focus:border-red-500 focus:ring-red-500/15'
+                : 'border-gray-300 hover:border-gray-400 dark:border-white/10 dark:hover:border-white/20 focus:border-blue-500 focus:ring-blue-500/15 dark:focus:border-blue-400 dark:focus:ring-blue-400/15'
             }
             ${inputClassName}
           `}

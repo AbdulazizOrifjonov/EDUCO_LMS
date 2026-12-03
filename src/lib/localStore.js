@@ -1,3 +1,5 @@
+import { findScheduleConflicts, describeScheduleConflict } from '../utils/scheduleConflict';
+
 // Central local persistent store for EDUCO LMS
 // Provides full offline/local storage for all entities
 
@@ -3643,6 +3645,23 @@ class LocalStore {
     const teacherId = targetGroup?.teacher_id || targetGroup?.teacherId || '';
     const teacherName = targetGroup?.teacher_name || targetGroup?.teacherName || '';
 
+    // Refuse slots that double-book the group, its teacher or the room.
+    // Rows of this group at the same start time on these days are being replaced, not clashed with.
+    const effectiveRoom = room || targetGroup?.room || '';
+    const replaced = (row) =>
+      row.group_id === groupId && days.includes(Number(row.day_of_week)) && (row.start_time || '').slice(0, 5) === formattedStart.slice(0, 5);
+    const conflicts = findScheduleConflicts(
+      { groupId, teacherId, room: effectiveRoom, days, startTime: formattedStart, endTime: formattedEnd },
+      list.filter((row) => !replaced(row))
+    );
+    if (conflicts.length > 0) {
+      const nameOf = (id) => groups.find((g) => g.id === id)?.name;
+      const error = new Error(describeScheduleConflict(conflicts[0], nameOf));
+      error.code = 'schedule_conflict';
+      error.conflicts = conflicts;
+      throw error;
+    }
+
     const savedItems = [];
     for (const dayNum of days) {
       // Avoid exact duplicate for same group + day + start_time
@@ -3662,7 +3681,7 @@ class LocalStore {
         day_of_week: dayNum,
         start_time: formattedStart,
         end_time: formattedEnd,
-        room: room || targetGroup?.room || '101-xona',
+        room: effectiveRoom,
         teacher_id: teacherId || (dupIdx >= 0 ? list[dupIdx].teacher_id : ''),
         teacher_name: teacherName || (dupIdx >= 0 ? list[dupIdx].teacher_name : ''),
         created_at: new Date().toISOString(),
@@ -3720,7 +3739,7 @@ class LocalStore {
     days = [1, 3, 5],
     startTime = '09:00',
     endTime = '10:30',
-    room = '101-xona',
+    room = '',
     teacherId: optTeacherId = '',
     teacherName: optTeacherName = '',
   }) {
@@ -3951,20 +3970,18 @@ class LocalStore {
       if (recs.length > 0 && recs[0].lesson_id) {
         const lessonId = recs[0].lesson_id;
         const recordedBy = recs[0].recorded_by;
-        let lessonDate = new Date().toISOString().split('T')[0];
-        let groupId = null;
-
-        if (lessonId.startsWith('lsn-')) {
-          const parts = lessonId.replace('lsn-', '').split('-');
-          if (parts.length >= 4) {
-            groupId = `${parts[0]}-${parts[1]}`;
-            lessonDate = `${parts[2]}-${parts[3]}-${parts[4]}`;
-          }
-        }
+        // Group ids may contain dashes (grp-fullstack-101), so take the date from the end.
+        const parsedLesson = /^lsn-(.+)-(\d{4}-\d{2}-\d{2})$/.exec(lessonId);
+        const groupId = recs[0].group_id || parsedLesson?.[1] || null;
+        const lessonDate = recs[0].date || parsedLesson?.[2] || new Date().toISOString().split('T')[0];
 
         const groups = this.getGroups();
         const group = groups.find((g) => g.id === groupId);
-        const teacherId = recordedBy || group?.teacher_id;
+        // The recorder only counts as the lesson's teacher when they are a teacher;
+        // an admin or owner filling in attendance must not be checked in as staff.
+        const recorder = recordedBy ? this.getUsers().find((u) => u.id === recordedBy) : null;
+        const recorderIsTeacher = recorder && (recorder.role === 'teacher' || recorder.role === 'mentor');
+        const teacherId = recorderIsTeacher ? recordedBy : group?.teacher_id || null;
 
         if (teacherId) {
           const existing = this.getTeacherAttendance(lessonDate, teacherId);

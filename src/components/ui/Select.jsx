@@ -257,7 +257,7 @@ const Select = forwardRef(function Select(
         <label
           htmlFor={selectId}
           onClick={toggleOpen}
-          className="text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300 cursor-pointer flex items-center justify-between"
+          className="text-[13px] font-medium text-gray-700 dark:text-gray-300 cursor-pointer flex items-center justify-between"
         >
           <span>
             {label}
@@ -293,8 +293,8 @@ const Select = forwardRef(function Select(
               : error
               ? 'border-brand-red bg-white dark:bg-surface-dark-secondary focus:ring-2 focus:ring-brand-red/20'
               : isOpen
-              ? 'border-emerald-500/80 dark:border-emerald-500/80 ring-2 ring-emerald-500/20 bg-white dark:bg-surface-dark-secondary shadow-sm'
-              : 'border-gray-300/80 dark:border-gray-700 bg-white dark:bg-surface-dark-secondary hover:border-emerald-500/60 dark:hover:border-emerald-500/60'
+              ? 'border-blue-500/80 dark:border-blue-500/80 ring-2 ring-blue-500/20 bg-white dark:bg-surface-dark-secondary shadow-sm'
+              : 'border-gray-300/80 dark:border-gray-700 bg-white dark:bg-surface-dark-secondary hover:border-blue-500/60 dark:hover:border-blue-500/60'
           }
           ${buttonClassName}
         `}
@@ -337,7 +337,7 @@ const Select = forwardRef(function Select(
           <div className="p-1 rounded-lg bg-gray-100/80 dark:bg-surface-dark-tertiary text-gray-500 dark:text-gray-400">
             <ChevronDown
               className={`w-3.5 h-3.5 transition-transform duration-200 ${
-                isOpen ? 'rotate-180 text-emerald-600 dark:text-emerald-400' : ''
+                isOpen ? 'rotate-180 text-blue-600 dark:text-blue-400' : ''
               }`}
             />
           </div>
@@ -360,13 +360,13 @@ const Select = forwardRef(function Select(
             }}
             className={`
               rounded-2xl border
-              border-gray-200 dark:border-gray-700 bg-white dark:bg-[#1a2332]
+              border-gray-200 dark:border-gray-700 bg-white dark:bg-surface-dark-secondary
               shadow-2xl p-2 overflow-y-auto animate-in fade-in zoom-in-95 duration-150
               ${popoverClassName}
             `}
           >
             {/* Popover Header Title */}
-            <div className="px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500 border-b border-gray-100 dark:border-gray-800/80 flex items-center justify-between sticky top-0 bg-white dark:bg-[#1a2332] z-10">
+            <div className="px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500 border-b border-gray-100 dark:border-gray-800/80 flex items-center justify-between sticky top-0 bg-white dark:bg-surface-dark-secondary z-10">
               <span>
                 {headerTitle ||
                   (label
@@ -374,7 +374,7 @@ const Select = forwardRef(function Select(
                     : `Tanlang (${parsedOptions.length})`)}
               </span>
               {selectedOption && (
-                <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium truncate max-w-[150px]">
+                <span className="text-[10px] text-blue-600 dark:text-blue-400 font-medium truncate max-w-[150px]">
                   {selectedOption.label}
                 </span>
               )}
@@ -382,7 +382,7 @@ const Select = forwardRef(function Select(
 
             {/* Search box if list is long */}
             {shouldShowSearch && (
-              <div className="p-2 border-b border-gray-100 dark:border-gray-800 sticky top-8 bg-white dark:bg-[#1a2332] z-10">
+              <div className="p-2 border-b border-gray-100 dark:border-gray-800 sticky top-8 bg-white dark:bg-surface-dark-secondary z-10">
                 <div className="relative">
                   <Search className="w-3.5 h-3.5 text-gray-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
                   <input
@@ -391,7 +391,7 @@ const Select = forwardRef(function Select(
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Qidirish..."
-                    className="w-full pl-8 pr-3 py-1.5 bg-gray-100 dark:bg-surface-dark-tertiary border-0 rounded-xl text-xs text-gray-900 dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                    className="w-full pl-8 pr-3 py-1.5 bg-gray-100 dark:bg-surface-dark-tertiary border-0 rounded-xl text-xs text-gray-900 dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-blue-500"
                   />
                 </div>
               </div>
@@ -421,7 +421,7 @@ const Select = forwardRef(function Select(
                           opt.disabled
                             ? 'opacity-40 cursor-not-allowed'
                             : isSelected
-                            ? 'bg-emerald-50/80 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300'
+                            ? 'bg-blue-50/80 dark:bg-blue-950/40 text-blue-800 dark:text-blue-300'
                             : 'hover:bg-gray-50 dark:hover:bg-gray-800/60 text-gray-700 dark:text-gray-200'
                         }
                       `}
@@ -463,7 +463,7 @@ const Select = forwardRef(function Select(
                           </span>
                         )}
                         {isSelected && (
-                          <div className="w-5 h-5 rounded-full bg-emerald-600 dark:bg-emerald-500 text-white flex items-center justify-center shrink-0 shadow-2xs">
+                          <div className="w-5 h-5 rounded-full bg-blue-600 dark:bg-blue-500 text-white flex items-center justify-center shrink-0 shadow-2xs">
                             <Check className="w-3.5 h-3.5 stroke-[3]" />
                           </div>
                         )}

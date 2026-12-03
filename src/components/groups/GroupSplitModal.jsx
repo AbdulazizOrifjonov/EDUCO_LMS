@@ -407,7 +407,7 @@ export default function GroupSplitModal({ isOpen, onClose, group, onSuccess }) {
         </div>
 
         {/* Footer Actions */}
-        <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-gray-200 dark:border-gray-800">
+        <div className="flex flex-wrap items-center justify-end gap-2.5 pt-3 border-t border-gray-200 dark:border-gray-800">
           <Button type="button" variant="ghost" onClick={onClose} disabled={isSubmitting}>
             Bekor qilish
           </Button>

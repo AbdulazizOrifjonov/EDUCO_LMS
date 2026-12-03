@@ -774,7 +774,7 @@ export default function ChatWindow({
   return (
     <div
       style={{ height: '100%', minHeight: 0 }}
-      className="flex-1 min-h-0 min-w-0 max-w-full flex flex-col h-full bg-[#F5F7FA] dark:bg-[#101827] relative overflow-hidden"
+      className="flex-1 min-h-0 min-w-0 max-w-full flex flex-col h-full bg-[#F5F7FA] dark:bg-[#0B1220] relative overflow-hidden"
     >
       {/* Chat Header (Telegram 1-to-1 Style) */}
       <div className="h-14 sm:h-16 px-3 sm:px-5 flex items-center justify-between bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800 shadow-xs z-10 shrink-0">
@@ -931,7 +931,7 @@ export default function ChatWindow({
       {isSearching && (
         <div className="px-3 sm:px-6 py-2 bg-white/95 dark:bg-gray-900/95 border-b border-gray-200 dark:border-gray-800 flex items-center justify-between gap-2 shadow-xs z-20 animate-in fade-in slide-in-from-top-1 duration-150 shrink-0">
           <div className="flex items-center gap-2 flex-1 min-w-0">
-            <Search className="w-4 h-4 text-blue-600 dark:text-emerald-400 shrink-0" />
+            <Search className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
             <input
               type="text"
               autoFocus
@@ -1054,12 +1054,12 @@ export default function ChatWindow({
           className="px-3 sm:px-5 py-2 bg-white/95 dark:bg-gray-800/95 backdrop-blur-md border-b border-gray-200 dark:border-gray-700/80 flex items-center justify-between shadow-xs z-10 cursor-pointer select-none transition-colors hover:bg-gray-50 dark:hover:bg-gray-750 shrink-0"
         >
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-1 h-8 rounded-full bg-blue-600 dark:bg-emerald-500 shrink-0" />
-            <div className="w-7 h-7 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+            <div className="w-1 h-8 rounded-full bg-blue-600 dark:bg-blue-500 shrink-0" />
+            <div className="w-7 h-7 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
               <FileText className="w-4 h-4" />
             </div>
             <div className="min-w-0">
-              <span className="text-[11px] font-bold text-blue-600 dark:text-emerald-400 block truncate">
+              <span className="text-[11px] font-bold text-blue-600 dark:text-blue-400 block truncate">
                 Qadalgan xabar • {pinnedMessage.sender?.first_name || 'Foydalanuvchi'}
               </span>
               <p className="text-xs text-gray-700 dark:text-gray-300 truncate font-medium">
@@ -1512,7 +1512,7 @@ export default function ChatWindow({
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-gray-100 dark:border-gray-700">
+            <div className="flex flex-wrap items-center justify-end gap-2.5 pt-2 border-t border-gray-100 dark:border-gray-700">
               <button
                 type="button"
                 onClick={() => setMessageToDeleteId(null)}
@@ -1614,7 +1614,7 @@ export default function ChatWindow({
               </div>
 
               {/* Group Schedule & Room Info Card */}
-              <div className="bg-[#101827]/80 rounded-2xl p-4 border border-gray-700/50 space-y-3 text-left">
+              <div className="bg-[#0B1220]/80 rounded-2xl p-4 border border-gray-700/50 space-y-3 text-left">
                 {/* Room */}
                 <div>
                   <h5 className="text-sm font-bold text-white">
@@ -1661,7 +1661,7 @@ export default function ChatWindow({
               </div>
 
               {/* Interactive Sections List (Matching Screenshot 1) */}
-              <div className="bg-[#101827]/80 rounded-2xl border border-gray-700/50 divide-y divide-gray-800 text-left">
+              <div className="bg-[#0B1220]/80 rounded-2xl border border-gray-700/50 divide-y divide-gray-800 text-left">
                 {/* Members */}
                 <div className="p-3.5 flex items-center justify-between hover:bg-white/5 transition-colors cursor-pointer rounded-t-2xl">
                   <div className="flex items-center gap-3">

@@ -47,8 +47,8 @@ export default function AboutSection({ settings }) {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
           {/* Left Column: Mission, Vision & Description (Enters from Left) */}
           <ScrollReveal animation="left" className="lg:col-span-6 space-y-6">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-100 dark:bg-emerald-950/60 text-blue-800 dark:text-emerald-300 text-xs font-bold border border-blue-300/60 dark:border-emerald-800/60">
-              <Sparkles className="w-4 h-4 text-blue-600 dark:text-emerald-400" />
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-100 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300 text-xs font-bold border border-blue-300/60 dark:border-blue-800/60">
+              <Sparkles className="w-4 h-4 text-blue-600 dark:text-blue-400" />
               <span>Biz haqimizda</span>
             </div>
 
@@ -63,7 +63,7 @@ export default function AboutSection({ settings }) {
 
             {/* Mission & Vision Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-              <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#1a2332] border border-gray-200/80 dark:border-gray-800 shadow-sm space-y-2">
+              <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#111A2C] border border-gray-200/80 dark:border-gray-800 shadow-sm space-y-2">
                 <div className="w-9 h-9 rounded-xl bg-blue-100 dark:bg-blue-950/80 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
                   <Target className="w-5 h-5" />
                 </div>
@@ -76,7 +76,7 @@ export default function AboutSection({ settings }) {
                 </p>
               </div>
 
-              <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#1a2332] border border-gray-200/80 dark:border-gray-800 shadow-sm space-y-2">
+              <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#111A2C] border border-gray-200/80 dark:border-gray-800 shadow-sm space-y-2">
                 <div className="w-9 h-9 rounded-xl bg-emerald-100 dark:bg-emerald-950/80 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
                   <Compass className="w-5 h-5" />
                 </div>
@@ -99,7 +99,7 @@ export default function AboutSection({ settings }) {
                 return (
                   <div
                     key={idx}
-                    className="p-5 sm:p-6 rounded-3xl bg-white dark:bg-[#1a2332] border border-gray-100 dark:border-gray-800/80 shadow-md shadow-gray-200/40 dark:shadow-none hover:shadow-xl hover:-translate-y-1 transition-all duration-300 space-y-3 group"
+                    className="p-5 sm:p-6 rounded-3xl bg-white dark:bg-[#111A2C] border border-gray-100 dark:border-gray-800/80 shadow-md shadow-gray-200/40 dark:shadow-none hover:shadow-xl hover:-translate-y-1 transition-all duration-300 space-y-3 group"
                   >
                     <div
                       className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${adv.color} group-hover:scale-110 transition-transform`}

@@ -100,7 +100,7 @@ export default function SalaryPeriodForm({ onSubmit, onCancel, isLoading }) {
         />
       </div>
 
-      <div className="flex items-center justify-end gap-3 pt-3 border-t border-gray-100 dark:border-gray-800">
+      <div className="flex flex-wrap items-center justify-end gap-3 pt-3 border-t border-gray-100 dark:border-gray-800">
         {onCancel && (
           <Button
             type="button"

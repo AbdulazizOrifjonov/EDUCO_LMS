@@ -382,7 +382,7 @@ export default function AnnouncementsPage() {
             <span>{t('announcements.pinCheckbox', 'Pin this announcement at the top of the feed')}</span>
           </label>
 
-          <div className="flex items-center justify-end gap-3 pt-3 border-t border-gray-100 dark:border-gray-800">
+          <div className="flex flex-wrap items-center justify-end gap-3 pt-3 border-t border-gray-100 dark:border-gray-800">
             <Button variant="ghost" onClick={() => setIsCreateOpen(false)} disabled={saving}>
               {t('common.cancel', 'Cancel')}
             </Button>

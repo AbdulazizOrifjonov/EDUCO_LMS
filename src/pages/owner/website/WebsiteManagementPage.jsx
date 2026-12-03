@@ -963,7 +963,7 @@ export default function WebsiteManagementPage() {
       </div>
 
       {/* Sub-Navigation Tabs Bar */}
-      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1.5 border-b border-gray-200 dark:border-gray-800 -mx-4 px-4 sm:mx-0 sm:px-0 touch-pan-x scroll-smooth">
+      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1.5 border-b border-gray-200 dark:border-gray-800 -mx-3 px-3 sm:mx-0 sm:px-0 touch-pan-x scroll-smooth">
         {SUB_MODULES.map((item) => {
           const Icon = item.icon;
           const isActive = currentTab === item.id;
@@ -1389,7 +1389,7 @@ export default function WebsiteManagementPage() {
                     <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 line-clamp-2">{subj.description}</p>
                   </div>
 
-                  <div className="flex items-center justify-end gap-1.5 pt-3 mt-3 border-t border-gray-100 dark:border-gray-700/60">
+                  <div className="flex flex-wrap items-center justify-end gap-1.5 pt-3 mt-3 border-t border-gray-100 dark:border-gray-700/60">
                     <Button
                       variant="ghost"
                       size="xs"
@@ -2196,7 +2196,7 @@ export default function WebsiteManagementPage() {
               </span>{' '}
               saytdan butunlay o‘chiriladi va darhol olib tashlanadi.
             </p>
-            <div className="flex items-center justify-end gap-2.5 pt-1">
+            <div className="flex flex-wrap items-center justify-end gap-2.5 pt-1">
               <Button
                 variant="outline"
                 size="sm"

@@ -85,7 +85,7 @@ export default function PublicWebsite() {
   };
 
   return (
-    <div className="relative min-h-screen bg-slate-50/50 dark:bg-[#060b14] text-slate-900 dark:text-slate-100 font-sans selection:bg-blue-600 dark:selection:bg-emerald-500 selection:text-white transition-colors duration-500 overflow-x-hidden">
+    <div className="relative min-h-screen bg-slate-50/50 dark:bg-[#060b14] text-slate-900 dark:text-slate-100 font-sans selection:bg-blue-600 dark:selection:bg-blue-500 selection:text-white transition-colors duration-500 overflow-x-hidden">
       {/* Dynamic Animated Background with Ambient Orbs & Floating Stars for Tun & Kun */}
       <PublicAnimatedBackground />
 

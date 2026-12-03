@@ -2,8 +2,79 @@ import { supabase } from '@/lib/supabase';
 import { localStore } from '@/lib/localStore';
 import { notifyStudentAttendance } from './telegramBotService';
 import { enqueueAttendanceSms, processQueueBatch } from './smsService';
+import {
+  ATTENDANCE_STATUSES,
+  TEACHER_EDIT_WINDOW_MINUTES,
+  attendanceRate,
+  countStatuses,
+  groupTeacherIds,
+  isTeacherOfGroup,
+  makeLessonId,
+  parseLessonId,
+  scheduleMatchesWeekday,
+  weekdayOf,
+} from '@/utils/attendanceRules';
 
 const isPlaceholder = !import.meta.env.VITE_SUPABASE_URL || import.meta.env.VITE_SUPABASE_URL.includes('placeholder');
+
+const todayISO = () => new Date().toISOString().split('T')[0];
+const hhmm = (t) => (t ? String(t).slice(0, 5) : '');
+const normId = (id) => (localStore.normalizeUserId ? localStore.normalizeUserId(id) : String(id));
+
+function findUserById(id) {
+  if (!id) return null;
+  const users = localStore.getUsers ? localStore.getUsers() : [];
+  const target = normId(id);
+  return users.find((u) => u.id === id || normId(u.id) === target) || null;
+}
+
+const displayName = (u) =>
+  u ? u.fullName || `${u.first_name || ''} ${u.last_name || ''}`.trim() || u.name || u.username || '' : '';
+
+/** Error raised when an attendance save breaks a business rule. `message` is user-facing. */
+export class AttendanceError extends Error {
+  constructor(message, code) {
+    super(message);
+    this.name = 'AttendanceError';
+    this.code = code;
+  }
+}
+
+/**
+ * Real context of a group's lesson on a date: teacher, subject and time come from the
+ * group and its weekly schedule, never from placeholders.
+ */
+export function resolveLessonContext(groupId, date) {
+  const group = localStore.getGroups().find((g) => g.id === groupId) || null;
+  const weekday = date ? weekdayOf(date) : null;
+  const schedules = localStore.getSchedules ? localStore.getSchedules() : [];
+  const slot =
+    schedules.find((s) => (s.group_id === groupId || s.groups?.id === groupId) && scheduleMatchesWeekday(s, weekday)) || null;
+  const teacherId = slot?.teacher_id || groupTeacherIds(group)[0] || null;
+  const scheduleMatch = group?.schedule?.match(/(d{1,2}:d{2})s*-s*(d{1,2}:d{2})/);
+  const startTime = hhmm(slot?.start_time) || hhmm(group?.start_time) || scheduleMatch?.[1] || '';
+  const endTime = hhmm(slot?.end_time) || hhmm(group?.end_time) || scheduleMatch?.[2] || '';
+  return {
+    group,
+    teacherId,
+    teacherName: displayName(findUserById(teacherId)) || group?.teacher_name || group?.teacherName || slot?.teacher_name || '',
+    groupName: group?.name || '',
+    courseName: group?.course_name || group?.courseName || group?.courses?.name || slot?.courseName || '',
+    startTime,
+    endTime,
+    lessonTime: startTime && endTime ? `${startTime} - ${endTime}` : '',
+    room: slot?.room || group?.room || '',
+    isScheduledDay: Boolean(slot),
+  };
+}
+
+/** Student ids that belong to a group, using the same rule as the group roster. */
+function groupRosterIds(group) {
+  if (!group) return null;
+  if (Array.isArray(group.student_ids)) return new Set(group.student_ids.map(normId));
+  const memberships = localStore.getMemberships ? localStore.getMemberships() : [];
+  return new Set(memberships.filter((m) => m.group_id === group.id && m.is_active !== false).map((m) => normId(m.student_id)));
+}
 
 /**
  * Get lessons for a given date and group
@@ -59,39 +130,51 @@ export async function getLessons({ date, groupId, teacherId }) {
     }
   }
 
-  // Local fallback lessons
-  const groups = localStore.getGroups();
-  const selectedGroups = groupId && groupId !== 'all' ? groups.filter((g) => g.id === groupId) : groups;
-  return selectedGroups.map((g, idx) => ({
-    id: `lsn-${g.id}-${date || 'today'}`,
-    group_id: g.id,
-    groupName: g.name,
-    title: `${g.name} — Dars mashgʻuloti`,
-    lesson_date: date || new Date().toISOString().split('T')[0],
-    start_time: '18:00',
-    end_time: '20:00',
-    status: 'completed',
-  }));
+  // Local fallback: lessons that actually have attendance recorded, newest first.
+  const lessons = new Map();
+  for (const record of localStore.getAttendance()) {
+    const parsed = parseLessonId(record.lesson_id);
+    const gid = record.group_id || parsed?.groupId;
+    const lessonDate = record.date || parsed?.date;
+    if (!gid || !lessonDate) continue;
+    if (groupId && groupId !== 'all' && gid !== groupId) continue;
+    if (date && lessonDate !== date) continue;
+    const existing = lessons.get(record.lesson_id);
+    if (existing) {
+      existing.recordCount += 1;
+      continue;
+    }
+    const ctx = resolveLessonContext(gid, lessonDate);
+    if (teacherId && teacherId !== 'all' && ctx.group && !groupTeacherIds(ctx.group).includes(String(teacherId))) continue;
+    lessons.set(record.lesson_id, {
+      id: record.lesson_id,
+      group_id: gid,
+      groupName: ctx.groupName,
+      courseName: ctx.courseName,
+      title: [ctx.groupName, ctx.lessonTime].filter(Boolean).join(' · '),
+      lesson_date: lessonDate,
+      start_time: ctx.startTime,
+      end_time: ctx.endTime,
+      status: 'completed',
+      recordCount: 1,
+    });
+  }
+  return [...lessons.values()].sort((a, b) => (a.lesson_date < b.lesson_date ? 1 : -1));
 }
 
 /**
  * Find or create a lesson instance on a given date for attendance
  */
-export async function getOrCreateLesson({
-  groupId,
-  date,
-  startTime = '18:00',
-  endTime = '20:00',
-  title,
-  createdBy,
-}) {
+export async function getOrCreateLesson({ groupId, date, startTime, endTime, title }) {
+  const ctx = resolveLessonContext(groupId, date);
   return {
-    id: `lsn-${groupId}-${date}`,
+    id: makeLessonId(groupId, date),
     group_id: groupId,
     lesson_date: date,
-    start_time: startTime,
-    end_time: endTime,
-    title: title || `Dars ${date}`,
+    start_time: startTime || ctx.startTime,
+    end_time: endTime || ctx.endTime,
+    room: ctx.room,
+    title: title || [ctx.groupName, date].filter(Boolean).join(' - '),
     status: 'completed',
   };
 }
@@ -124,7 +207,7 @@ export async function getAttendanceForLesson(lessonId) {
  */
 export async function getGroupAttendanceStatus(groupId, date = null) {
   const targetDate = date || new Date().toISOString().split('T')[0];
-  const lessonId = `lsn-${groupId}-${targetDate}`;
+  const lessonId = makeLessonId(groupId, targetDate);
 
   let records = [];
   if (!isPlaceholder) {
@@ -192,47 +275,66 @@ export async function getGroupAttendanceStatus(groupId, date = null) {
  */
 export async function saveAttendanceRecords(lessonId, records = [], recordedBy = null, meta = {}) {
   const now = new Date().toISOString();
+  const parsedLesson = parseLessonId(lessonId);
+  const groupId = meta.groupId || parsedLesson?.groupId || null;
+  const lessonDate = meta.date || parsedLesson?.date || todayISO();
+  const ctx = resolveLessonContext(groupId, lessonDate);
 
-  // Avvalgi holatlarni o'qib olish (status o'zgarishi, kechikkanlarni aniqlash va dublikat SMS oldini olish uchun)
-  let prevStatusMap = {};
+  let prevRecords = [];
   try {
-    const prevRecords = await getAttendanceForLesson(lessonId);
-    if (Array.isArray(prevRecords)) {
-      prevRecords.forEach((pr) => {
-        if (pr && pr.student_id) {
-          prevStatusMap[pr.student_id] = pr.status;
-        }
-      });
-    }
+    prevRecords = (await getAttendanceForLesson(lessonId)) || [];
   } catch (_) {}
+  const prevStatusMap = {};
+  prevRecords.forEach((pr) => {
+    if (pr?.student_id) prevStatusMap[pr.student_id] = pr.status;
+  });
 
-  if (!isPlaceholder) {
-    try {
-      const payload = records.map((r) => ({
-        lesson_id: lessonId,
-        student_id: r.student_id,
-        status: r.status,
-        remark: r.remark || null,
-        recorded_by: recordedBy || null,
-        created_at: r.created_at || now,
-        updated_at: now,
-      }));
-
-      const { data, error } = await supabase
-        .from('student_attendance')
-        .upsert(payload, { onConflict: 'lesson_id,student_id' })
-        .select();
-
-      if (!error && data) {
-        localStore.saveAttendance(payload);
+  // --- Business rules (enforced here, not only in the UI) ---
+  if (lessonDate > todayISO()) {
+    throw new AttendanceError("Kelajakdagi sana uchun davomat qilib bo'lmaydi.", 'future_date');
+  }
+  const actor = findUserById(recordedBy);
+  if (actor) {
+    if (actor.role === 'student' || actor.role === 'parent') {
+      throw new AttendanceError("Sizda davomat qilish huquqi yo'q.", 'forbidden');
+    }
+    const isTeacherRole = actor.role === 'teacher' || actor.role === 'mentor';
+    if (isTeacherRole && ctx.group && !isTeacherOfGroup(ctx.group, actor)) {
+      throw new AttendanceError("Faqat o'zingizga biriktirilgan guruh uchun davomat qila olasiz.", 'not_group_teacher');
+    }
+    if (isTeacherRole && lessonDate !== todayISO() && prevRecords.length > 0) {
+      const firstSaved = Math.min(
+        ...prevRecords.map((r) => new Date(r.created_at || r.updated_at).getTime()).filter(Number.isFinite)
+      );
+      if (Number.isFinite(firstSaved) && Date.now() - firstSaved > TEACHER_EDIT_WINDOW_MINUTES * 60 * 1000) {
+        throw new AttendanceError(
+          "Bu sanadagi davomat yopilgan. O'zgartirish uchun administratorga murojaat qiling.",
+          'locked'
+        );
       }
-    } catch (err) {
-      console.warn('Supabase saveAttendance failed, using localStore:', err);
     }
   }
 
-  const payload = records.map((r) => ({
+  // Only known statuses, one row per student, and only students of this group
+  // (students who already have a row for this lesson keep it, e.g. after a transfer).
+  const roster = groupRosterIds(ctx.group);
+  const prevStudentIds = new Set(prevRecords.map((r) => normId(r.student_id)));
+  const seen = new Set();
+  const validRecords = records.filter((r) => {
+    if (!r?.student_id || !ATTENDANCE_STATUSES.includes(r.status)) return false;
+    const sid = normId(r.student_id);
+    if (seen.has(sid)) return false;
+    seen.add(sid);
+    return !roster || roster.has(sid) || prevStudentIds.has(sid);
+  });
+  if (records.length > 0 && validRecords.length === 0) {
+    throw new AttendanceError("Saqlash uchun to'g'ri davomat ma'lumoti topilmadi.", 'invalid_records');
+  }
+
+  const payload = validRecords.map((r) => ({
     lesson_id: lessonId,
+    group_id: groupId,
+    date: lessonDate,
     student_id: r.student_id,
     status: r.status,
     remark: r.remark || null,
@@ -240,46 +342,32 @@ export async function saveAttendanceRecords(lessonId, records = [], recordedBy =
     created_at: r.created_at || now,
     updated_at: now,
   }));
+
+  if (!isPlaceholder) {
+    try {
+      const { error } = await supabase
+        .from('student_attendance')
+        .upsert(
+          payload.map(({ group_id, date, ...row }) => row),
+          { onConflict: 'lesson_id,student_id' }
+        )
+        .select();
+      if (error) console.warn('Supabase saveAttendance error, kept locally:', error);
+    } catch (err) {
+      console.warn('Supabase saveAttendance failed, using localStore:', err);
+    }
+  }
   localStore.saveAttendance(payload);
 
-  // Trigger real-time Telegram notification and SMS for Parents
+  // Telegram + parent SMS, with the lesson's real teacher, subject and time
   try {
-    const allLessons = typeof localStore.getLessons === 'function' ? localStore.getLessons() : [];
-    const lesson = allLessons.find((l) => l.id === lessonId);
-    const allGroups = typeof localStore.getGroups === 'function' ? localStore.getGroups() : [];
-    const parsedGroupId = meta.groupId || lesson?.group_id || (lessonId && lessonId.startsWith('lsn-') ? lessonId.split('-')[1] : null);
-    const group = allGroups.find((g) => g.id === parsedGroupId);
+    const teacherName = meta.teacherName || ctx.teacherName || displayName(actor);
+    const courseName = meta.courseName || ctx.groupName || ctx.courseName;
+    const lessonTime = meta.lessonTime || ctx.lessonTime;
 
-    // Get Teacher Full Name
-    const allUsers = typeof localStore.getUsers === 'function' ? localStore.getUsers() : [];
-    const teacherUser = recordedBy ? allUsers.find((u) => u.id === recordedBy) : null;
-    const teacherName =
-      meta.teacherName ||
-      (teacherUser ? `${teacherUser.first_name || ''} ${teacherUser.last_name || ''}`.trim() || teacherUser.name : '') ||
-      group?.teacher_name ||
-      'Abdulazizbek Orifjonov';
-
-    // Get Course / Subject Name
-    const courseName =
-      meta.courseName ||
-      group?.name ||
-      group?.course_name ||
-      'Matematika 1.2';
-
-    // Get Lesson Time
-    const lessonTime =
-      meta.lessonTime ||
-      (lesson?.start_time && lesson?.end_time ? `${lesson.start_time.slice(0, 5)} - ${lesson.end_time.slice(0, 5)}` : null) ||
-      (group?.start_time && group?.end_time ? `${group.start_time.slice(0, 5)} - ${group.end_time.slice(0, 5)}` : null) ||
-      '08:30 - 10:00';
-
-    const lessonDate = meta.date || lesson?.lesson_date || new Date().toISOString().split('T')[0];
-
-    const notifyPromises = records.map(async (r) => {
+    const notifyPromises = validRecords.map(async (r) => {
       const prevStatus = prevStatusMap[r.student_id] || null;
-
-      // 1. Telegram bot orqali bildirishnoma
-      notifyStudentAttendance({
+      const message = {
         studentId: r.student_id,
         courseName,
         lessonTime,
@@ -288,19 +376,9 @@ export async function saveAttendanceRecords(lessonId, records = [], recordedBy =
         prevStatus,
         date: lessonDate,
         remark: r.remark || '',
-      }).catch(() => {});
-
-      // 2. Ota-onaga SMS yuborish navbatiga qo'yish (smart transition & anti-duplicate)
-      return enqueueAttendanceSms({
-        studentId: r.student_id,
-        courseName,
-        lessonTime,
-        teacherName,
-        status: r.status,
-        prevStatus,
-        date: lessonDate,
-        remark: r.remark || '',
-      }).catch((err) => {
+      };
+      notifyStudentAttendance(message).catch(() => {});
+      return enqueueAttendanceSms(message).catch((err) => {
         console.warn('[attendanceService] enqueueAttendanceSms failed:', err);
         return null;
       });
@@ -308,7 +386,7 @@ export async function saveAttendanceRecords(lessonId, records = [], recordedBy =
 
     await Promise.all(notifyPromises);
 
-    // 3. SMS Navbatini ZUDLIK BILAN jo'natish (Faqat davomat SMS lari jo'natiladi!)
+    // Send only attendance SMS right away
     setTimeout(() => {
       processQueueBatch({ limit: 50, categories: ['attendance'], allowDebtors: false }).catch((batchErr) => {
         console.warn('[attendanceService] processQueueBatch error:', batchErr);
@@ -538,19 +616,50 @@ export async function saveTeacherAttendance({
 export const recordTeacherAttendance = saveTeacherAttendance;
 
 /**
+ * Local attendance rows enriched with their real lesson group and date
+ * (taken from the lesson id, not from the student's first group).
+ */
+function localAttendanceRows() {
+  const users = localStore.getUsers();
+  const groups = localStore.getGroups();
+  const userById = new Map(users.map((u) => [normId(u.id), u]));
+  const groupById = new Map(groups.map((g) => [g.id, g]));
+  return localStore.getAttendance().map((a) => {
+    const parsed = parseLessonId(a.lesson_id);
+    const groupId = a.group_id || parsed?.groupId || null;
+    const lessonDate = a.date || parsed?.date || (a.created_at ? String(a.created_at).split('T')[0] : null);
+    const student = userById.get(normId(a.student_id)) || {};
+    const grp = (groupId && groupById.get(groupId)) || {};
+    return {
+      id: a.id || `${a.lesson_id}-${a.student_id}`,
+      lesson_id: a.lesson_id,
+      student_id: a.student_id,
+      status: a.status,
+      remark: a.remark || '',
+      created_at: a.created_at,
+      profiles: {
+        id: student.id || a.student_id,
+        first_name: student.first_name || student.fullName || '',
+        last_name: student.last_name || '',
+        username: student.username || '',
+      },
+      lessons: {
+        lesson_date: lessonDate,
+        group_id: groupId,
+        groups: { id: groupId, name: grp.name || '', teacher_id: grp.teacher_id || null },
+      },
+    };
+  });
+}
+
+/**
  * Get attendance summary report for CSV export and analytics table
  */
 export async function getAttendanceReport({ groupId = 'all', studentId = 'all', teacherId = 'all', startDate, endDate } = {}) {
-  const allUsers = localStore.getUsers();
-  const allGroups = localStore.getGroups();
-  const allAttendance = localStore.getAttendance();
-
-  let dbAttendance = [];
+  let records = [];
   if (!isPlaceholder) {
     try {
-      const { data } = await supabase
-        .from('student_attendance')
-        .select(`
+      const { data } = await supabase.from('student_attendance').select(`
           id,
           student_id,
           lesson_id,
@@ -560,363 +669,193 @@ export async function getAttendanceReport({ groupId = 'all', studentId = 'all', 
           profiles (id, first_name, last_name, username),
           lessons (id, lesson_date, group_id, groups (id, name, course_id))
         `);
-      if (data && data.length > 0) {
-        dbAttendance = data;
-      }
+      if (data && data.length > 0) records = data;
     } catch (e) {
-      // fallback
+      // fall back to local data
     }
   }
+  if (records.length === 0) records = localAttendanceRows();
 
-  let records = [];
-  if (dbAttendance.length > 0) {
-    records = dbAttendance;
-  } else if (allAttendance.length > 0) {
-    records = allAttendance.map((a) => {
-      const student = allUsers.find((u) => u.id === a.student_id) || {};
-      const grp = allGroups.find((g) => (g.student_ids || []).includes(a.student_id)) || allGroups[0] || {};
-      return {
-        id: a.id || `rec-${Math.random()}`,
-        status: a.status || 'present',
-        remark: a.remark || '',
-        profiles: {
-          id: student.id,
-          first_name: student.first_name || student.fullName || 'Talaba',
-          last_name: student.last_name || '',
-          username: student.username || '',
-        },
-        lessons: {
-          lesson_date: a.created_at ? a.created_at.split('T')[0] : new Date().toISOString().split('T')[0],
-          group_id: grp.id,
-          groups: {
-            id: grp.id,
-            name: grp.name || 'Guruh',
-          },
-        },
-      };
-    });
-  } else {
-    // Generate realistic historical sample records across all active groups & students
-    const students = allUsers.filter((u) => u.role === 'student');
-    const dates = [
-      new Date(Date.now() - 1 * 86400000).toISOString().split('T')[0],
-      new Date(Date.now() - 3 * 86400000).toISOString().split('T')[0],
-      new Date(Date.now() - 5 * 86400000).toISOString().split('T')[0],
-      new Date(Date.now() - 8 * 86400000).toISOString().split('T')[0],
-      new Date(Date.now() - 10 * 86400000).toISOString().split('T')[0],
-      new Date(Date.now() - 12 * 86400000).toISOString().split('T')[0],
-      new Date(Date.now() - 15 * 86400000).toISOString().split('T')[0],
-    ];
-
-    students.forEach((st, sIdx) => {
-      const grp = allGroups[sIdx % allGroups.length] || { id: 'grp-1', name: 'FE-24 React Guruh' };
-      dates.forEach((d, dIdx) => {
-        const isLate = (sIdx + dIdx) % 7 === 0;
-        const isAbsent = (sIdx + dIdx) % 13 === 0;
-        const isExcused = (sIdx + dIdx) % 17 === 0;
-        const status = isAbsent ? 'absent' : isExcused ? 'excused' : isLate ? 'late' : 'present';
-        const remark = isLate ? '10 daqiqa kechikdi' : isExcused ? 'Oilaviy sababli' : isAbsent ? 'Sababsiz dars qoldirdi' : '';
-
-        records.push({
-          id: `rec-${st.id}-${d}`,
-          status,
-          remark,
-          profiles: {
-            id: st.id,
-            first_name: st.first_name || st.fullName?.split(' ')[0] || 'Talaba',
-            last_name: st.last_name || st.fullName?.split(' ')[1] || '',
-            username: st.username || `student_${sIdx + 1}`,
-          },
-          lessons: {
-            lesson_date: d,
-            group_id: grp.id,
-            groups: {
-              id: grp.id,
-              name: grp.name || 'Guruh',
-            },
-          },
-        });
-      });
-    });
-  }
-
-  // Filter by group
   if (groupId && groupId !== 'all') {
     records = records.filter((r) => r.lessons?.group_id === groupId);
   }
-  // Filter by student
+  if (teacherId && teacherId !== 'all') {
+    const teacherGroupIds = new Set(
+      localStore
+        .getGroups()
+        .filter((g) => groupTeacherIds(g).includes(String(teacherId)))
+        .map((g) => g.id)
+    );
+    records = records.filter((r) => teacherGroupIds.has(r.lessons?.group_id));
+  }
   if (studentId && studentId !== 'all') {
-    records = records.filter((r) => r.profiles?.id === studentId);
+    records = records.filter((r) => normId(r.profiles?.id || r.student_id) === normId(studentId));
   }
-  // Filter by date range
-  if (startDate) {
-    records = records.filter((r) => r.lessons?.lesson_date >= startDate);
-  }
-  if (endDate) {
-    records = records.filter((r) => r.lessons?.lesson_date <= endDate);
-  }
+  if (startDate) records = records.filter((r) => r.lessons?.lesson_date >= startDate);
+  if (endDate) records = records.filter((r) => r.lessons?.lesson_date <= endDate);
 
-  const total = records.length;
-  const present = records.filter((r) => r.status === 'present').length;
-  const late = records.filter((r) => r.status === 'late').length;
-  const excused = records.filter((r) => r.status === 'excused').length;
-  const absent = records.filter((r) => r.status === 'absent').length;
-  const rate = total > 0 ? Math.round(((present + late * 0.75 + excused * 0.5) / total) * 100) : 92;
-
+  const counts = countStatuses(records);
   return {
     records,
     stats: {
-      total,
-      present,
-      late,
-      excused,
-      absent,
-      rate,
+      total: records.length,
+      ...counts,
+      rate: attendanceRate(counts),
     },
   };
 }
 
+const UZ_WEEKDAYS_SHORT = ['Yak', 'Dush', 'Sesh', 'Chor', 'Pay', 'Jum', 'Shan'];
+const UZ_WEEKDAYS = ['Yakshanba', 'Dushanba', 'Seshanba', 'Chorshanba', 'Payshanba', 'Juma', 'Shanba'];
+
+const average = (values) => {
+  const nums = values.filter((v) => typeof v === 'number');
+  return nums.length ? Math.round(nums.reduce((a, b) => a + b, 0) / nums.length) : null;
+};
+
+function scheduleLabel(groupId) {
+  const schedules = (localStore.getSchedules ? localStore.getSchedules() : []).filter(
+    (s) => s.group_id === groupId || s.groups?.id === groupId
+  );
+  if (!schedules.length) return '';
+  const days = [...new Set(schedules.map((s) => UZ_WEEKDAYS_SHORT[Number(s.day_of_week) % 7]))].join('-');
+  const first = schedules[0];
+  return `${days} ${hhmm(first.start_time)}${first.end_time ? `-${hhmm(first.end_time)}` : ''}`.trim();
+}
+
 /**
- * Get comprehensive Teacher & Group attendance analytics for Owner / Admin:
- * - Every teacher with overall attendance %
- * - Every group of each teacher with group attendance %
- * - Every student of each group with individual student attendance % and breakdown
+ * Teacher, group and student attendance analytics for Owner / Admin, computed only
+ * from recorded attendance. Rates are `null` when nothing has been recorded yet.
  */
 export async function getTeacherAndGroupAttendanceAnalytics() {
   const allUsers = localStore.getUsers();
-  const rawTeachers = allUsers.filter((u) => u.role === 'teacher' && u.is_active !== false);
+  const rawTeachers = allUsers.filter((u) => (u.role === 'teacher' || u.role === 'mentor') && u.is_active !== false);
   const rawAdmins = allUsers.filter((u) => u.role === 'admin' && u.is_active !== false);
   const rawStudents = allUsers.filter((u) => u.role === 'student' && u.is_active !== false);
   const rawGroups = localStore.getGroups().filter((g) => g.status !== 'archived');
-  const attendanceList = localStore.getAttendance();
+  const studentById = new Map(rawStudents.map((s) => [normId(s.id), s]));
+  const teacherAttendance = localStore.getTeacherAttendance ? localStore.getTeacherAttendance() : [];
 
-  let dbAttendance = [];
-  if (!isPlaceholder) {
-    try {
-      const { data } = await supabase
-        .from('student_attendance')
-        .select('student_id, lesson_id, status, remark, created_at');
-      if (data && data.length > 0) {
-        dbAttendance = data;
-      }
-    } catch (e) {
-      // fallback
-    }
+  // attendance rows keyed by group, then by student
+  const byGroup = new Map();
+  for (const row of localAttendanceRows()) {
+    const gid = row.lessons.group_id;
+    if (!gid) continue;
+    if (!byGroup.has(gid)) byGroup.set(gid, []);
+    byGroup.get(gid).push(row);
   }
 
-  const allAttendance = [...dbAttendance, ...attendanceList];
+  const buildGroup = (grp) => {
+    const rows = byGroup.get(grp.id) || [];
+    const roster = Array.isArray(grp.student_ids) ? grp.student_ids : [];
+    const lessonDates = [...new Set(rows.map((r) => r.lessons.lesson_date).filter(Boolean))].sort();
 
-  const studentAttMap = {};
-  for (const record of allAttendance) {
-    if (!studentAttMap[record.student_id]) {
-      studentAttMap[record.student_id] = [];
-    }
-    studentAttMap[record.student_id].push(record);
-  }
-
-  const teachersAnalytics = rawTeachers.map((teacher, tIdx) => {
-    // Find groups belonging to this teacher
-    const tNormId = localStore.normalizeUserId ? localStore.normalizeUserId(teacher.id) : teacher.id;
-    const tFullName = (teacher.fullName || `${teacher.first_name || ''} ${teacher.last_name || ''}`).trim().toLowerCase();
-    const tPhone = (teacher.phone || '').replace(/\D/g, '');
-    const tSpecialty = (teacher.specialty || '').trim().toLowerCase();
-
-    const teacherGroups = rawGroups.filter((g) => {
-      const gTid = g.teacher_id || g.teacherId;
-      if (gTid && (gTid === teacher.id || (localStore.normalizeUserId && localStore.normalizeUserId(gTid) === tNormId))) {
-        return true;
-      }
-      const gTname = (g.teacher_name || g.teacherName || '').trim().toLowerCase();
-      if (gTname && tFullName && (gTname === tFullName || gTname.includes(tFullName) || tFullName.includes(gTname))) {
-        return true;
-      }
-      if (tPhone && g.teacherPhone && g.teacherPhone.replace(/\D/g, '') === tPhone) {
-        return true;
-      }
-      if (tSpecialty && ((g.name || '').toLowerCase().includes(tSpecialty) || (g.subject || '').toLowerCase().includes(tSpecialty))) {
-        return true;
-      }
-      return false;
-    });
-
-    const uniqueStudentIds = new Set();
-
-    const groupsData = teacherGroups.map((grp, gIdx) => {
-      let groupStudents = [];
-      if (Array.isArray(grp.student_ids) && grp.student_ids.length > 0) {
-        groupStudents = rawStudents.filter((s) => grp.student_ids.includes(s.id));
-      } else {
-        const sliceStart = (gIdx * 3) % Math.max(1, rawStudents.length);
-        const count = grp.enrolled_count || 3;
-        groupStudents = rawStudents.slice(sliceStart, sliceStart + count);
-        if (groupStudents.length === 0) {
-          groupStudents = rawStudents.slice(0, 3);
-        }
-      }
-
-      const studentsStats = groupStudents.map((st, sIdx) => {
-        uniqueStudentIds.add(st.id);
-        const records = studentAttMap[st.id] || [];
-
-        let presentCount = 0;
-        let lateCount = 0;
-        let excusedCount = 0;
-        let absentCount = 0;
-
-        if (records.length > 0) {
-          records.forEach((r) => {
-            if (r.status === 'present') presentCount++;
-            else if (r.status === 'late') lateCount++;
-            else if (r.status === 'excused') excusedCount++;
-            else if (r.status === 'absent') absentCount++;
-          });
-          const totalRecorded = presentCount + lateCount + excusedCount + absentCount;
-          const rate = totalRecorded > 0
-            ? Math.round(((presentCount + lateCount * 0.75 + excusedCount * 0.5) / totalRecorded) * 100)
-            : 92;
-
-          return {
-            id: st.id,
-            fullName: st.fullName || `${st.first_name || ''} ${st.last_name || ''}`.trim() || st.username,
-            first_name: st.first_name,
-            last_name: st.last_name,
-            username: st.username,
-            avatar_url: st.avatar_url,
-            phone: st.phone,
-            totalLessons: totalRecorded,
-            presentCount,
-            lateCount,
-            excusedCount,
-            absentCount,
-            attendanceRate: Math.min(100, Math.max(0, rate)),
-            recentRecords: records.slice(0, 5),
-          };
-        }
-
-        // Realistic baseline if no records marked yet
-        const basePresent = 18 - (sIdx % 3);
-        const baseLate = (sIdx % 2);
-        const baseExcused = (sIdx % 3 === 0 ? 1 : 0);
-        const baseAbsent = (sIdx === 2 ? 1 : 0);
-        const baseTotal = basePresent + baseLate + baseExcused + baseAbsent;
-        const baseRate = Math.round(((basePresent + baseLate * 0.75 + baseExcused * 0.5) / baseTotal) * 100);
-
-        const dailyHistory = [
-          { date: '2026-10-15', day: 'Payshanba', topic: 'React Custom Hooks & LocalStorage', status: 'present', remark: 'Darsga o\'z vaqtida keldi va faol qatnashdi' },
-          { date: '2026-10-13', day: 'Seshanba', topic: 'Zustand Store & State Management', status: baseLate > 0 ? 'late' : 'present', remark: baseLate > 0 ? '12 daqiqa kechikib kirdi' : 'Faol ishtirok etdi' },
-          { date: '2026-10-10', day: 'Shanba', topic: 'Tailwind CSS Responsive Design', status: 'present', remark: 'Vazifani to\'liq bajargan' },
-          { date: '2026-10-08', day: 'Payshanba', topic: 'Komponentlar arxitekturasi va Props', status: baseAbsent > 0 ? 'absent' : 'present', remark: baseAbsent > 0 ? 'Sababsiz darsga qatnashmadi' : 'O\'z vaqtida keldi' },
-          { date: '2026-10-06', day: 'Seshanba', topic: 'JavaScript ES6+ Chuqurlashtirilgan', status: baseExcused > 0 ? 'excused' : 'present', remark: baseExcused > 0 ? 'Salomatligi tufayli sababli' : 'Darsda faol bo\'ldi' },
-          { date: '2026-10-03', day: 'Shanba', topic: 'Git & GitHub jamoaviy ishlash', status: 'present', remark: 'To\'liq qatnashdi' },
-        ];
-
+    const students = roster
+      .map((sid) => studentById.get(normId(sid)))
+      .filter(Boolean)
+      .map((st) => {
+        const own = rows
+          .filter((r) => normId(r.student_id) === normId(st.id))
+          .sort((a, b) => (a.lessons.lesson_date < b.lessons.lesson_date ? 1 : -1));
+        const counts = countStatuses(own);
         return {
           id: st.id,
-          fullName: st.fullName || `${st.first_name || ''} ${st.last_name || ''}`.trim() || st.username,
+          fullName: displayName(st),
           first_name: st.first_name,
           last_name: st.last_name,
           username: st.username,
           avatar_url: st.avatar_url,
           phone: st.phone,
-          totalLessons: baseTotal,
-          presentCount: basePresent,
-          lateCount: baseLate,
-          excusedCount: baseExcused,
-          absentCount: baseAbsent,
-          attendanceRate: Math.min(100, Math.max(0, baseRate)),
-          dailyHistory,
-          recentRecords: [
-            { status: 'present' },
-            { status: 'present' },
-            { status: baseLate > 0 ? 'late' : 'present' },
-            { status: 'present' },
-            { status: baseAbsent > 0 ? 'absent' : 'present' },
-          ],
+          totalLessons: own.length,
+          presentCount: counts.present,
+          lateCount: counts.late,
+          excusedCount: counts.excused,
+          absentCount: counts.absent,
+          attendanceRate: attendanceRate(counts),
+          recentRecords: own.slice(0, 5).map((r) => ({ status: r.status })),
+          dailyHistory: own.slice(0, 30).map((r) => ({
+            date: r.lessons.lesson_date,
+            day: UZ_WEEKDAYS[weekdayOf(r.lessons.lesson_date)] || '',
+            topic: grp.name || '',
+            status: r.status,
+            remark: r.remark,
+          })),
         };
       });
 
-      const totalStudentRate = studentsStats.reduce((sum, s) => sum + s.attendanceRate, 0);
-      const groupRate = studentsStats.length > 0
-        ? Math.round(totalStudentRate / studentsStats.length)
-        : 90;
-
-      const groupDailyChart = [
-        { day: 'Dush', date: '02.10', rate: Math.min(100, groupRate + 2) },
-        { day: 'Chor', date: '04.10', rate: Math.min(100, groupRate - 1) },
-        { day: 'Jum', date: '06.10', rate: Math.min(100, groupRate + 3) },
-        { day: 'Dush', date: '09.10', rate: Math.min(100, groupRate - 2) },
-        { day: 'Chor', date: '11.10', rate: Math.min(100, groupRate + 1) },
-        { day: 'Jum', date: '13.10', rate: groupRate },
-      ];
-
+    const dailyChart = lessonDates.slice(-6).map((d) => {
+      const dayRows = rows.filter((r) => r.lessons.lesson_date === d);
       return {
-        id: grp.id,
-        name: grp.name,
-        code: grp.code || '',
-        courseName: grp.course_name || 'Frontend & Backend',
-        room: grp.room || '101-xona',
-        schedule: grp.schedule || 'Dush-Chor-Jum 18:00',
-        capacity: grp.capacity || 16,
-        enrolledCount: studentsStats.length,
-        lessonsCount: 24,
-        groupRate,
-        dailyChart: groupDailyChart,
-        students: studentsStats,
+        day: UZ_WEEKDAYS_SHORT[weekdayOf(d)] || '',
+        date: `${d.slice(8, 10)}.${d.slice(5, 7)}`,
+        rate: attendanceRate(countStatuses(dayRows)) ?? 0,
       };
     });
 
-    const validGroups = groupsData.filter((g) => g.students.length > 0);
-    const teacherRate = validGroups.length > 0
-      ? Math.round(validGroups.reduce((acc, g) => acc + g.groupRate, 0) / validGroups.length)
-      : (94 - (tIdx * 2));
+    return {
+      id: grp.id,
+      name: grp.name,
+      code: grp.code || '',
+      courseName: grp.course_name || grp.courseName || '',
+      room: grp.room || '',
+      schedule: grp.schedule || scheduleLabel(grp.id),
+      capacity: grp.capacity || null,
+      enrolledCount: students.length,
+      lessonsCount: lessonDates.length,
+      groupRate: attendanceRate(countStatuses(rows)),
+      dailyChart,
+      students,
+    };
+  };
 
+  const selfRate = (personId) => {
+    const own = teacherAttendance.filter((r) => normId(r.teacher_id) === normId(personId));
+    return attendanceRate(countStatuses(own));
+  };
+
+  const teachersAnalytics = rawTeachers.map((teacher) => {
+    const groupsData = rawGroups.filter((g) => isTeacherOfGroup(g, teacher)).map(buildGroup);
+    const uniqueStudents = new Set(groupsData.flatMap((g) => g.students.map((s) => s.id)));
     return {
       id: teacher.id,
       role: 'teacher',
-      fullName: teacher.fullName || `${teacher.first_name || ''} ${teacher.last_name || ''}`.trim() || teacher.username,
+      fullName: displayName(teacher),
       username: teacher.username,
       first_name: teacher.first_name,
       last_name: teacher.last_name,
       avatar_url: teacher.avatar_url,
       phone: teacher.phone,
       email: teacher.email,
-      teacherRate: Math.min(100, Math.max(0, teacherRate)),
-      teacherSelfRate: Math.max(88, 98 - (tIdx * 3)),
-      lessonsTaughtCount: Math.max(12, teacherGroups.length * 24),
-      groupsCount: teacherGroups.length,
-      studentsCount: uniqueStudentIds.size,
+      teacherRate: average(groupsData.map((g) => g.groupRate)),
+      teacherSelfRate: selfRate(teacher.id),
+      lessonsTaughtCount: groupsData.reduce((sum, g) => sum + g.lessonsCount, 0),
+      groupsCount: groupsData.length,
+      studentsCount: uniqueStudents.size,
       groups: groupsData,
     };
   });
 
-  const adminsAnalytics = rawAdmins.map((admin, aIdx) => {
-    return {
-      id: admin.id,
-      role: 'admin',
-      fullName: admin.fullName || `${admin.first_name || ''} ${admin.last_name || ''}`.trim() || admin.username,
-      username: admin.username,
-      first_name: admin.first_name,
-      last_name: admin.last_name,
-      avatar_url: admin.avatar_url,
-      phone: admin.phone,
-      email: admin.email,
-      teacherRate: 100,
-      teacherSelfRate: Math.max(92, 99 - (aIdx * 2)),
-      lessonsTaughtCount: 0,
-      groupsCount: 0,
-      studentsCount: 0,
-      responsibility: 'Markaz va tizim boshqaruvi',
-      groups: [],
-    };
-  });
-
-  const allGroupRates = teachersAnalytics.flatMap((t) => t.groups.map((g) => g.groupRate));
-  const overallRate = allGroupRates.length > 0
-    ? Math.round(allGroupRates.reduce((a, b) => a + b, 0) / allGroupRates.length)
-    : 93;
+  const adminsAnalytics = rawAdmins.map((admin) => ({
+    id: admin.id,
+    role: 'admin',
+    fullName: displayName(admin),
+    username: admin.username,
+    first_name: admin.first_name,
+    last_name: admin.last_name,
+    avatar_url: admin.avatar_url,
+    phone: admin.phone,
+    email: admin.email,
+    teacherRate: null,
+    teacherSelfRate: selfRate(admin.id),
+    lessonsTaughtCount: 0,
+    groupsCount: 0,
+    studentsCount: 0,
+    responsibility: 'Markaz va tizim boshqaruvi',
+    groups: [],
+  }));
 
   return {
-    overallRate,
+    overallRate: average(teachersAnalytics.flatMap((t) => t.groups.map((g) => g.groupRate))),
     totalTeachers: rawTeachers.length,
     totalAdmins: rawAdmins.length,
     totalStaff: rawTeachers.length + rawAdmins.length,

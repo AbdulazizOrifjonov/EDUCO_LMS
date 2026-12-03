@@ -12,6 +12,7 @@ import TimePicker from '@/components/ui/TimePicker';
 import { toast } from '@/components/ui/Toast';
 import { localStore } from '@/lib/localStore';
 import { getGroups } from '@/services/groupService';
+import { findScheduleConflicts, describeScheduleConflict } from '@/utils/scheduleConflict';
 import useAuth from '@/hooks/useAuth';
 
 const PATTERN_DAYS = {
@@ -167,53 +168,41 @@ export default function LessonForm({
     }
   }, [selectedGroup, groups, isEditing, selectedRoom, setValue]);
 
-  // Real-time conflict detection across all 3 days of the selected pattern
+  // Real-time conflict detection (same group, same teacher or same room) across the pattern's days.
+  // The same rule is enforced when saving, so a clash can never be stored.
   useEffect(() => {
-    if (!selectedPattern || !selectedStart || !selectedEnd) {
+    if (!selectedPattern || !selectedStart || !selectedEnd || !selectedGroup) {
       setConflictWarning(null);
       return;
     }
-
     const targetDays = PATTERN_DAYS[selectedPattern] || [1, 3, 5];
-
-    const hasConflict = existingLessons.find((l) => {
-      if (lesson && (l.id === lesson.id || l.group_id === (lesson.group_id || lesson.groupId))) {
-        return false;
-      }
-      const inTargetDays = targetDays.includes(Number(l.day_of_week));
-      if (!inTargetDays) return false;
-
-      const lStart = l.start_time?.slice(0, 5);
-      const lEnd = l.end_time?.slice(0, 5);
-      const timesOverlap = selectedStart < lEnd && selectedEnd > lStart;
-
-      if (!timesOverlap) return false;
-
-      if (selectedRoom && l.room && selectedRoom.toLowerCase() === l.room.toLowerCase()) {
-        return true;
-      }
-      if (selectedGroup && l.group_id === selectedGroup) {
-        return true;
-      }
-      return false;
+    const group = groups.find((g) => g.id === selectedGroup);
+    const prevGroupId = lesson?.group_id || lesson?.groupId;
+    const prevStart = String(lesson?.start_time || '').slice(0, 5);
+    const prevDays = [2, 4, 6].includes(Number(lesson?.day_of_week)) ? [2, 4, 6] : [1, 3, 5];
+    const candidates = existingLessons.filter((l) => {
+      if (lesson && l.id === lesson.id) return false;
+      const lStart = String(l.start_time || '').slice(0, 5);
+      // rows of the lesson being edited, and rows this save would overwrite, are not clashes
+      if (lesson && l.group_id === prevGroupId && lStart === prevStart && prevDays.includes(Number(l.day_of_week))) return false;
+      if (l.group_id === selectedGroup && lStart === selectedStart && targetDays.includes(Number(l.day_of_week))) return false;
+      return true;
     });
-
-    if (hasConflict) {
-      const lStart = hasConflict.start_time?.slice(0, 5);
-      const lEnd = hasConflict.end_time?.slice(0, 5);
-      if (selectedRoom && hasConflict.room && selectedRoom.toLowerCase() === hasConflict.room.toLowerCase()) {
-        setConflictWarning(
-          `"${hasConflict.room}" xonasi bu vaqtda (${lStart} - ${lEnd}) "${hasConflict.groupName || 'boshqa guruh'}" tomonidan band qilingan.`
-        );
-      } else {
-        setConflictWarning(
-          `Tanlangan guruhda ushbu kunlarda (${lStart} - ${lEnd}) dars mavjud.`
-        );
-      }
-    } else {
-      setConflictWarning(null);
-    }
-  }, [selectedPattern, selectedStart, selectedEnd, selectedRoom, selectedGroup, existingLessons, lesson]);
+    const conflicts = findScheduleConflicts(
+      {
+        groupId: selectedGroup,
+        teacherId: group?.teacher_id || group?.teacherId,
+        room: selectedRoom || group?.room,
+        days: targetDays,
+        startTime: selectedStart,
+        endTime: selectedEnd,
+      },
+      candidates
+    );
+    setConflictWarning(
+      conflicts.length ? describeScheduleConflict(conflicts[0], (id) => groups.find((g) => g.id === id)?.name) : null
+    );
+  }, [selectedPattern, selectedStart, selectedEnd, selectedRoom, selectedGroup, existingLessons, lesson, groups]);
 
   const onSubmit = async (data) => {
     setIsSubmitting(true);
@@ -223,7 +212,7 @@ export default function LessonForm({
         pattern: data.dayPattern,
         startTime: data.startTime,
         endTime: data.endTime,
-        room: data.room?.trim() || '101-xona',
+        room: data.room?.trim() || '',
         existingLesson: isEditing ? lesson : null,
       });
 
@@ -314,7 +303,7 @@ export default function LessonForm({
 
         {/* 2-Option Day Pattern Selector: Toq kunlar vs Juft kunlar */}
         <div className="flex flex-col gap-2">
-          <label className="text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300">
+          <label className="text-[13px] font-medium text-gray-700 dark:text-gray-300">
             {t('schedule.dayPattern', 'Dars kunlari (Hafta kunlari)')} <span className="text-brand-red">*</span>
           </label>
           <input type="hidden" {...register('dayPattern')} />
@@ -456,7 +445,7 @@ export default function LessonForm({
           {...register('room')}
         />
 
-        <div className="flex items-center justify-end gap-3 pt-4 border-t border-gray-100 dark:border-gray-800">
+        <div className="flex flex-wrap items-center justify-end gap-3 pt-4 border-t border-gray-100 dark:border-gray-800">
           <Button
             variant="secondary"
             size="md"
@@ -466,7 +455,7 @@ export default function LessonForm({
           >
             {t('common.cancel', 'Bekor qilish')}
           </Button>
-          <Button type="submit" variant="primary" size="md" className="h-10 !rounded-xl px-5 font-bold" isLoading={isSubmitting}>
+          <Button type="submit" variant="primary" size="md" className="h-10 !rounded-xl px-5 font-bold" isLoading={isSubmitting} disabled={Boolean(conflictWarning)}>
             {isEditing ? t('common.save', 'Saqlash') : t('schedule.scheduleLesson', 'Jadvalga kiritish')}
           </Button>
         </div>

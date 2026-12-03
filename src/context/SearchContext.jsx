@@ -1,11 +1,12 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { useLocation } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 
 const SearchContext = createContext({
   searchQuery: '',
   setSearchQuery: () => {},
   clearSearch: () => {},
-  pagePlaceholder: 'Qidirish (Ctrl+K)...',
+  pagePlaceholder: '',
   setPagePlaceholder: () => {},
   isDropdownOpen: false,
   setIsDropdownOpen: () => {},
@@ -13,9 +14,10 @@ const SearchContext = createContext({
 
 export function SearchProvider({ children }) {
   const [searchQuery, setSearchQuery] = useState('');
-  const [pagePlaceholder, setPagePlaceholder] = useState('Qidirish (Ctrl+K)...');
+  const [pagePlaceholder, setPagePlaceholder] = useState('');
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const location = useLocation();
+  const { t } = useTranslation();
 
   // Dynamic placeholder based on current URL path
   useEffect(() => {
@@ -24,28 +26,12 @@ export function SearchProvider({ children }) {
     setSearchQuery('');
     setIsDropdownOpen(false);
 
-    if (path.includes('/passwords')) {
-      setPagePlaceholder('Parollar bo‘yicha qidirish (ism, familiya, telefon)...');
-    } else if (path.includes('/attendance')) {
-      setPagePlaceholder('Davomat bo‘yicha qidirish (ustoz ismi, familiyasi, guruh)...');
-    } else if (path.includes('/users')) {
-      setPagePlaceholder('Foydalanuvchilarni qidirish (ism, familiya, rol, telefon)...');
-    } else if (path.includes('/groups')) {
-      setPagePlaceholder('Guruhlarni qidirish (guruh nomi, fani, ustozi)...');
-    } else if (path.includes('/courses')) {
-      setPagePlaceholder('Kurslarni qidirish (kurs nomi, kodi)...');
-    } else if (path.includes('/schedule')) {
-      setPagePlaceholder('Dars jadvalini qidirish (guruh, xona, ustoz)...');
-    } else if (path.includes('/tuition')) {
-      setPagePlaceholder('To‘lovlarni qidirish (o‘quvchi ismi, guruhi)...');
-    } else if (path.includes('/grades')) {
-      setPagePlaceholder('Baholarni qidirish (o‘quvchi ismi, mavzu)...');
-    } else if (path.includes('/chat')) {
-      setPagePlaceholder('Xabarlar va guruhlarni qidirish...');
-    } else {
-      setPagePlaceholder('Qidirish (Ctrl+K)...');
-    }
-  }, [location.pathname]);
+    // First match wins, e.g. '/owner/passwords' before '/users'.
+    const key = ['passwords', 'attendance', 'users', 'groups', 'courses', 'schedule', 'tuition', 'grades', 'chat'].find((k) =>
+      path.includes(`/${k}`)
+    );
+    setPagePlaceholder(key ? t(`search.${key}`) : '');
+  }, [location.pathname, t]);
 
   const updateSearchQuery = useCallback((query) => {
     setSearchQuery(query);
@@ -85,7 +71,7 @@ export function useSearch() {
       searchQuery: '',
       setSearchQuery: () => {},
       clearSearch: () => {},
-      pagePlaceholder: 'Qidirish (Ctrl+K)...',
+      pagePlaceholder: '',
       setPagePlaceholder: () => {},
       isDropdownOpen: false,
       setIsDropdownOpen: () => {},

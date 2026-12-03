@@ -299,7 +299,7 @@ export default function RemindersPage() {
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-100 dark:bg-emerald-950/60 text-blue-800 dark:text-emerald-300 border border-blue-200 dark:border-emerald-800 text-xs font-bold mb-2">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-100 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300 border border-blue-200 dark:border-blue-800 text-xs font-bold mb-2">
             <Bell className="w-3.5 h-3.5" />
             <span>Administrator & Resepshn eslatmalari</span>
           </div>
@@ -330,7 +330,7 @@ export default function RemindersPage() {
                 className="h-10 px-3.5 sm:px-4 rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-750 transition-colors shadow-xs inline-flex items-center justify-center gap-2 text-xs sm:text-sm font-bold shrink-0 cursor-pointer disabled:opacity-50"
                 title="Yangilash"
               >
-                <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-blue-600 dark:text-emerald-400' : ''}`} />
+                <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-blue-600 dark:text-blue-400' : ''}`} />
                 <span className="hidden sm:inline">Yangilash</span>
               </button>
 
@@ -556,7 +556,7 @@ export default function RemindersPage() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="O‘quvchi, telefon, guruh..."
-                className="w-full pl-9 pr-3.5 py-2 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-xs text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-emerald-500"
+                className="w-full pl-9 pr-3.5 py-2 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-xs text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-500"
               />
               {searchQuery && (
                 <button
@@ -576,7 +576,7 @@ export default function RemindersPage() {
       <div className="space-y-3.5">
         {filteredReminders.length === 0 ? (
           <div className="py-16 text-center bg-white dark:bg-gray-900 rounded-3xl border border-gray-200 dark:border-gray-800 p-8 space-y-3">
-            <div className="w-16 h-16 rounded-2xl bg-blue-50 dark:bg-emerald-950/40 text-blue-600 dark:text-emerald-400 flex items-center justify-center mx-auto">
+            <div className="w-16 h-16 rounded-2xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 flex items-center justify-center mx-auto">
               <Bell className="w-8 h-8" />
             </div>
             <h3 className="text-lg font-bold text-gray-900 dark:text-white">
@@ -796,7 +796,7 @@ export default function RemindersPage() {
                 <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 pt-2.5 border-t border-gray-100 dark:border-gray-800/80">
                   {/* Date & Time chip (NEVER wraps into separate lines) */}
                   <div className="inline-flex items-center gap-2 text-xs font-mono font-bold text-gray-700 dark:text-gray-300 whitespace-nowrap bg-gray-100 dark:bg-gray-800/80 px-2.5 py-1 rounded-lg shrink-0">
-                    <Calendar className="w-3.5 h-3.5 text-blue-500 dark:text-emerald-400 shrink-0" />
+                    <Calendar className="w-3.5 h-3.5 text-blue-500 dark:text-blue-400 shrink-0" />
                     <span>{item.due_date}</span>
                     {item.due_time && (
                       <>
@@ -884,7 +884,7 @@ export default function RemindersPage() {
           <form onSubmit={handleCreateSubmit} className="space-y-5 pt-2">
             {/* Reminder Type Selector */}
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300 mb-2">
+              <label className="block text-[13px] font-medium text-gray-700 dark:text-gray-300 mb-2">
                 Eslatma turi <span className="text-brand-red">*</span>
               </label>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -971,7 +971,7 @@ export default function RemindersPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300 mb-1.5">
+                <label className="block text-[13px] font-medium text-gray-700 dark:text-gray-300 mb-1.5">
                   Auditoriya (Xona)
                 </label>
                 <input
@@ -987,7 +987,7 @@ export default function RemindersPage() {
             {/* Date & Time Picker */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pb-2">
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300 mb-1.5">
+                <label className="block text-[13px] font-medium text-gray-700 dark:text-gray-300 mb-1.5">
                   Eslatma / Dars sanasi <span className="text-brand-red">*</span>
                 </label>
                 <DatePicker
@@ -1010,7 +1010,7 @@ export default function RemindersPage() {
 
             {/* Purpose / Note */}
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300 mb-1.5">
+              <label className="block text-[13px] font-medium text-gray-700 dark:text-gray-300 mb-1.5">
                 Eslatma maqsadi va izoh
               </label>
               <textarea
@@ -1023,7 +1023,7 @@ export default function RemindersPage() {
             </div>
 
             {/* Actions */}
-            <div className="flex items-center justify-end gap-3 pt-5 border-t border-gray-100 dark:border-gray-800">
+            <div className="flex flex-wrap items-center justify-end gap-3 pt-5 border-t border-gray-100 dark:border-gray-800">
               <Button
                 variant="secondary"
                 type="button"
@@ -1069,7 +1069,7 @@ export default function RemindersPage() {
             className="w-full p-3 rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-sm text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-emerald-500 resize-none"
           />
 
-          <div className="flex items-center justify-end gap-3 pt-3 border-t border-gray-100 dark:border-gray-800">
+          <div className="flex flex-wrap items-center justify-end gap-3 pt-3 border-t border-gray-100 dark:border-gray-800">
             <Button
               variant="secondary"
               size="md"
@@ -1081,7 +1081,7 @@ export default function RemindersPage() {
             <Button
               variant="primary"
               size="md"
-              className="h-10 !rounded-xl bg-blue-600 hover:bg-blue-700 dark:bg-emerald-600 dark:hover:bg-emerald-700 text-white font-bold"
+              className="h-10 !rounded-xl bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-700 text-white font-bold"
               onClick={handleConfirmComplete}
               icon={Check}
             >

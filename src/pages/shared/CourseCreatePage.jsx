@@ -317,7 +317,7 @@ export default function CourseCreatePage() {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             <div className="md:col-span-2 space-y-1">
-              <label className="text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300">
+              <label className="text-[13px] font-medium text-gray-700 dark:text-gray-300">
                 Kurs nomi <span className="text-brand-red">*</span>
               </label>
               <Input
@@ -333,7 +333,7 @@ export default function CourseCreatePage() {
 
             <div className="space-y-1">
               <div className="flex items-center justify-between mb-1.5">
-                <label className="text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300">
+                <label className="text-[13px] font-medium text-gray-700 dark:text-gray-300">
                   Kurs kodi <span className="text-brand-red">*</span>
                 </label>
                 <button
@@ -385,7 +385,7 @@ export default function CourseCreatePage() {
                       onClick={() => handleSelectSuggestion(sug.code)}
                       className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer border ${
                         isSelected
-                          ? 'bg-blue-600 dark:bg-emerald-600 text-white border-blue-600 dark:border-emerald-600 shadow-xs'
+                          ? 'bg-blue-600 dark:bg-emerald-600 text-white border-blue-600 dark:border-blue-600 shadow-xs'
                           : 'bg-white hover:bg-blue-50 dark:hover:bg-gray-700 text-gray-800 dark:bg-gray-800 dark:text-gray-200 border-gray-200 dark:border-gray-700'
                       }`}
                     >
@@ -402,7 +402,7 @@ export default function CourseCreatePage() {
 
           {/* Description */}
           <div className="space-y-1">
-            <label className="text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300">
+            <label className="text-[13px] font-medium text-gray-700 dark:text-gray-300">
               Kurs tavsifi / O‘quv dasturi
             </label>
             <textarea
@@ -425,7 +425,7 @@ export default function CourseCreatePage() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             <div className="space-y-1">
-              <label className="text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300">
+              <label className="text-[13px] font-medium text-gray-700 dark:text-gray-300">
                 Oylik to‘lov summasi (so‘m yoki $)
               </label>
               <Input
@@ -441,7 +441,7 @@ export default function CourseCreatePage() {
 
             {/* Color selection */}
             <div className="space-y-1">
-              <label className="text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300 flex items-center gap-1.5">
+              <label className="text-[13px] font-medium text-gray-700 dark:text-gray-300 flex items-center gap-1.5">
                 <Palette className="w-3.5 h-3.5 text-gray-400" />
                 <span>Nishon va Jadval rangi</span>
               </label>
@@ -505,7 +505,7 @@ export default function CourseCreatePage() {
                     }}
                     className={`p-3 rounded-xl border text-left flex items-center justify-between gap-2.5 transition-all cursor-pointer ${
                       isSelected
-                        ? 'border-blue-500 dark:border-emerald-500 bg-blue-50/70 dark:bg-emerald-950/30 ring-2 ring-blue-400/30'
+                        ? 'border-blue-500 dark:border-emerald-500 bg-blue-50/70 dark:bg-blue-950/30 ring-2 ring-blue-400/30'
                         : 'border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600 bg-white dark:bg-surface-dark-secondary'
                     }`}
                   >
@@ -664,7 +664,7 @@ export default function CourseCreatePage() {
                       </div>
 
                       {/* Action buttons */}
-                      <div className="flex items-center justify-end gap-1.5 pt-2 border-t border-gray-100 dark:border-gray-800/80">
+                      <div className="flex flex-wrap items-center justify-end gap-1.5 pt-2 border-t border-gray-100 dark:border-gray-800/80">
                         <Button
                           type="button"
                           variant="ghost"
@@ -739,7 +739,7 @@ export default function CourseCreatePage() {
         </Card>
 
         {/* Bottom Actions */}
-        <div className="flex items-center justify-end gap-3 pt-4 border-t border-gray-200 dark:border-gray-800">
+        <div className="flex flex-wrap items-center justify-end gap-3 pt-4 border-t border-gray-200 dark:border-gray-800">
           <Button variant="ghost" size="lg" onClick={handleBack} disabled={isSubmitting}>
             Bekor qilish
           </Button>
@@ -749,7 +749,7 @@ export default function CourseCreatePage() {
             size="lg"
             icon={Save}
             isLoading={isSubmitting}
-            className="bg-blue-600 hover:bg-blue-700 dark:bg-emerald-600 dark:hover:bg-emerald-700 text-white font-bold px-8 shadow-lg shadow-blue-600/30 dark:shadow-emerald-600/30 ring-1 ring-blue-400/40 dark:ring-emerald-400/40"
+            className="bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-700 text-white font-bold px-8 shadow-lg shadow-blue-600/30 dark:shadow-blue-600/30 ring-1 ring-blue-400/40 dark:ring-blue-400/40"
           >
             {isEditing ? 'O‘zgarishlarni saqlash' : 'Kursni yaratish va Saqlash'}
           </Button>

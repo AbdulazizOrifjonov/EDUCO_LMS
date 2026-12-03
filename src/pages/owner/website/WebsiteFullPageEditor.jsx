@@ -967,7 +967,7 @@ export default function WebsiteFullPageEditor({
                 </span>
               </div>
 
-              <div className="rounded-3xl overflow-hidden bg-white dark:bg-[#1a2332] border border-gray-200 dark:border-gray-800 shadow-md">
+              <div className="rounded-3xl overflow-hidden bg-white dark:bg-[#111A2C] border border-gray-200 dark:border-gray-800 shadow-md">
                 <div className="aspect-[16/9] w-full relative bg-gray-950 overflow-hidden">
                   {activeImage ? (
                     <img
@@ -1137,7 +1137,7 @@ export default function WebsiteFullPageEditor({
                 </span>
               </div>
 
-              <div className="rounded-3xl overflow-hidden bg-white dark:bg-[#1a2332] border border-gray-200 dark:border-gray-800 shadow-md p-5 space-y-4">
+              <div className="rounded-3xl overflow-hidden bg-white dark:bg-[#111A2C] border border-gray-200 dark:border-gray-800 shadow-md p-5 space-y-4">
                 <div className="flex items-center gap-3">
                   <div className={`w-12 h-12 rounded-2xl bg-gradient-to-tr ${activeColor} flex items-center justify-center text-white shadow-md shrink-0`}>
                     {(() => {
@@ -1265,7 +1265,7 @@ export default function WebsiteFullPageEditor({
                 </span>
               </div>
 
-              <div className="rounded-3xl overflow-hidden bg-white dark:bg-[#1a2332] border border-gray-200 dark:border-gray-800 shadow-md">
+              <div className="rounded-3xl overflow-hidden bg-white dark:bg-[#111A2C] border border-gray-200 dark:border-gray-800 shadow-md">
                 <div
                   className="aspect-[4/3] w-full relative bg-gray-950 overflow-hidden select-none cursor-grab active:cursor-grabbing"
                   onMouseDown={handleImageDragStart}
@@ -1414,7 +1414,7 @@ export default function WebsiteFullPageEditor({
                 </span>
               </div>
 
-              <div className="rounded-3xl overflow-hidden bg-white dark:bg-[#1a2332] border border-gray-200 dark:border-gray-800 shadow-md">
+              <div className="rounded-3xl overflow-hidden bg-white dark:bg-[#111A2C] border border-gray-200 dark:border-gray-800 shadow-md">
                 <div className="aspect-[16/9] w-full relative bg-gray-950 overflow-hidden">
                   {activeImage ? (
                     <img
@@ -1579,7 +1579,7 @@ export default function WebsiteFullPageEditor({
                 </span>
               </div>
 
-              <div className="rounded-3xl overflow-hidden bg-white dark:bg-[#1a2332] border border-gray-200 dark:border-gray-800 shadow-md">
+              <div className="rounded-3xl overflow-hidden bg-white dark:bg-[#111A2C] border border-gray-200 dark:border-gray-800 shadow-md">
                 <div className="h-44 relative bg-gray-950 overflow-hidden flex items-center justify-center">
                   {activeImage ? (
                     <img
@@ -1672,7 +1672,7 @@ export default function WebsiteFullPageEditor({
                 </span>
               </div>
 
-              <div className="rounded-3xl overflow-hidden bg-white dark:bg-[#1a2332] border border-gray-200 dark:border-gray-800 shadow-md">
+              <div className="rounded-3xl overflow-hidden bg-white dark:bg-[#111A2C] border border-gray-200 dark:border-gray-800 shadow-md">
                 <div
                   className="aspect-[4/3] w-full relative bg-gray-950 overflow-hidden select-none cursor-grab active:cursor-grabbing"
                   onMouseDown={handleImageDragStart}
@@ -1806,7 +1806,7 @@ export default function WebsiteFullPageEditor({
                 </span>
               </div>
 
-              <div className="rounded-3xl overflow-hidden bg-white dark:bg-[#1a2332] border border-gray-200 dark:border-gray-800 shadow-md p-5 space-y-3">
+              <div className="rounded-3xl overflow-hidden bg-white dark:bg-[#111A2C] border border-gray-200 dark:border-gray-800 shadow-md p-5 space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     <div className="w-14 h-14 rounded-full overflow-hidden relative bg-gray-950 shrink-0 border-2 border-emerald-500/50 shadow-md">
@@ -1886,7 +1886,7 @@ export default function WebsiteFullPageEditor({
               </span>{' '}
               saytdan butunlay o‘chiriladi va darhol olib tashlanadi.
             </p>
-            <div className="flex items-center justify-end gap-2.5 pt-1">
+            <div className="flex flex-wrap items-center justify-end gap-2.5 pt-1">
               <Button
                 variant="outline"
                 size="sm"

@@ -55,8 +55,8 @@ export default function CoursesSection({
       <div className="max-w-[1540px] mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         {/* Section Header */}
         <ScrollReveal animation="up" className="text-center max-w-3xl mx-auto space-y-4">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-100 dark:bg-emerald-950/60 text-blue-800 dark:text-emerald-300 text-xs font-bold border border-blue-300/60 dark:border-emerald-800/60">
-            <BookOpen className="w-4 h-4 text-blue-600 dark:text-emerald-400" />
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-100 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300 text-xs font-bold border border-blue-300/60 dark:border-blue-800/60">
+            <BookOpen className="w-4 h-4 text-blue-600 dark:text-blue-400" />
             <span>Bizning Kurslar</span>
           </div>
 
@@ -79,8 +79,8 @@ export default function CoursesSection({
                   onClick={() => setSelectedCategory(cat)}
                   className={`px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 sm:shrink ${
                     isActive
-                      ? 'bg-gradient-to-r from-blue-700 to-indigo-700 dark:from-emerald-600 dark:to-teal-700 text-white shadow-md shadow-blue-600/30 dark:shadow-emerald-600/30 scale-103'
-                      : 'bg-white dark:bg-[#1a2332] text-gray-700 dark:text-gray-300 border border-gray-200/80 dark:border-gray-800 hover:bg-gray-100 dark:hover:bg-gray-800'
+                      ? 'bg-gradient-to-r from-blue-700 to-indigo-700 dark:from-blue-600 dark:to-blue-700 text-white shadow-md shadow-blue-600/30 dark:shadow-blue-600/30 scale-103'
+                      : 'bg-white dark:bg-[#111A2C] text-gray-700 dark:text-gray-300 border border-gray-200/80 dark:border-gray-800 hover:bg-gray-100 dark:hover:bg-gray-800'
                   }`}
                 >
                   {cat === 'all' ? 'Barcha kurslar' : cat}
@@ -97,7 +97,7 @@ export default function CoursesSection({
               key={course.id || idx}
               animation="up"
               delay={(idx % 3) * 100}
-              className="bg-white dark:bg-[#1a2332] rounded-3xl overflow-hidden border border-gray-200/90 dark:border-gray-800 shadow-md hover:shadow-2xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col group"
+              className="bg-white dark:bg-[#111A2C] rounded-3xl overflow-hidden border border-gray-200/90 dark:border-gray-800 shadow-md hover:shadow-2xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col group"
             >
               {/* Card Cover Image */}
               <div className="relative h-48 sm:h-52 w-full overflow-hidden bg-gray-200 dark:bg-gray-800">
@@ -134,7 +134,7 @@ export default function CoursesSection({
               {/* Card Body */}
               <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between space-y-4">
                 <div className="space-y-2.5">
-                  <h3 className="text-lg sm:text-xl font-black text-gray-950 dark:text-white group-hover:text-blue-700 dark:group-hover:text-emerald-400 transition-colors line-clamp-1">
+                  <h3 className="text-lg sm:text-xl font-black text-gray-950 dark:text-white group-hover:text-blue-700 dark:group-hover:text-blue-400 transition-colors line-clamp-1">
                     {course.title}
                   </h3>
 
@@ -178,7 +178,7 @@ export default function CoursesSection({
                         scrollToContact(course.title);
                       }
                     }}
-                    className="flex-1 py-2.5 px-3 rounded-xl bg-gradient-to-r from-blue-700 to-indigo-700 hover:from-blue-800 hover:to-indigo-800 dark:from-emerald-600 dark:to-teal-700 dark:hover:from-emerald-700 dark:hover:to-teal-800 text-white text-xs sm:text-sm font-bold shadow-md shadow-blue-600/20 dark:shadow-emerald-600/20 transition-all cursor-pointer text-center flex items-center justify-center gap-1"
+                    className="flex-1 py-2.5 px-3 rounded-xl bg-gradient-to-r from-blue-700 to-indigo-700 hover:from-blue-800 hover:to-indigo-800 dark:from-blue-600 dark:to-blue-700 dark:hover:from-blue-700 dark:hover:to-blue-800 text-white text-xs sm:text-sm font-bold shadow-md shadow-blue-600/20 dark:shadow-blue-600/20 transition-all cursor-pointer text-center flex items-center justify-center gap-1"
                   >
                     <span>Yozilish</span>
                     <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />

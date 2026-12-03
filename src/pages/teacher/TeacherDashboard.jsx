@@ -7,35 +7,27 @@ import {
   Calendar,
   Clock,
   Award,
-  BookOpen,
-  FileCheck,
   CheckCircle2,
   AlertCircle,
   RefreshCw,
-  Sparkles,
   ArrowRight,
   UserPlus,
-  User,
-  Phone,
   MessageSquare,
 } from 'lucide-react';
 import useAuth from '@/hooks/useAuth';
 import dashboardService from '@/services/dashboardService';
-import { createStudent } from '@/services/userService';
 import Card from '@/components/ui/Card';
 import Button from '@/components/ui/Button';
 import Badge from '@/components/ui/Badge';
-import Modal from '@/components/ui/Modal';
-import Input from '@/components/ui/Input';
-import Select from '@/components/ui/Select';
-import PasswordStrengthInput, { evaluatePasswordStrength } from '@/components/ui/PasswordStrengthInput';
-import { toast } from '@/components/ui/Toast';
-import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import EmptyState from '@/components/ui/EmptyState';
-import { cleanUzPhone } from '@/utils/phoneFormat';
+import PageHeader from '@/components/ui/PageHeader';
+import StatCard from '@/components/ui/StatCard';
+import QuickActions from '@/components/ui/QuickActions';
+import { PageSkeleton } from '@/components/ui/Skeleton';
+import { formatToday } from '@/utils/dateLocale';
 
 export default function TeacherDashboard() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const { user, profile } = useAuth();
 
@@ -110,63 +102,40 @@ export default function TeacherDashboard() {
 
 
   if (loading) {
-    return (
-      <div className="p-8 flex items-center justify-center min-h-[60vh]">
-        <LoadingSpinner size="lg" text="Loading teacher classroom portal..." />
-      </div>
-    );
+    return <PageSkeleton stats={3} />;
   }
 
   return (
-    <div className="space-y-8 animate-fade-in">
-      {/* Banner with Rich Blue Gradient in Light Mode, Emerald in Dark Mode */}
-      <div className="dashboard-banner select-none flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 sm:p-8 rounded-2xl bg-gradient-to-r from-[#123D78] via-[#1b4b8a] to-[#2563EB] dark:from-[#072228] dark:via-[#092e27] dark:to-[#04241b] text-white shadow-xl relative overflow-hidden border border-blue-400/20 dark:border-emerald-500/20 animate-slide-up-soft">
-        {/* Decorative ambient blur glow */}
-        <div className="absolute top-0 right-0 w-96 h-96 bg-white/10 dark:bg-emerald-500/10 rounded-full blur-3xl pointer-events-none -mr-20 -mt-20" />
-        <div className="absolute bottom-0 left-1/3 w-64 h-64 bg-sky-400/10 dark:bg-teal-500/10 rounded-full blur-2xl pointer-events-none" />
+    <div className="space-y-6 sm:space-y-8">
+      <PageHeader
+        eyebrow={formatToday(i18n.language)}
+        title={t('dashboard.welcome', { name: teacherName, defaultValue: `Xush kelibsiz, ${teacherName}` })}
+        description={t('dashboard.teacherBannerSubtitle', 'Guruhlarni boshqarish, dars davomati olish, topshiriqlarni tekshirish va baholash portali.')}
+        actions={
+          <>
+            <Button
+              variant="secondary"
+              aria-label={t('common.refresh', 'Yangilash')}
+              onClick={() => loadData(true)}
+              disabled={refreshing}
+              icon={RefreshCw}
+              className={refreshing ? '[&_svg]:animate-spin' : ''}
+            >
+              <span className="hidden sm:inline">
+                {refreshing ? t('common.refreshing', 'Yangilanmoqda...') : t('common.refresh', 'Yangilash')}
+              </span>
+            </Button>
+            <Button onClick={() => navigate('/teacher/attendance')} icon={CheckCircle2}>
+              {t('attendance.markAttendance', 'Davomat olish')}
+            </Button>
+          </>
+        }
+      />
 
-        <div className="space-y-1 relative z-10">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 dark:bg-emerald-500/20 backdrop-blur text-xs font-semibold uppercase tracking-wider text-white/95 dark:text-emerald-200 border border-white/20 dark:border-emerald-400/40 mb-2">
-            <Sparkles className="w-3.5 h-3.5 text-blue-200 dark:text-emerald-300" />
-            <span>{t('dashboard.teacherPortal', 'O‘qituvchi o‘quv markazi')}</span>
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-            {t('dashboard.welcome', { name: teacherName, defaultValue: `Xush kelibsiz, ${teacherName}` })}
-          </h1>
-          <p className="text-sm text-blue-100 dark:text-emerald-100/80 max-w-xl">
-            {t('dashboard.teacherBannerSubtitle', 'Guruhlarni boshqarish, dars davomati olish, topshiriqlarni tekshirish va baholash portali.')}
-          </p>
-        </div>
-
-        <div className="relative z-10 flex items-center gap-3">
-          <button
-            type="button"
-            onClick={() => loadData(true)}
-            disabled={refreshing}
-            className="h-10 inline-flex items-center justify-center gap-2 px-4 rounded-xl bg-white/10 hover:bg-white/20 dark:hover:bg-emerald-500/20 backdrop-blur text-sm font-semibold transition-colors border border-white/15 dark:border-emerald-400/20 disabled:opacity-50 cursor-pointer shadow-xs"
-          >
-            <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />
-            <span className="hidden sm:inline">
-              {refreshing ? t('common.refreshing', 'Yangilanmoqda...') : t('common.refresh', 'Yangilash')}
-            </span>
-          </button>
-          <Button
-            onClick={() => navigate('/teacher/attendance')}
-            variant="danger"
-            size="md"
-            icon={CheckCircle2}
-            className="h-10 !rounded-xl bg-brand-red hover:bg-brand-red-dark text-white shadow-md font-semibold"
-          >
-            {t('attendance.markAttendance', 'Davomat olish')}
-          </Button>
-        </div>
-      </div>
-
-      {/* Error alert */}
       {error && (
-        <div className="p-4 rounded-xl bg-red-50 dark:bg-red-950/40 border border-brand-red/20 text-brand-red dark:text-red-300 flex items-center justify-between text-sm">
+        <div className="flex items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-500/20 dark:bg-red-500/10 dark:text-red-300">
           <div className="flex items-center gap-2.5">
-            <AlertCircle className="w-5 h-5 shrink-0" />
+            <AlertCircle className="h-5 w-5 shrink-0" />
             <span>{error}</span>
           </div>
           <Button onClick={() => loadData(true)} size="sm" variant="danger">
@@ -175,103 +144,43 @@ export default function TeacherDashboard() {
         </div>
       )}
 
-      {/* Quick Action Buttons */}
-      <div className="flex items-center gap-2.5 overflow-x-auto pb-1.5 pt-0.5 animate-slide-up-soft [animation-delay:80ms]">
-        <span className="text-xs font-bold uppercase tracking-wider text-blue-700 dark:text-emerald-400 mr-1 shrink-0 flex items-center gap-1.5">
-          <Sparkles className="w-3.5 h-3.5" />
-          {t('dashboard.teacherQuickActions', 'Tezkor amallar:')}
-        </span>
-        <button
-          type="button"
-          onClick={() => navigate('/teacher/students/create')}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-500/15 text-blue-700 dark:bg-emerald-500/15 dark:text-emerald-300 border border-blue-500/30 dark:border-emerald-500/30 hover:bg-blue-500/25 dark:hover:bg-emerald-500/25 transition-all shadow-xs shrink-0 cursor-pointer"
-        >
-          <UserPlus className="w-3.5 h-3.5 text-blue-600 dark:text-emerald-400" />
-          <span>{t('dashboard.addNewStudentQuick', "Yangi o'quvchi qo'shish")}</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => navigate('/teacher/attendance')}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-teal-500/15 text-teal-700 dark:text-teal-300 border border-teal-500/30 hover:bg-teal-500/25 transition-all shadow-xs shrink-0 cursor-pointer"
-        >
-          <CheckCircle2 className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
-          <span>{t('attendance.markAttendance', 'Davomat olish')}</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => navigate('/teacher/grades')}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 hover:bg-amber-500/25 transition-all shadow-xs shrink-0 cursor-pointer"
-        >
-          <Award className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-          <span>{t('grades.addGrade', 'Baho qo‘yish')}</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => navigate('/teacher/chat')}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-500/30 hover:bg-sky-500/25 transition-all shadow-xs shrink-0 cursor-pointer"
-        >
-          <MessageSquare className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
-          <span>{t('nav.chat', 'Guruh chatlari')}</span>
-        </button>
-        <button
-          type="button"
+      <QuickActions
+        items={[
+          { label: t('dashboard.addNewStudentQuick', "Yangi o'quvchi qo'shish"), icon: UserPlus, onClick: () => navigate('/teacher/students/create') },
+          { label: t('grades.addGrade', 'Baho qo‘yish'), icon: Award, onClick: () => navigate('/teacher/grades') },
+          { label: t('nav.chat', 'Guruh chatlari'), icon: MessageSquare, onClick: () => navigate('/teacher/chat') },
+          { label: t('dashboard.mySchedule', 'Dars jadvali'), icon: Calendar, onClick: () => navigate('/teacher/schedule') },
+        ]}
+      />
+
+      <div className="stagger grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3">
+        <StatCard
+          label={t('dashboard.assignedGroups', 'Biriktirilgan guruhlar')}
+          value={Number(teacherData.myGroupsCount) || 0}
+          icon={Layers}
+          tone="blue"
+          onClick={() => navigate('/teacher/groups')}
+        />
+        <StatCard
+          label={t('dashboard.enrolledStudents', 'Qabul qilingan talabalar')}
+          value={Number(teacherData.totalStudentsCount) || 0}
+          icon={Users}
+          tone="violet"
+        />
+        <StatCard
+          label={t('dashboard.todayLessons', 'Bugungi darslar')}
+          value={todayLessons.length}
+          icon={Clock}
+          tone="amber"
           onClick={() => navigate('/teacher/schedule')}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-purple-500/15 text-purple-700 dark:text-purple-300 border border-purple-500/30 hover:bg-purple-500/25 transition-all shadow-xs shrink-0 cursor-pointer"
-        >
-          <Calendar className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
-          <span>{t('dashboard.mySchedule', 'Dars jadvali')}</span>
-        </button>
-      </div>
-
-      {/* Stats Summary Bar */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <Card noPadding className="p-5 flex items-center gap-4 animate-slide-left-soft [animation-delay:80ms]">
-          <div className="w-12 h-12 rounded-xl bg-blue-500/15 dark:bg-emerald-500/20 text-blue-700 dark:text-emerald-400 flex items-center justify-center shrink-0">
-            <Layers className="w-6 h-6" />
-          </div>
-          <div>
-            <span className="text-2xl font-black text-gray-900 dark:text-white block">
-              {teacherData.myGroupsCount}
-            </span>
-            <p className="text-xs font-bold text-gray-600 dark:text-gray-300 uppercase tracking-wide">
-              {t('dashboard.assignedGroups', 'Biriktirilgan guruhlar')}
-            </p>
-          </div>
-        </Card>
-
-        <Card noPadding className="p-5 flex items-center gap-4 animate-slide-up-soft [animation-delay:120ms]">
-          <div className="w-12 h-12 rounded-xl bg-blue-500/15 dark:bg-emerald-500/20 text-blue-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-            <Users className="w-6 h-6" />
-          </div>
-          <div>
-            <span className="text-2xl font-black text-gray-900 dark:text-white block">
-              {teacherData.totalStudentsCount}
-            </span>
-            <p className="text-xs font-bold text-gray-600 dark:text-gray-300 uppercase tracking-wide">
-              {t('dashboard.enrolledStudents', 'Qabul qilingan talabalar')}
-            </p>
-          </div>
-        </Card>
-
-        <Card noPadding className="p-5 flex items-center gap-4 animate-slide-right-soft [animation-delay:160ms]">
-          <div className="w-12 h-12 rounded-xl bg-amber-500/15 dark:bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
-            <Clock className="w-6 h-6" />
-          </div>
-          <div>
-            <span className="text-2xl font-black text-gray-900 dark:text-white block">
-              {todayLessons.length}
-            </span>
-            <p className="text-xs font-bold text-gray-600 dark:text-gray-300 uppercase tracking-wide">
-              {t('dashboard.todayLessons', 'Bugungi darslar')}
-            </p>
-          </div>
-        </Card>
+          className="col-span-2 md:col-span-1"
+        />
       </div>
 
       {/* Middle Section: My Groups List & Today's Lessons */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-3">
         {/* My Groups List with Student Counts (2 cols) */}
-        <div className="lg:col-span-2 space-y-6">
+        <div className="min-w-0 space-y-4 sm:space-y-6 lg:col-span-2">
           <Card
             title={t('dashboard.myGroups', 'Mening guruhlarim')}
             subtitle={t('dashboard.myGroupsSubtitle', 'Sizga biriktirilgan faol o‘quv guruhlari')}
@@ -318,13 +227,13 @@ export default function TeacherDashboard() {
 
                     <div className="mt-4 pt-3 border-t border-gray-100 dark:border-gray-800/80 flex items-center justify-between text-xs">
                       <span className="text-gray-500 dark:text-gray-400 flex items-center gap-1.5 font-medium">
-                        <Users className="w-3.5 h-3.5 text-blue-700 dark:text-emerald-400" />
+                        <Users className="w-3.5 h-3.5 text-blue-700 dark:text-blue-300" />
                         {t('dashboard.studentsCapacity', { count: grp.studentCount, capacity: grp.capacity, defaultValue: `${grp.studentCount} / ${grp.capacity} talaba` })}
                       </span>
                       <button
                         type="button"
                         onClick={() => navigate(`/teacher/groups/${grp.id}`)}
-                        className="text-blue-700 dark:text-emerald-400 font-semibold hover:underline flex items-center gap-1 cursor-pointer"
+                        className="text-blue-700 dark:text-blue-300 font-semibold hover:underline flex items-center gap-1 cursor-pointer"
                       >
                         {t('common.details', 'Batafsil')} <ArrowRight className="w-3 h-3" />
                       </button>
@@ -354,7 +263,7 @@ export default function TeacherDashboard() {
                     className="p-3.5 sm:p-4.5 flex items-start sm:items-center justify-between gap-3 hover:bg-gray-50/70 dark:hover:bg-surface-dark-tertiary/40 transition-colors"
                   >
                     <div className="flex items-start sm:items-center gap-3 min-w-0 flex-1">
-                      <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-blue-50 dark:bg-emerald-950/40 text-blue-700 dark:text-emerald-400 flex items-center justify-center font-bold text-xs shrink-0 mt-0.5 sm:mt-0 shadow-2xs">
+                      <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400 flex items-center justify-center font-bold text-xs shrink-0 mt-0.5 sm:mt-0 shadow-2xs">
                         <Clock className="w-4 h-4" />
                       </div>
                       <div className="min-w-0 flex-1">
@@ -373,11 +282,11 @@ export default function TeacherDashboard() {
                         </div>
                         <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 flex items-center gap-1.5 flex-wrap">
                           <span className="font-medium text-gray-700 dark:text-gray-300">
-                            {l.room ? (l.room.includes('xona') ? l.room : `${l.room}-xona`) : '101-xona'}
+                            {l.room ? (String(l.room).toLowerCase().includes('xona') ? l.room : `${l.room}-xona`) : t('dashboard.noRoom')}
                           </span>
                           <span className="text-gray-300 dark:text-gray-600">&bull;</span>
                           <span className="text-gray-500 dark:text-gray-400">
-                            {t('dashboard.regularLesson', 'Dars mashg‘uloti')}
+                            {t('dashboard.regularLesson')}
                           </span>
                         </p>
                       </div>
@@ -404,7 +313,7 @@ export default function TeacherDashboard() {
         </div>
 
         {/* Right Column: Upcoming Schedule & Recent Grades Given (1 col) */}
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-4 sm:space-y-6">
           {/* Upcoming Schedule */}
           <Card
             title={t('dashboard.upcomingLessons', 'Kutilayotgan darslar')}
@@ -432,7 +341,7 @@ export default function TeacherDashboard() {
                       </span>
                     </div>
                     <div className="flex items-center justify-between text-[11px] text-gray-500 dark:text-gray-400">
-                      <span>{item.groups?.name || 'Guruh'}</span>
+                      <span className="truncate">{item.groups?.name || t('dashboard.group')}</span>
                       <span>
                         {item.start_time?.slice(0, 5)} - {item.end_time?.slice(0, 5)}
                       </span>
@@ -469,7 +378,7 @@ export default function TeacherDashboard() {
                 {recentGrades.map((g) => {
                   const studentName = g.student
                     ? `${g.student.first_name} ${g.student.last_name}`
-                    : 'Talaba';
+                    : t('dashboard.student');
                   return (
                     <div
                       key={g.id}

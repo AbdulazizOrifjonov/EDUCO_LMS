@@ -3,12 +3,25 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ==========================================================================
+   DESIGN TOKENS
+   ========================================================================== */
 @layer base {
   :root {
-    --color-brand-navy: #064e3b;
-    --color-brand-red: #F12D3A;
-    --color-bg-light: #EFECE4;
-    --color-bg-dark: #101827;
+    --color-brand-navy: #1D3F7A;
+    --color-brand-red: #E3303C;
+    --color-bg-light: #F3F5F9;
+    --color-bg-dark: #0B1220;
+
+    /* Motion */
+    --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+    --dur-fast: 140ms;
+    --dur-base: 220ms;
+    --dur-slow: 360ms;
+
+    /* Layout */
+    --header-h: 4rem;
   }
 
   html {
@@ -22,11 +35,13 @@
     min-height: 100%;
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    -webkit-tap-highlight-color: transparent;
   }
 
   body {
-    background-color: #EFECE4;
-    color: #1E293B;
+    background-color: var(--color-bg-light);
+    color: #0F172A;
     transition: background-color 0.2s ease, color 0.2s ease;
     overflow-x: hidden;
     overflow-x: clip;
@@ -36,6 +51,34 @@
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
     -webkit-overflow-scrolling: touch;
+  }
+
+  h1, h2, h3, h4 {
+    letter-spacing: -0.015em;
+  }
+
+  ::selection {
+    background-color: rgba(47, 94, 176, 0.18);
+  }
+
+  .dark ::selection {
+    background-color: rgba(109, 149, 212, 0.32);
+  }
+
+  /* Keyboard focus ring that never shows on mouse click */
+  :focus-visible {
+    outline: 2px solid rgba(47, 94, 176, 0.55);
+    outline-offset: 2px;
+  }
+
+  .dark :focus-visible {
+    outline-color: rgba(109, 149, 212, 0.7);
+  }
+
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible {
+    outline: none;
   }
 
   /* Prevent manual pinch-to-zoom while keeping full vertical and horizontal touch scrolling fluid */
@@ -52,7 +95,6 @@
       font-size: 16px !important;
     }
 
-    /* Prevent accidental text selection on headings and banners when tapping/swiping on mobile */
     h1, h2, h3, h4, h5, h6,
     .dashboard-banner {
       -webkit-touch-callout: none;
@@ -91,10 +133,6 @@
   html.dark input:-webkit-autofill:hover,
   html.dark input:-webkit-autofill:focus,
   html.dark input:-webkit-autofill:active,
-  .dark input:-webkit-autofill,
-  .dark input:-webkit-autofill:hover,
-  .dark input:-webkit-autofill:focus,
-  .dark input:-webkit-autofill:active,
   html.dark textarea:-webkit-autofill,
   html.dark textarea:-webkit-autofill:hover,
   html.dark textarea:-webkit-autofill:focus,
@@ -103,21 +141,20 @@
   html.dark select:-webkit-autofill:hover,
   html.dark select:-webkit-autofill:focus,
   html.dark select:-webkit-autofill:active {
-    -webkit-box-shadow: 0 0 0 1000px #1a2332 inset !important;
+    -webkit-box-shadow: 0 0 0 1000px #111A2C inset !important;
     -webkit-text-fill-color: #f1f5f9 !important;
     caret-color: #f1f5f9 !important;
     color: #f1f5f9 !important;
     transition: background-color 50000s ease-in-out 0s;
   }
 
-  /* Autofill light mode styling */
   html:not(.dark) input:-webkit-autofill,
   html:not(.dark) input:-webkit-autofill:hover,
   html:not(.dark) input:-webkit-autofill:focus,
   html:not(.dark) input:-webkit-autofill:active {
-    -webkit-box-shadow: 0 0 0 1000px #FAF7F0 inset !important;
-    -webkit-text-fill-color: #1E293B !important;
-    caret-color: #1E293B !important;
+    -webkit-box-shadow: 0 0 0 1000px #FFFFFF inset !important;
+    -webkit-text-fill-color: #0F172A !important;
+    caret-color: #0F172A !important;
     transition: background-color 50000s ease-in-out 0s;
   }
 
@@ -131,49 +168,18 @@
   }
 }
 
-/* Warm Cream / Soft Ivory Light Mode Theme Overrides (Gentle on the eyes, never glaring white) */
-html:not(.dark) .bg-white {
-  background-color: #FAF7F0 !important;
+/* ==========================================================================
+   SCROLLBARS
+   ========================================================================== */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
 }
 
-html:not(.dark) .bg-white\/95 {
-  background-color: rgba(248, 245, 236, 0.96) !important;
+.dark * {
+  scrollbar-color: #334155 transparent;
 }
 
-html:not(.dark) .bg-gray-50 {
-  background-color: #F2EEE4 !important;
-}
-
-html:not(.dark) .bg-gray-50\/80,
-html:not(.dark) .bg-gray-50\/70,
-html:not(.dark) .bg-gray-50\/40 {
-  background-color: rgba(240, 235, 224, 0.85) !important;
-}
-
-html:not(.dark) .bg-gray-100,
-html:not(.dark) .bg-gray-100\/90 {
-  background-color: #E8E2D5 !important;
-}
-
-html:not(.dark) .border-gray-100 {
-  border-color: #E2DDD0 !important;
-}
-
-html:not(.dark) .border-gray-200,
-html:not(.dark) .border-gray-200\/80 {
-  border-color: #D8D1C2 !important;
-}
-
-html:not(.dark) .border-gray-300 {
-  border-color: #CBC2B0 !important;
-}
-
-html:not(.dark) .divide-gray-100 > :not([hidden]) ~ :not([hidden]),
-html:not(.dark) .divide-gray-200 > :not([hidden]) ~ :not([hidden]) {
-  border-color: #DFD9CA !important;
-}
-
-/* Custom Scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -184,39 +190,98 @@ html:not(.dark) .divide-gray-200 > :not([hidden]) ~ :not([hidden]) {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #c5bdb0;
+  background: #cbd5e1;
   border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #a69d8e;
+  background: #94a3b8;
+  background-clip: padding-box;
 }
 
 .dark ::-webkit-scrollbar-thumb {
-  background: #334155;
+  background: #2b3850;
+  background-clip: padding-box;
 }
 
 .dark ::-webkit-scrollbar-thumb:hover {
-  background: #475569;
+  background: #3b4a66;
+  background-clip: padding-box;
 }
 
-/* Subtle Sidebar Scrollbar */
+.sidebar-scroll {
+  scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+}
+
 .sidebar-scroll::-webkit-scrollbar {
   width: 4px;
   height: 0px;
 }
 
-.sidebar-scroll::-webkit-scrollbar-track {
-  background: transparent;
-}
-
 .sidebar-scroll::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.16);
-  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 0;
 }
 
 .sidebar-scroll::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* ==========================================================================
+   COMPONENT PRIMITIVES
+   ========================================================================== */
+@layer components {
+  /* Generic surface used by cards, panels and list containers */
+  .surface {
+    @apply bg-white dark:bg-surface-dark-secondary border border-gray-200/80 dark:border-gray-800 rounded-2xl shadow-card;
+  }
+
+  /* Interactive card lift (hover/focus) */
+  .card-interactive {
+    transition: transform var(--dur-base) var(--ease-out-expo), box-shadow var(--dur-base) var(--ease-out-expo), border-color var(--dur-base) ease;
+  }
+
+  @media (hover: hover) {
+    .card-interactive:hover {
+      transform: translateY(-2px);
+      @apply shadow-card-hover;
+    }
+  }
+
+  /* Skeleton placeholder with a soft shimmer */
+  .skeleton {
+    position: relative;
+    overflow: hidden;
+    @apply bg-gray-200/70 dark:bg-gray-800/70 rounded-lg;
+  }
+
+  .skeleton::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+    animation: shimmer 1.6s ease-in-out infinite;
+  }
+
+  .dark .skeleton::after {
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.06), transparent);
+  }
+
+  /* Header / toolbar icon button */
+  .icon-btn {
+    @apply inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-gray-500 transition-colors duration-150 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-white;
+  }
 }
 
 /* Brand Focus Rings */
@@ -228,6 +293,14 @@ html:not(.dark) .divide-gray-200 > :not([hidden]) ~ :not([hidden]) {
   .focus-ring-red {
     @apply focus:outline-none focus:ring-2 focus:ring-brand-red focus:ring-offset-2 dark:focus:ring-brand-red-light dark:focus:ring-offset-surface-dark;
   }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
 }
 
 /* =========================================================================
@@ -237,7 +310,7 @@ html.dark input[type="date"],
 html.dark input[type="datetime-local"],
 html.dark input[type="time"] {
   color-scheme: dark !important;
-  background-color: #1e293b;
+  background-color: #111A2C;
   color: #f8fafc;
 }
 
@@ -252,8 +325,8 @@ html:not(.dark) input[type="time"] {
 input[type="date"]::-webkit-calendar-picker-indicator,
 input[type="datetime-local"]::-webkit-calendar-picker-indicator {
   cursor: pointer;
-  opacity: 0.85;
-  transition: opacity 0.15s, transform 0.15s;
+  opacity: 0.75;
+  transition: opacity 0.15s;
   padding: 4px;
   border-radius: 6px;
 }
@@ -261,77 +334,216 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator {
 input[type="date"]::-webkit-calendar-picker-indicator:hover,
 input[type="datetime-local"]::-webkit-calendar-picker-indicator:hover {
   opacity: 1;
-  transform: scale(1.08);
+}
+
+/* ==========================================================================
+   MOTION SYSTEM
+   ========================================================================== */
+@keyframes shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+@keyframes lmsPageEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Route-level page transition */
+.animate-lms-page {
+  animation: lmsPageEnter 0.28s var(--ease-out-expo) both;
+}
+
+/* Staggered entrance for direct children (cards, list rows, stat tiles) */
+@keyframes staggerEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.stagger > * {
+  animation: staggerEnter 0.42s var(--ease-out-expo) both;
+}
+
+.stagger > *:nth-child(1) { animation-delay: 0ms; }
+.stagger > *:nth-child(2) { animation-delay: 40ms; }
+.stagger > *:nth-child(3) { animation-delay: 80ms; }
+.stagger > *:nth-child(4) { animation-delay: 120ms; }
+.stagger > *:nth-child(5) { animation-delay: 160ms; }
+.stagger > *:nth-child(6) { animation-delay: 200ms; }
+.stagger > *:nth-child(7) { animation-delay: 240ms; }
+.stagger > *:nth-child(8) { animation-delay: 280ms; }
+.stagger > *:nth-child(n + 9) { animation-delay: 300ms; }
+
+/* Popovers & dropdown menus */
+@keyframes menuEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.animate-menu {
+  animation: menuEnter 0.18s var(--ease-out-expo) both;
+  transform-origin: top right;
+}
+
+[dir="rtl"] .animate-menu {
+  transform-origin: top left;
+}
+
+/* Modal backdrop + panel */
+@keyframes backdropEnter {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+@keyframes modalEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes sheetEnter {
+  0% {
+    opacity: 0.6;
+    transform: translate3d(0, 100%, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.animate-backdrop {
+  animation: backdropEnter 0.2s ease-out both;
+}
+
+.animate-modal {
+  animation: modalEnter 0.26s var(--ease-out-expo) both;
+}
+
+@media (max-width: 639px) {
+  .animate-modal-sheet {
+    animation: sheetEnter 0.32s var(--ease-out-expo) both;
+  }
+}
+
+@media (min-width: 640px) {
+  .animate-modal-sheet {
+    animation: modalEnter 0.26s var(--ease-out-expo) both;
+  }
+}
+
+/* Lightweight tailwindcss-animate compatible shim.
+   The codebase uses `animate-in fade-in zoom-in-95 slide-in-from-*` classes
+   but the plugin was never installed, so those animations never played. */
+@keyframes twEnter {
+  from {
+    opacity: var(--tw-enter-opacity, 1);
+    transform: translate3d(var(--tw-enter-translate-x, 0), var(--tw-enter-translate-y, 0), 0)
+      scale3d(var(--tw-enter-scale, 1), var(--tw-enter-scale, 1), var(--tw-enter-scale, 1));
+  }
+}
+
+.animate-in {
+  animation-name: twEnter;
+  animation-duration: 200ms;
+  animation-timing-function: var(--ease-out-expo);
+  animation-fill-mode: both;
+  --tw-enter-opacity: initial;
+  --tw-enter-scale: initial;
+  --tw-enter-translate-x: initial;
+  --tw-enter-translate-y: initial;
+}
+
+.animate-in.fade-in { --tw-enter-opacity: 0; }
+.animate-in.zoom-in-95 { --tw-enter-scale: 0.95; }
+.animate-in.zoom-in-90 { --tw-enter-scale: 0.9; }
+.animate-in.slide-in-from-top-1 { --tw-enter-translate-y: -0.25rem; }
+.animate-in.slide-in-from-top-2 { --tw-enter-translate-y: -0.5rem; }
+.animate-in.slide-in-from-top-3 { --tw-enter-translate-y: -0.75rem; }
+.animate-in.slide-in-from-top-4 { --tw-enter-translate-y: -1rem; }
+.animate-in.slide-in-from-bottom-2 { --tw-enter-translate-y: 0.5rem; }
+.animate-in.slide-in-from-bottom-3 { --tw-enter-translate-y: 0.75rem; }
+.animate-in.slide-in-from-bottom-4 { --tw-enter-translate-y: 1rem; }
+.animate-in.slide-in-from-left-4 { --tw-enter-translate-x: -1rem; }
+.animate-in.slide-in-from-left-6 { --tw-enter-translate-x: -1.5rem; }
+.animate-in.slide-in-from-right-4 { --tw-enter-translate-x: 1rem; }
+
+.animate-in.duration-100 { animation-duration: 100ms; }
+.animate-in.duration-150 { animation-duration: 150ms; }
+.animate-in.duration-200 { animation-duration: 200ms; }
+.animate-in.duration-300 { animation-duration: 300ms; }
+.animate-in.duration-500 { animation-duration: 500ms; }
+
+/* Indeterminate progress bar (full-page loader) */
+@keyframes loaderSlide {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(310%); }
+}
+
+.animate-loader-bar {
+  animation: loaderSlide 1.1s var(--ease-out-expo) infinite;
+}
+
+/* Number count-up friendly */
+.stat-value {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
 }
 
 /* ==========================================================================
    PUBLIC WEBSITE & MODERN SCROLL ANIMATIONS (Intersection Observer Driven)
-   Apple & Asus ROG-Inspired Luxury Fluid Entrance Transitions
    ========================================================================== */
 
 .reveal-init-left {
   opacity: 0;
   transform: translate3d(-20px, 0, 0);
-  transition: opacity 0.38s cubic-bezier(0.16, 1, 0.3, 1), transform 0.38s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: opacity, transform;
+  transition: opacity 0.55s var(--ease-out-expo), transform 0.55s var(--ease-out-expo);
 }
 
 .reveal-init-right {
   opacity: 0;
   transform: translate3d(20px, 0, 0);
-  transition: opacity 0.38s cubic-bezier(0.16, 1, 0.3, 1), transform 0.38s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: opacity, transform;
+  transition: opacity 0.55s var(--ease-out-expo), transform 0.55s var(--ease-out-expo);
 }
 
 .reveal-init-up {
   opacity: 0;
-  transform: translate3d(0, 18px, 0) scale(0.99);
-  transition: opacity 0.38s cubic-bezier(0.16, 1, 0.3, 1), transform 0.38s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: opacity, transform;
+  transform: translate3d(0, 18px, 0);
+  transition: opacity 0.55s var(--ease-out-expo), transform 0.55s var(--ease-out-expo);
 }
 
 .reveal-init-zoom {
   opacity: 0;
-  transform: translate3d(0, 14px, 0) scale(0.96);
-  transition: opacity 0.38s cubic-bezier(0.16, 1, 0.3, 1), transform 0.38s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: opacity, transform;
+  transform: translate3d(0, 12px, 0) scale(0.97);
+  transition: opacity 0.55s var(--ease-out-expo), transform 0.55s var(--ease-out-expo);
 }
 
 .reveal-active {
   opacity: 1 !important;
-  transform: translate3d(0, 0, 0) scale(1) !important;
-  will-change: auto !important;
-}
-
-/* ==========================================================================
-   LMS DASHBOARD & APPLICATION PAGE ENTRANCE TRANSITIONS
-   ========================================================================== */
-
-@keyframes lmsPageEnter {
-  0% {
-    opacity: 0;
-    transform: translateY(12px) scale(0.995);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-.animate-lms-page {
-  animation: lmsPageEnter 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  will-change: opacity, transform;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .reveal-init-left,
-  .reveal-init-right,
-  .reveal-init-up,
-  .reveal-init-zoom {
-    opacity: 1 !important;
-    transform: none !important;
-    transition: none !important;
-  }
+  transform: none !important;
 }
 
 /* ==========================================================================
@@ -386,12 +598,10 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator:hover {
 
 .animate-bg-beam {
   animation: bgBeam 18s linear infinite;
-  will-change: transform;
 }
 
 .animate-float-sparkle {
   animation: floatSparkle 12s ease-in-out infinite alternate;
-  will-change: transform;
 }
 
 .public-navbar-header {
@@ -407,169 +617,159 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator:hover {
   }
 }
 
-/* Hero CTA Dynamic Movement & Floating Animations */
 @keyframes heroCtaFloat {
-  0%, 100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-4px);
-  }
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
 }
 
 @keyframes shimmerSweep {
-  0% {
-    transform: translateX(-150%) skewX(-20deg);
-  }
-  30%, 100% {
-    transform: translateX(260%) skewX(-20deg);
-  }
+  0% { transform: translateX(-150%) skewX(-20deg); }
+  30%, 100% { transform: translateX(260%) skewX(-20deg); }
 }
 
 @keyframes subtleFloat {
-  0%, 100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-3px);
-  }
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
 }
 
 .animate-hero-cta-float {
   animation: heroCtaFloat 3.2s ease-in-out infinite;
-  will-change: transform;
 }
 
 .animate-shimmer-sweep {
   animation: shimmerSweep 3.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-  will-change: transform;
 }
 
 .animate-subtle-float {
   animation: subtleFloat 3.6s ease-in-out infinite;
-  will-change: transform;
 }
 
 .animate-subtle-float-delay {
   animation: subtleFloat 3.6s ease-in-out infinite;
   animation-delay: 1.5s;
-  will-change: transform;
 }
 
 /* ==========================================================================
-   Dashboard Deluxe Choreographed Animations (Staggered Glides & Chart Rises)
+   DASHBOARD CHOREOGRAPHY (Staggered glides & chart rises)
    ========================================================================== */
 @keyframes slideInUpSoft {
-  0% {
-    opacity: 0;
-    transform: translateY(28px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  0% { opacity: 0; transform: translate3d(0, 12px, 0); }
+  100% { opacity: 1; transform: none; }
 }
 
 @keyframes slideInLeftSoft {
-  0% {
-    opacity: 0;
-    transform: translateX(-32px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateX(0);
-  }
+  0% { opacity: 0; transform: translate3d(-12px, 0, 0); }
+  100% { opacity: 1; transform: none; }
 }
 
 @keyframes slideInRightSoft {
-  0% {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  0% { opacity: 0; transform: translate3d(0, 10px, 0); }
+  100% { opacity: 1; transform: none; }
 }
 
 @keyframes popScaleSoft {
-  0% {
-    opacity: 0;
-    transform: scale(0.92);
-  }
-  70% {
-    transform: scale(1.02);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
+  0% { opacity: 0; transform: scale(0.96); }
+  100% { opacity: 1; transform: scale(1); }
 }
 
 @keyframes growBarUp {
-  0% {
-    opacity: 0;
-    transform: scaleY(0);
-    transform-origin: bottom;
-  }
-  100% {
-    opacity: 1;
-    transform: scaleY(1);
-    transform-origin: bottom;
-  }
+  0% { transform: scaleY(0); transform-origin: bottom; }
+  100% { transform: scaleY(1); transform-origin: bottom; }
 }
 
 @keyframes donutRotateIn {
-  0% {
-    opacity: 0;
-    transform: rotate(-180deg) scale(0.85);
-  }
-  100% {
-    opacity: 1;
-    transform: rotate(-90deg) scale(1);
-  }
+  0% { opacity: 0; transform: rotate(-150deg) scale(0.92); }
+  100% { opacity: 1; transform: rotate(-90deg) scale(1); }
 }
 
 @keyframes chartLineDraw {
-  0% {
-    stroke-dashoffset: 1200;
-  }
-  100% {
-    stroke-dashoffset: 0;
-  }
+  0% { stroke-dashoffset: 1200; }
+  100% { stroke-dashoffset: 0; }
 }
 
 .animate-slide-up-soft {
-  animation: slideInUpSoft 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
-  will-change: transform, opacity;
+  animation: slideInUpSoft 0.45s var(--ease-out-expo) both;
 }
 
 .animate-slide-left-soft {
-  animation: slideInLeftSoft 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
-  will-change: transform, opacity;
+  animation: slideInLeftSoft 0.45s var(--ease-out-expo) both;
 }
 
 .animate-slide-right-soft {
-  animation: slideInRightSoft 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
-  will-change: transform, opacity;
+  animation: slideInRightSoft 0.45s var(--ease-out-expo) both;
 }
 
 .animate-pop-scale {
-  animation: popScaleSoft 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: popScaleSoft 0.35s var(--ease-out-expo) both;
 }
 
 .animate-donut-spin {
-  animation: donutRotateIn 0.85s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: donutRotateIn 0.7s var(--ease-out-expo) both;
 }
 
 .animate-bar-grow {
-  animation: growBarUp 0.85s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: growBarUp 0.7s var(--ease-out-expo) both;
 }
 
 .animate-chart-draw {
   stroke-dasharray: 1200;
-  animation: chartLineDraw 1.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: chartLineDraw 1.1s var(--ease-out-expo) forwards;
 }
 
+/* ==========================================================================
+   AUTH SCREENS: brand panel texture
+   ========================================================================== */
+.login-grid {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse at 30% 40%, #000 20%, transparent 75%);
+  -webkit-mask-image: radial-gradient(ellipse at 30% 40%, #000 20%, transparent 75%);
+}
 
+.login-glow {
+  background: radial-gradient(circle, rgba(72, 119, 196, 0.45) 0%, rgba(72, 119, 196, 0) 70%);
+  filter: blur(10px);
+  animation: loginGlow 14s ease-in-out infinite alternate;
+}
 
+@keyframes loginGlow {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(120px, -80px, 0) scale(1.15);
+  }
+}
+
+/* ==========================================================================
+   ACCESSIBILITY: respect the user's reduced-motion preference everywhere
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .reveal-init-left,
+  .reveal-init-right,
+  .reveal-init-up,
+  .reveal-init-zoom {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .skeleton::after {
+    display: none;
+  }
+}

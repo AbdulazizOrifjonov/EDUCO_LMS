@@ -372,7 +372,7 @@ export default function PasswordsPage() {
                 </button>
 
                 {/* Floating Popover on Hover */}
-                <div className="invisible group-hover/parent:visible opacity-0 group-hover/parent:opacity-100 transition-all duration-200 pointer-events-none group-hover/parent:pointer-events-auto absolute left-0 top-full mt-1.5 w-60 p-2.5 rounded-2xl bg-white dark:bg-[#1a2332] shadow-2xl border border-gray-200 dark:border-gray-700 z-50 text-left">
+                <div className="invisible group-hover/parent:visible opacity-0 group-hover/parent:opacity-100 transition-all duration-200 pointer-events-none group-hover/parent:pointer-events-auto absolute left-0 top-full mt-1.5 w-60 p-2.5 rounded-2xl bg-white dark:bg-[#111A2C] shadow-2xl border border-gray-200 dark:border-gray-700 z-50 text-left">
                   <div className="text-[10px] font-bold uppercase tracking-wider text-gray-400 dark:text-gray-400 mb-2 pb-1.5 border-b border-gray-100 dark:border-gray-700/60 flex items-center justify-between">
                     <span>{t('groups.parentContacts', 'Ota-onasi raqamlari')}</span>
                     <span className="text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-bold">
@@ -586,7 +586,7 @@ export default function PasswordsPage() {
 
   const tabColorConfig = {
     all: {
-      active: 'bg-blue-600 dark:bg-emerald-600 text-white shadow-md shadow-blue-600/30 dark:shadow-emerald-600/30 ring-2 ring-blue-400/40 dark:ring-emerald-400/40',
+      active: 'bg-blue-600 dark:bg-blue-600 text-white shadow-md shadow-blue-600/30 dark:shadow-blue-600/30 ring-2 ring-blue-400/40 dark:ring-blue-400/40',
       activeCount: 'bg-white/20 text-white',
       inactive: 'bg-gray-100 dark:bg-gray-800/80 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-700 hover:bg-gray-200 dark:hover:bg-gray-700',
       inactiveCount: 'bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300',
@@ -1026,7 +1026,7 @@ export default function PasswordsPage() {
               placeholder="Masalan: Educo#2026!"
             />
 
-            <div className="flex items-center justify-end gap-3 pt-3 border-t border-gray-100 dark:border-gray-800">
+            <div className="flex flex-wrap items-center justify-end gap-3 pt-3 border-t border-gray-100 dark:border-gray-800">
               <Button
                 type="button"
                 variant="secondary"

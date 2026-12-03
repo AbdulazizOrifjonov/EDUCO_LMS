@@ -399,7 +399,7 @@ export default function GroupDetail({ groupId: propGroupId }) {
 
               <label
                 title="Guruhga profil rasmi qo‘yish"
-                className="absolute -bottom-1 -right-1 p-1.5 bg-blue-600 hover:bg-blue-700 dark:bg-emerald-600 dark:hover:bg-emerald-700 text-white rounded-full cursor-pointer shadow-lg transition-transform hover:scale-105"
+                className="absolute -bottom-1 -right-1 p-1.5 bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-700 text-white rounded-full cursor-pointer shadow-lg transition-transform hover:scale-105"
               >
                 <Camera className="w-3.5 h-3.5" />
                 <input
@@ -745,7 +745,7 @@ export default function GroupDetail({ groupId: propGroupId }) {
                           </button>
 
                           {/* Floating Popover on Hover */}
-                          <div className="invisible group-hover/parent:visible opacity-0 group-hover/parent:opacity-100 transition-all duration-200 pointer-events-none group-hover/parent:pointer-events-auto absolute left-0 top-full mt-1.5 w-60 p-2.5 rounded-xl bg-white dark:bg-[#1a2332] shadow-2xl border border-gray-200 dark:border-gray-700 z-50 text-left">
+                          <div className="invisible group-hover/parent:visible opacity-0 group-hover/parent:opacity-100 transition-all duration-200 pointer-events-none group-hover/parent:pointer-events-auto absolute left-0 top-full mt-1.5 w-60 p-2.5 rounded-xl bg-white dark:bg-[#111A2C] shadow-2xl border border-gray-200 dark:border-gray-700 z-50 text-left">
                             <div className="text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1.5 pb-1 border-b border-gray-100 dark:border-gray-700/60 flex items-center justify-between">
                               <span>{t('groups.parentContacts', 'Ota-onasi raqamlari')}</span>
                               <span className="text-[9px] px-1 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-bold">Aloqa</span>
@@ -850,7 +850,7 @@ export default function GroupDetail({ groupId: propGroupId }) {
                 className: 'text-right rtl:text-left',
                 cellClassName: 'text-right rtl:text-left',
                 render: (row) => (
-                  <div className="flex items-center justify-end gap-1.5">
+                  <div className="flex flex-nowrap items-center justify-end gap-1.5">
                     {isOwnerOrAdmin && (
                       <Button
                         variant="ghost"
@@ -1140,7 +1140,7 @@ export default function GroupDetail({ groupId: propGroupId }) {
                 }))}
               />
 
-              <div className="flex items-center justify-end gap-3 pt-3 border-t border-gray-100 dark:border-gray-800">
+              <div className="flex flex-wrap items-center justify-end gap-3 pt-3 border-t border-gray-100 dark:border-gray-800">
                 <Button variant="ghost" onClick={() => setIsAddStudentOpen(false)}>
                   {t('common.cancel', 'Bekor qilish')}
                 </Button>
@@ -1148,7 +1148,7 @@ export default function GroupDetail({ groupId: propGroupId }) {
                   variant="primary"
                   disabled={availableStudents.length === 0 || !selectedStudentId}
                   onClick={handleEnrollStudent}
-                  className="bg-blue-600 hover:bg-blue-700 dark:bg-emerald-600 dark:hover:bg-emerald-700 text-white"
+                  className="bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-700 text-white"
                 >
                   {t('groups.confirmEnroll', 'Guruhga biriktirish')}
                 </Button>
@@ -1192,7 +1192,7 @@ export default function GroupDetail({ groupId: propGroupId }) {
             />
           )}
 
-          <div className="flex items-center justify-end gap-3 pt-3 border-t border-gray-100 dark:border-gray-800">
+          <div className="flex flex-wrap items-center justify-end gap-3 pt-3 border-t border-gray-100 dark:border-gray-800">
             <Button
               variant="ghost"
               onClick={() => {
@@ -1245,7 +1245,7 @@ export default function GroupDetail({ groupId: propGroupId }) {
 
             {/* Discount Type Selection */}
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300 block mb-2">
+              <label className="text-[13px] font-medium text-gray-700 dark:text-gray-300 block mb-2">
                 Chegirma turi yoki individual narx
               </label>
               <div className="grid grid-cols-2 gap-2">
@@ -1278,7 +1278,7 @@ export default function GroupDetail({ groupId: propGroupId }) {
             {/* Value Input */}
             {discountType !== 'none' && (
               <div className="space-y-1">
-                <label className="text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300">
+                <label className="text-[13px] font-medium text-gray-700 dark:text-gray-300">
                   {discountType === 'percent'
                     ? "Chegirma foizi (%)"
                     : discountType === 'fixed'
@@ -1341,7 +1341,7 @@ export default function GroupDetail({ groupId: propGroupId }) {
 
             {/* Reason */}
             <div className="space-y-1">
-              <label className="text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300">
+              <label className="text-[13px] font-medium text-gray-700 dark:text-gray-300">
                 Chegirma sababi / Izoh
               </label>
               <Input
@@ -1352,7 +1352,7 @@ export default function GroupDetail({ groupId: propGroupId }) {
             </div>
 
             {/* Modal Actions */}
-            <div className="flex items-center justify-end gap-2 pt-3 border-t border-gray-100 dark:border-gray-800">
+            <div className="flex flex-wrap items-center justify-end gap-2 pt-3 border-t border-gray-100 dark:border-gray-800">
               <Button
                 variant="ghost"
                 onClick={() => {

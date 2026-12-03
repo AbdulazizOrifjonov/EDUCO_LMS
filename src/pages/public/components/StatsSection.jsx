@@ -50,7 +50,7 @@ export default function StatsSection({ settings }) {
               key={stat.id}
               animation="up"
               delay={idx * 100}
-              className="bg-white/95 dark:bg-[#1a2332]/95 backdrop-blur-md rounded-2xl sm:rounded-3xl p-3.5 sm:p-6 border border-gray-100 dark:border-gray-800 shadow-xl shadow-gray-200/50 dark:shadow-none hover:-translate-y-1 transition-all group"
+              className="bg-white dark:bg-[#111A2C] rounded-2xl sm:rounded-3xl p-3.5 sm:p-6 border border-gray-100 dark:border-gray-800 shadow-xl shadow-gray-200/50 dark:shadow-none hover:-translate-y-1 transition-all group"
             >
               <div className="flex items-center justify-between mb-3 gap-1.5">
                 <div
@@ -59,7 +59,7 @@ export default function StatsSection({ settings }) {
                   <Icon className="w-4 h-4 sm:w-6 sm:h-6" />
                 </div>
                 <span
-                  className="text-[10px] sm:text-xs font-bold px-1.5 sm:px-2 py-0.5 rounded-full bg-blue-50 dark:bg-emerald-950/60 text-blue-700 dark:text-emerald-300 border border-blue-200/60 dark:border-emerald-800/60 max-w-[80px] xs:max-w-none truncate"
+                  className="text-[10px] sm:text-xs font-bold px-1.5 sm:px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200/60 dark:border-blue-800/60 max-w-[80px] xs:max-w-none truncate"
                   title={stat.badge}
                 >
                   <span className="hidden xs:inline">{stat.badge}</span>

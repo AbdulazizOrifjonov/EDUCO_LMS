@@ -215,7 +215,7 @@ const PasswordStrengthInput = forwardRef(function PasswordStrengthInput(
         {label && (
           <label
             htmlFor={id || name}
-            className="block text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300"
+            className="block text-[13px] font-medium text-gray-700 dark:text-gray-300"
           >
             {label}
             {required && <span className="text-brand-red ml-1">*</span>}

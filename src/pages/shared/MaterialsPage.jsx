@@ -334,7 +334,7 @@ export default function MaterialsPage() {
           />
 
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300">
+            <label className="text-[13px] font-medium text-gray-700 dark:text-gray-300">
               {t('common.description', 'Brief Description / Synopsis')}
             </label>
             <textarea
@@ -347,7 +347,7 @@ export default function MaterialsPage() {
           </div>
 
           <div>
-            <label className="text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300 block mb-1.5">
+            <label className="text-[13px] font-medium text-gray-700 dark:text-gray-300 block mb-1.5">
               {t('materials.selectFile', 'Select File')} <span className="text-brand-red">*</span>
             </label>
             <input
@@ -358,7 +358,7 @@ export default function MaterialsPage() {
             />
           </div>
 
-          <div className="flex items-center justify-end gap-3 pt-3 border-t border-gray-100 dark:border-gray-800">
+          <div className="flex flex-wrap items-center justify-end gap-3 pt-3 border-t border-gray-100 dark:border-gray-800">
             <Button variant="ghost" onClick={() => setIsUploadOpen(false)} disabled={uploading}>
               {t('common.cancel', 'Cancel')}
             </Button>

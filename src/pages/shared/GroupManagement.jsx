@@ -423,7 +423,7 @@ export default function GroupManagement() {
         className: 'text-right rtl:text-left',
         cellClassName: 'text-right rtl:text-left',
         render: (row) => (
-          <div className="flex items-center justify-end gap-1.5">
+          <div className="flex flex-nowrap items-center justify-end gap-1.5">
             <Button
               variant="ghost"
               size="sm"
@@ -518,7 +518,7 @@ export default function GroupManagement() {
               }}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                 viewMode === 'cards'
-                  ? 'bg-white dark:bg-surface-dark-secondary text-blue-600 dark:text-emerald-400 shadow-xs'
+                  ? 'bg-white dark:bg-surface-dark-secondary text-blue-600 dark:text-blue-400 shadow-xs'
                   : 'text-gray-500 hover:text-gray-900 dark:hover:text-white'
               }`}
               title="Karta ko‘rinishi (to‘rtburchak kartlar)"
@@ -534,7 +534,7 @@ export default function GroupManagement() {
               }}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                 viewMode === 'table'
-                  ? 'bg-white dark:bg-surface-dark-secondary text-blue-600 dark:text-emerald-400 shadow-xs'
+                  ? 'bg-white dark:bg-surface-dark-secondary text-blue-600 dark:text-blue-400 shadow-xs'
                   : 'text-gray-500 hover:text-gray-900 dark:hover:text-white'
               }`}
               title="Jadval ko‘rinishi"
@@ -743,7 +743,7 @@ export default function GroupManagement() {
                             </div>
                             <div className="min-w-0 flex-1">
                               <h3
-                                className="font-extrabold text-sm text-gray-900 dark:text-white leading-tight truncate group-hover:text-blue-600 dark:group-hover:text-emerald-400 transition-colors"
+                                className="font-extrabold text-sm text-gray-900 dark:text-white leading-tight truncate group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors"
                                 title={group.name}
                               >
                                 {group.name}
@@ -805,7 +805,7 @@ export default function GroupManagement() {
                             e.stopPropagation();
                             navigate(detailPath);
                           }}
-                          className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-surface-dark-tertiary text-gray-800 dark:text-gray-100 hover:text-blue-600 dark:hover:text-emerald-400 border border-gray-200/80 dark:border-gray-700 shadow-2xs hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors cursor-pointer"
+                          className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-surface-dark-tertiary text-gray-800 dark:text-gray-100 hover:text-blue-600 dark:hover:text-blue-400 border border-gray-200/80 dark:border-gray-700 shadow-2xs hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors cursor-pointer"
                         >
                           <Eye className="w-3.5 h-3.5 text-blue-500 dark:text-blue-400" />
                           <span>{t('common.view', 'Batafsil')}</span>

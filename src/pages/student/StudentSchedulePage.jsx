@@ -218,7 +218,7 @@ export default function StudentSchedulePage() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <Calendar className="w-5 h-5 text-[#123D78] dark:text-blue-400" />
-              <span className="text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300">
+              <span className="text-[13px] font-medium text-gray-700 dark:text-gray-300">
                 Guruh bo‘yicha filtr:
               </span>
             </div>
@@ -257,7 +257,7 @@ export default function StudentSchedulePage() {
       )}
 
       {/* Header Banner */}
-      <div className="bg-gradient-to-r from-[#123D78] via-[#1b4b8a] to-[#2563EB] dark:from-emerald-600 dark:via-emerald-700 dark:to-teal-700 rounded-3xl p-6 sm:p-8 text-white shadow-lg relative overflow-hidden">
+      <div className="bg-gradient-to-r from-[#123D78] via-[#1b4b8a] to-[#2563EB] dark:from-blue-600 dark:via-blue-700 dark:to-blue-700 rounded-3xl p-6 sm:p-8 text-white shadow-lg relative overflow-hidden">
         <div className="absolute right-0 top-0 -mt-6 -mr-6 w-48 h-48 bg-white/10 rounded-full blur-2xl pointer-events-none" />
         <div className="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
           <div className="space-y-2">
@@ -268,7 +268,7 @@ export default function StudentSchedulePage() {
             <h1 className="text-2xl sm:text-3xl font-black tracking-tight">
               {studentGroup.name}
             </h1>
-            <p className="text-sm text-blue-100 dark:text-emerald-100 max-w-xl">
+            <p className="text-sm text-blue-100 dark:text-blue-100 max-w-xl">
               {studentGroup.course_name || 'Kurs mashg‘ulotlari'} • Haftalik dars kunlari va belgilangan xona
             </p>
           </div>
@@ -277,7 +277,7 @@ export default function StudentSchedulePage() {
             <div className="px-4 py-2.5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 text-left">
               <span className="text-[11px] block text-blue-200 uppercase font-semibold">Auditoriya</span>
               <span className="text-sm font-bold flex items-center gap-1.5 mt-0.5">
-                <MapPin className="w-4 h-4 text-sky-300 dark:text-emerald-300" />
+                <MapPin className="w-4 h-4 text-sky-300 dark:text-blue-300" />
                 {studentGroup.room || '101-xona'}
               </span>
             </div>
@@ -399,9 +399,9 @@ export default function StudentSchedulePage() {
                       const status = att?.status;
 
                       // Card border and bg based on attendance
-                      let cardStyle = 'bg-blue-50/50 dark:bg-emerald-950/20 border-blue-200/80 dark:border-emerald-800/60';
+                      let cardStyle = 'bg-blue-50/50 dark:bg-blue-950/20 border-blue-200/80 dark:border-blue-800/60';
                       let statusBadge = (
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-blue-100 text-blue-700 dark:bg-emerald-950/80 dark:text-emerald-300 border border-blue-200 dark:border-emerald-800 shrink-0">
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-blue-100 text-blue-700 dark:bg-blue-950/80 dark:text-blue-300 border border-blue-200 dark:border-blue-800 shrink-0">
                           Dars
                         </span>
                       );
@@ -454,8 +454,8 @@ export default function StudentSchedulePage() {
                         >
                           {/* Time & Attendance Status Badge */}
                           <div className="flex items-center justify-between gap-1">
-                            <span className="text-xs font-black text-[#123D78] dark:text-emerald-300 flex items-center gap-1.5">
-                              <Clock className="w-3.5 h-3.5 text-blue-600 dark:text-emerald-400 shrink-0" />
+                            <span className="text-xs font-black text-[#123D78] dark:text-blue-300 flex items-center gap-1.5">
+                              <Clock className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
                               {start} - {end}
                             </span>
                             {statusBadge}
@@ -467,7 +467,7 @@ export default function StudentSchedulePage() {
                               {studentGroup.name}
                             </div>
                             {studentGroup.course_name && (
-                              <p className="text-[11px] font-medium text-blue-600 dark:text-emerald-400 mt-0.5 truncate">
+                              <p className="text-[11px] font-medium text-blue-600 dark:text-blue-400 mt-0.5 truncate">
                                 {studentGroup.course_name}
                               </p>
                             )}
@@ -476,7 +476,7 @@ export default function StudentSchedulePage() {
                           {/* Room & Teacher */}
                           <div className="pt-2 border-t border-blue-100/80 dark:border-gray-800/80 space-y-1 text-[11px] text-gray-600 dark:text-gray-400">
                             <div className="flex items-center gap-1.5">
-                              <MapPin className="w-3.5 h-3.5 text-blue-500 dark:text-emerald-400 shrink-0" />
+                              <MapPin className="w-3.5 h-3.5 text-blue-500 dark:text-blue-400 shrink-0" />
                               <span className="font-medium truncate">{lesson.room || studentGroup.room || '101-xona'}</span>
                             </div>
                             <div className="flex items-center gap-1.5">

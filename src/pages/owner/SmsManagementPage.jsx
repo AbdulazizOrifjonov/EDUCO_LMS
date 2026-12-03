@@ -49,6 +49,7 @@ import TimePicker from '@/components/ui/TimePicker';
 import Modal from '@/components/ui/Modal';
 import Badge from '@/components/ui/Badge';
 import { toast } from '@/components/ui/Toast';
+import { localStore } from '@/lib/localStore';
 import { formatCurrency, formatDate } from '@/utils/csvExport';
 import smsService, {
   getSmsSettings,
@@ -1160,7 +1161,7 @@ export default function SmsManagementPage() {
         {/* Top Row: Icon, Titles, Shield Badge, and Master Status Switch */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-blue-600 dark:bg-emerald-600 text-white flex items-center justify-center shadow-md shadow-blue-600/30 dark:shadow-emerald-600/30 shrink-0">
+            <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-blue-600 dark:bg-blue-600 text-white flex items-center justify-center shadow-md shadow-blue-600/30 dark:shadow-blue-600/30 shrink-0">
               <Smartphone className="w-6 h-6" />
             </div>
             <div className="min-w-0">
@@ -1232,7 +1233,7 @@ export default function SmsManagementPage() {
             isLoading={generatingQueue}
             disabled={generatingQueue || togglingSystem || reconcilingStatus}
             onClick={handleGenerateQueue}
-            className="bg-blue-600 hover:bg-blue-700 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white shadow-sm font-bold cursor-pointer justify-center text-xs sm:text-sm w-full sm:w-auto px-2.5 sm:px-4"
+            className="bg-blue-600 hover:bg-blue-700 dark:bg-emerald-600 dark:hover:bg-blue-500 text-white shadow-sm font-bold cursor-pointer justify-center text-xs sm:text-sm w-full sm:w-auto px-2.5 sm:px-4"
           >
             <span className="hidden sm:inline">
               {generatingQueue
@@ -1595,7 +1596,7 @@ export default function SmsManagementPage() {
           </div>
           <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2.5 overflow-hidden">
             <div
-              className="bg-blue-600 dark:bg-emerald-600 h-2.5 rounded-full transition-all duration-300"
+              className="bg-blue-600 dark:bg-blue-600 h-2.5 rounded-full transition-all duration-300"
               style={{ width: `${Math.round((queueProgress.current / queueProgress.total) * 100)}%` }}
             />
           </div>
@@ -1619,7 +1620,7 @@ export default function SmsManagementPage() {
               onClick={() => setActiveTab(tab.key)}
               className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer shrink-0 whitespace-nowrap ${
                 isActive
-                  ? 'bg-blue-600 dark:bg-emerald-600 text-white shadow-md shadow-blue-600/30 dark:shadow-emerald-600/30 ring-2 ring-blue-400/40 dark:ring-emerald-400/40'
+                  ? 'bg-blue-600 dark:bg-emerald-600 text-white shadow-md shadow-blue-600/30 dark:shadow-blue-600/30 ring-2 ring-blue-400/40 dark:ring-blue-400/40'
                   : 'bg-white dark:bg-surface-dark-secondary text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-surface-dark-tertiary border border-gray-200/80 dark:border-gray-700/60'
               }`}
             >
@@ -1649,7 +1650,7 @@ export default function SmsManagementPage() {
           <div className="lg:col-span-7 space-y-4 sm:space-y-6">
             <Card className="p-3.5 sm:p-5 space-y-4">
               <div className="flex items-center gap-2 border-b border-gray-100 dark:border-gray-800 pb-3">
-                <Clock className="w-5 h-5 text-blue-600 dark:text-emerald-400" />
+                <Clock className="w-5 h-5 text-blue-600 dark:text-blue-400" />
                 <h3 className="font-bold text-gray-900 dark:text-gray-100 text-base">
                   Avtomatlashtirish Qoidalari va Vaqtlari
                 </h3>
@@ -1658,10 +1659,10 @@ export default function SmsManagementPage() {
               {/* Schedule Days */}
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between flex-wrap gap-2">
-                  <label className="text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300">
+                  <label className="text-[13px] font-medium text-gray-700 dark:text-gray-300">
                     Oyning qaysi kunlarida yuborilsin:
                   </label>
-                  <span className="text-xs text-blue-600 dark:text-emerald-400 font-bold lowercase">
+                  <span className="text-xs text-blue-600 dark:text-blue-400 font-bold lowercase">
                     tanlangan: {(settings.schedule_days || []).join(', ') || 'hech qaysi'} - sanalar
                   </span>
                 </div>
@@ -1803,7 +1804,7 @@ export default function SmsManagementPage() {
                     max="60"
                     value={settings.send_interval_seconds || 4}
                     onChange={(e) => setSettings({ ...settings, send_interval_seconds: Number(e.target.value) })}
-                    className="w-full px-3 py-2 rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-surface-dark-tertiary text-gray-900 dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-emerald-500"
+                    className="w-full px-3 py-2 rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-surface-dark-tertiary text-gray-900 dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-500"
                   />
                   <span className="text-[10px] text-gray-400">Spam blokdan saqlash</span>
                 </div>
@@ -1818,7 +1819,7 @@ export default function SmsManagementPage() {
                     max="10"
                     value={settings.max_retries || 3}
                     onChange={(e) => setSettings({ ...settings, max_retries: Number(e.target.value) })}
-                    className="w-full px-3 py-2 rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-surface-dark-tertiary text-gray-900 dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-emerald-500"
+                    className="w-full px-3 py-2 rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-surface-dark-tertiary text-gray-900 dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-500"
                   />
                   <span className="text-[10px] text-gray-400">Xatolik bo‘lsa necha marta</span>
                 </div>
@@ -1833,7 +1834,7 @@ export default function SmsManagementPage() {
                     max="60"
                     value={settings.anti_duplicate_days || 15}
                     onChange={(e) => setSettings({ ...settings, anti_duplicate_days: Number(e.target.value) })}
-                    className="w-full px-3 py-2 rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-surface-dark-tertiary text-gray-900 dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-emerald-500"
+                    className="w-full px-3 py-2 rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-surface-dark-tertiary text-gray-900 dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-500"
                   />
                   <span className="text-[10px] text-gray-400">Bir xil o‘quvchiga qaytmaslik</span>
                 </div>
@@ -1844,7 +1845,7 @@ export default function SmsManagementPage() {
             <Card className="p-3.5 sm:p-5 space-y-4">
               <div className="flex items-center justify-between border-b border-gray-100 dark:border-gray-800 pb-3">
                 <div className="flex items-center gap-2">
-                  <Send className="w-5 h-5 text-blue-600 dark:text-emerald-400" />
+                  <Send className="w-5 h-5 text-blue-600 dark:text-blue-400" />
                   <h3 className="font-bold text-gray-900 dark:text-gray-100 text-base">
                     SMS Xabari Shabloni
                   </h3>
@@ -1855,7 +1856,7 @@ export default function SmsManagementPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300 mb-2">
+                <label className="block text-[13px] font-medium text-gray-700 dark:text-gray-300 mb-2">
                   Dinamik o‘zgaruvchilar (Bosing, matnga qo‘shiladi):
                 </label>
                 <div className="flex flex-wrap gap-1.5 mb-3">
@@ -1876,11 +1877,11 @@ export default function SmsManagementPage() {
                   value={settings.message_template || ''}
                   onChange={(e) => setSettings({ ...settings, message_template: e.target.value })}
                   placeholder="SMS matnini kiriting..."
-                  className="w-full p-3 sm:p-3.5 rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-surface-dark-tertiary text-gray-900 dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-emerald-500 leading-relaxed font-sans"
+                  className="w-full p-3 sm:p-3.5 rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-surface-dark-tertiary text-gray-900 dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-500 leading-relaxed font-sans"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-2">
+              <div className="flex flex-wrap items-center justify-end gap-3 pt-2">
                 <Button
                   variant="primary"
                   size="md"
@@ -1888,7 +1889,7 @@ export default function SmsManagementPage() {
                   isLoading={savingSettings}
                   disabled={savingSettings}
                   onClick={handleSaveSettings}
-                  className="bg-blue-600 hover:bg-blue-700 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white font-bold px-6 cursor-pointer w-full sm:w-auto justify-center"
+                  className="bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-500 text-white font-bold px-6 cursor-pointer w-full sm:w-auto justify-center"
                 >
                   Barcha sozlamalarni saqlash
                 </Button>
@@ -1902,12 +1903,12 @@ export default function SmsManagementPage() {
             <Card ref={previewRef} className="p-3.5 sm:p-5 bg-gradient-to-br from-gray-50 to-blue-50/20 dark:from-surface-dark-secondary dark:to-[#0f2420]/30 border-blue-500/20">
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2">
-                  <Smartphone className="w-5 h-5 text-blue-600 dark:text-emerald-400" />
+                  <Smartphone className="w-5 h-5 text-blue-600 dark:text-blue-400" />
                   <h4 className="font-bold text-gray-900 dark:text-gray-100 text-sm">
                     Ota-ona telefonida ko‘rinishi (Jonli Preview)
                   </h4>
                 </div>
-                <span className="text-[10px] uppercase font-mono font-bold bg-blue-100 dark:bg-emerald-950/60 text-blue-700 dark:text-emerald-300 px-2 py-0.5 rounded-full">
+                <span className="text-[10px] uppercase font-mono font-bold bg-blue-100 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 px-2 py-0.5 rounded-full">
                   SMS Preview
                 </span>
               </div>
@@ -1916,7 +1917,7 @@ export default function SmsManagementPage() {
               <div className="mb-3.5 p-2.5 bg-white dark:bg-surface-dark-tertiary rounded-xl border border-gray-200 dark:border-gray-700/80 shadow-2xs">
                 <div className="flex items-center justify-between mb-1.5">
                   <label className="text-[11px] font-bold text-gray-600 dark:text-gray-300 uppercase tracking-wider flex items-center gap-1.5">
-                    <Users className="w-3.5 h-3.5 text-blue-600 dark:text-emerald-400" />
+                    <Users className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
                     Ko‘rib chiqilayotgan qabul qiluvchi:
                   </label>
                   {activePreviewRecipient?.isDebtor ? (
@@ -1958,7 +1959,7 @@ export default function SmsManagementPage() {
                       Bugun {settings.schedule_time || '10:00'}
                     </span>
                     {activePreviewRecipient && (
-                      <span className="text-[10px] text-blue-600 dark:text-emerald-400 font-bold block mt-0.5">
+                      <span className="text-[10px] text-blue-600 dark:text-blue-400 font-bold block mt-0.5">
                         {activePreviewRecipient.recipientLabel}: {activePreviewRecipient.targetPhone || 'Telefon yo‘q'}
                       </span>
                     )}
@@ -2003,7 +2004,7 @@ export default function SmsManagementPage() {
               {/* Header */}
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-gray-100 dark:border-gray-800">
                 <div className="flex items-center gap-3">
-                  <div className="w-11 h-11 rounded-xl bg-blue-600/10 dark:bg-emerald-500/15 text-blue-600 dark:text-emerald-400 flex items-center justify-center shadow-xs shrink-0">
+                  <div className="w-11 h-11 rounded-xl bg-blue-600/10 dark:bg-blue-500/15 text-blue-600 dark:text-blue-400 flex items-center justify-center shadow-xs shrink-0">
                     <Users className="w-6 h-6" />
                   </div>
                   <div>
@@ -2216,7 +2217,7 @@ export default function SmsManagementPage() {
                             {/* Student Info */}
                             <td className="py-3 pl-2 pr-2 overflow-hidden">
                               <div className="flex items-center gap-2.5 min-w-0">
-                                <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-blue-600 to-indigo-500 dark:from-emerald-600 dark:to-teal-500 text-white font-bold text-xs flex items-center justify-center shrink-0 shadow-2xs">
+                                <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-blue-600 to-indigo-500 dark:from-blue-600 dark:to-blue-500 text-white font-bold text-xs flex items-center justify-center shrink-0 shadow-2xs">
                                   {item.studentName.slice(0, 2).toUpperCase()}
                                 </div>
                                 <div className="min-w-0 flex-1">
@@ -2240,7 +2241,7 @@ export default function SmsManagementPage() {
                                         ? 'bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300 border border-blue-200 dark:border-blue-800'
                                         : item.recipientType === 'mother'
                                         ? 'bg-purple-100 text-purple-800 dark:bg-purple-950 dark:text-purple-300 border border-purple-200 dark:border-purple-800'
-                                        : 'bg-teal-100 text-teal-800 dark:bg-teal-950 dark:text-teal-300 border border-teal-200 dark:border-teal-800'
+                                        : 'bg-teal-100 text-teal-800 dark:bg-teal-950 dark:text-blue-300 border border-teal-200 dark:border-blue-800'
                                     }`}
                                   >
                                     {item.recipientLabel}
@@ -2251,7 +2252,7 @@ export default function SmsManagementPage() {
                                       <button
                                         type="button"
                                         onClick={() => handleCopyPhone(item.studentId, item.targetPhone)}
-                                        className="text-gray-400 hover:text-blue-600 dark:hover:text-emerald-400 transition-colors p-0.5 shrink-0 cursor-pointer"
+                                        className="text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors p-0.5 shrink-0 cursor-pointer"
                                         title="Raqamni nusxalash"
                                       >
                                         {copiedPhoneId === item.studentId ? (
@@ -2308,7 +2309,7 @@ export default function SmsManagementPage() {
                                 <button
                                   type="button"
                                   onClick={() => handleCopyText(item.studentId, item.messageText)}
-                                  className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 transition-opacity p-1 rounded bg-white dark:bg-gray-800 text-gray-500 hover:text-blue-600 dark:hover:text-emerald-400 shadow-2xs cursor-pointer"
+                                  className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 transition-opacity p-1 rounded bg-white dark:bg-gray-800 text-gray-500 hover:text-blue-600 dark:hover:text-blue-400 shadow-2xs cursor-pointer"
                                   title="SMS matnini nusxalash"
                                 >
                                   {copiedTextId === item.studentId ? (
@@ -2351,7 +2352,7 @@ export default function SmsManagementPage() {
 
                             {/* Action Buttons */}
                             <td className="py-3 pr-4 pl-1 text-right overflow-hidden">
-                              <div className="flex items-center justify-end gap-1 flex-wrap">
+                              <div className="flex flex-nowrap items-center justify-end gap-1">
                                 {/* 1-Click To'landi button */}
                                 {isDebtor ? (
                                   <button
@@ -2508,7 +2509,7 @@ export default function SmsManagementPage() {
                           </p>
                         </div>
 
-                        <div className="flex items-center justify-end gap-1.5 pt-1 flex-wrap">
+                        <div className="flex flex-wrap items-center justify-end gap-1.5 pt-1 flex-wrap">
                           {isDebtor && (
                             <button
                               type="button"
@@ -3145,7 +3146,7 @@ export default function SmsManagementPage() {
                                   ? 'bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300'
                                   : isTest
                                     ? 'bg-purple-100 text-purple-700 dark:bg-purple-950 dark:text-purple-300'
-                                    : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'
+                                    : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-blue-300'
                               }`}>
                                 {isAttendance ? '📋' : isTest ? '🧪' : '👤'}
                               </div>
@@ -3272,7 +3273,7 @@ export default function SmsManagementPage() {
                         </h4>
                         <a
                           href={`tel:${item.recipient_phone}`}
-                          className="inline-flex items-center gap-1 text-xs font-mono font-semibold text-blue-600 dark:text-emerald-400 mt-0.5 hover:underline"
+                          className="inline-flex items-center gap-1 text-xs font-mono font-semibold text-blue-600 dark:text-blue-400 mt-0.5 hover:underline"
                         >
                           <PhoneCall className="w-3 h-3" />
                           <span>{item.recipient_phone}</span>
@@ -3527,7 +3528,7 @@ export default function SmsManagementPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300 mb-1.5">
+              <label className="block text-[13px] font-medium text-gray-700 dark:text-gray-300 mb-1.5">
                 Xabar matni
               </label>
               <textarea
@@ -3535,14 +3536,14 @@ export default function SmsManagementPage() {
                 disabled={sendingTest}
                 value={testMessage}
                 onChange={(e) => setTestMessage(e.target.value)}
-                className={`w-full p-3 rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-surface-dark-tertiary text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-emerald-500 leading-relaxed font-sans ${
+                className={`w-full p-3 rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-surface-dark-tertiary text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-500 leading-relaxed font-sans ${
                   sendingTest ? 'opacity-60 cursor-not-allowed' : ''
                 }`}
                 required
               />
             </div>
 
-            <div className="flex items-center justify-end gap-3 pt-3 border-t border-gray-100 dark:border-gray-800">
+            <div className="flex flex-wrap items-center justify-end gap-3 pt-3 border-t border-gray-100 dark:border-gray-800">
               <Button variant="ghost" disabled={sendingTest} onClick={() => setIsTestModalOpen(false)}>
                 Bekor qilish
               </Button>
@@ -3552,7 +3553,7 @@ export default function SmsManagementPage() {
                 icon={Send}
                 isLoading={sendingTest}
                 disabled={sendingTest}
-                className="bg-blue-600 hover:bg-blue-700 dark:bg-emerald-600 text-white font-bold"
+                className="bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 text-white font-bold"
               >
                 {sendingTest ? 'Yuborilmoqda... (kuting)' : 'Hozir yuborish'}
               </Button>
@@ -3627,7 +3628,7 @@ export default function SmsManagementPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300 mb-1.5">
+              <label className="block text-[13px] font-medium text-gray-700 dark:text-gray-300 mb-1.5">
                 Maxfiy API Token (ixtiyoriy)
               </label>
               <div className="relative">
@@ -3636,7 +3637,7 @@ export default function SmsManagementPage() {
                   value={editingDevice.api_token || ''}
                   onChange={(e) => setEditingDevice({ ...editingDevice, api_token: e.target.value })}
                   placeholder="Maxfiy parolingiz yoki kalit"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-surface-dark-tertiary text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 text-sm font-mono pr-10 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-emerald-500"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-surface-dark-tertiary text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 text-sm font-mono pr-10 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-500"
                 />
                 <button
                   type="button"
@@ -3658,7 +3659,7 @@ export default function SmsManagementPage() {
               />
             </div>
 
-            <div className="flex items-center justify-end gap-3 pt-3 border-t border-gray-100 dark:border-gray-800">
+            <div className="flex flex-wrap items-center justify-end gap-3 pt-3 border-t border-gray-100 dark:border-gray-800">
               <Button variant="ghost" disabled={savingDevice} onClick={() => setIsDeviceModalOpen(false)}>
                 Bekor qilish
               </Button>
@@ -3667,7 +3668,7 @@ export default function SmsManagementPage() {
                 variant="primary"
                 isLoading={savingDevice}
                 disabled={savingDevice}
-                className="bg-blue-600 hover:bg-blue-700 dark:bg-emerald-600 text-white font-bold"
+                className="bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 text-white font-bold"
               >
                 Qurilmani saqlash
               </Button>
@@ -3817,7 +3818,7 @@ export default function SmsManagementPage() {
 
           {/* Recipient Target Radio */}
           <div className="space-y-1.5">
-            <label className="text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300">
+            <label className="text-[13px] font-medium text-gray-700 dark:text-gray-300">
               Xabar qaysi raqamga yuborilsin?
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
@@ -3900,7 +3901,7 @@ export default function SmsManagementPage() {
           {/* SMS Template Editor */}
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300">
+              <label className="text-[13px] font-medium text-gray-700 dark:text-gray-300">
                 SMS Xabar matni:
               </label>
               <button
@@ -3970,7 +3971,7 @@ export default function SmsManagementPage() {
           )}
 
           {/* Modal Actions */}
-          <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-gray-100 dark:border-gray-800">
+          <div className="flex flex-wrap items-center justify-end gap-2.5 pt-3 border-t border-gray-100 dark:border-gray-800">
             <Button
               variant="ghost"
               onClick={() => {

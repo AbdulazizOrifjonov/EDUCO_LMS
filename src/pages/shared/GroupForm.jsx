@@ -231,7 +231,7 @@ export default function GroupForm({
               )}
             </div>
             <label
-              className="absolute -bottom-1 -right-1 p-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 dark:bg-emerald-600 dark:hover:bg-emerald-700 text-white shadow-xs cursor-pointer transition-transform hover:scale-110 flex items-center justify-center"
+              className="absolute -bottom-1 -right-1 p-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-700 text-white shadow-xs cursor-pointer transition-transform hover:scale-110 flex items-center justify-center"
               title="Guruhga profil rasmi qo‘yish"
             >
               <Camera className="w-3 h-3" />
@@ -373,7 +373,7 @@ export default function GroupForm({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label className="text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300 flex items-center gap-1.5">
+              <label className="text-[13px] font-medium text-gray-700 dark:text-gray-300 flex items-center gap-1.5">
                 <DollarSign className="w-3.5 h-3.5 text-emerald-600" />
                 <span>Oylik to‘lov summasi (so‘m)</span>
                 <span className="text-red-500">*</span>
@@ -474,7 +474,7 @@ export default function GroupForm({
           </div>
         </div>
 
-        <div className="flex items-center justify-end gap-3 pt-4 border-t border-gray-100 dark:border-gray-800">
+        <div className="flex flex-wrap items-center justify-end gap-3 pt-4 border-t border-gray-100 dark:border-gray-800">
           <Button variant="ghost" onClick={onClose} disabled={isSubmitting}>
             {t('common.cancel', 'Cancel')}
           </Button>

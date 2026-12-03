@@ -130,7 +130,7 @@ export default function InvitePage() {
                 <div className="space-y-1.5">
                   <label
                     htmlFor="password"
-                    className="block text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300"
+                    className="block text-[13px] font-medium text-gray-700 dark:text-gray-300"
                   >
                     {t('auth.newPassword', 'New Password')}
                   </label>
@@ -169,7 +169,7 @@ export default function InvitePage() {
                 <div className="space-y-1.5">
                   <label
                     htmlFor="confirmPassword"
-                    className="block text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300"
+                    className="block text-[13px] font-medium text-gray-700 dark:text-gray-300"
                   >
                     {t('auth.confirmPassword', 'Confirm Password')}
                   </label>

@@ -217,7 +217,7 @@ export default function DatePicker({
       {label && (
         <label
           htmlFor={id}
-          className="block text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300 mb-1.5"
+          className="block text-[13px] font-medium text-gray-700 dark:text-gray-300 mb-1.5"
         >
           {label}
         </label>
@@ -230,7 +230,7 @@ export default function DatePicker({
           disabled
             ? 'opacity-60 cursor-not-allowed bg-gray-100 dark:bg-gray-800'
             : isOpen
-            ? 'border-blue-600 dark:border-emerald-500 ring-2 ring-blue-500/20 dark:ring-emerald-500/20 bg-white dark:bg-surface-dark-secondary'
+            ? 'border-blue-600 dark:border-emerald-500 ring-2 ring-blue-500/20 dark:ring-blue-500/20 bg-white dark:bg-surface-dark-secondary'
             : 'border-gray-300 dark:border-gray-700 hover:border-gray-400 dark:hover:border-gray-600 bg-white dark:bg-surface-dark-secondary'
         }`}
       >
@@ -300,7 +300,7 @@ export default function DatePicker({
 
             <div className="flex items-center gap-1.5 font-bold text-xs sm:text-sm text-gray-900 dark:text-white">
               <span>{monthNames[viewMonth]}</span>
-              <span className="text-blue-600 dark:text-emerald-400 font-black">
+              <span className="text-blue-600 dark:text-blue-400 font-black">
                 {viewYear}
               </span>
             </div>
@@ -344,10 +344,10 @@ export default function DatePicker({
                 btnClass = 'text-gray-300 dark:text-gray-600 hover:bg-gray-50 dark:hover:bg-gray-800/40';
               } else if (isSelected) {
                 btnClass =
-                  'bg-[#123D78] dark:bg-emerald-600 text-white font-bold shadow-md shadow-blue-900/20 dark:shadow-emerald-950/40 hover:bg-[#1b4b8a] dark:hover:bg-emerald-500';
+                  'bg-[#123D78] dark:bg-blue-600 text-white font-bold shadow-md shadow-blue-900/20 dark:shadow-blue-950/40 hover:bg-[#1b4b8a] dark:hover:bg-blue-500';
               } else if (isToday) {
                 btnClass =
-                  'bg-blue-50 dark:bg-emerald-950/40 text-blue-700 dark:text-emerald-300 font-bold border border-blue-300 dark:border-emerald-700';
+                  'bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 font-bold border border-blue-300 dark:border-blue-700';
               } else if (item.isWeekend) {
                 btnClass = 'text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30';
               }
@@ -361,7 +361,7 @@ export default function DatePicker({
                 >
                   <span>{item.dayNumber}</span>
                   {isToday && !isSelected && (
-                    <span className="absolute bottom-0.5 w-1 h-1 rounded-full bg-blue-600 dark:bg-emerald-400" />
+                    <span className="absolute bottom-0.5 w-1 h-1 rounded-full bg-blue-600 dark:bg-blue-400" />
                   )}
                 </button>
               );
@@ -373,7 +373,7 @@ export default function DatePicker({
             <button
               type="button"
               onClick={handleToday}
-              className="text-blue-600 dark:text-emerald-400 hover:underline font-bold flex items-center gap-1 cursor-pointer"
+              className="text-blue-600 dark:text-blue-400 hover:underline font-bold flex items-center gap-1 cursor-pointer"
             >
               <Sparkles className="w-3.5 h-3.5" />
               <span>Bugun</span>

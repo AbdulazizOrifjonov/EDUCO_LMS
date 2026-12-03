@@ -198,7 +198,7 @@ export async function getGroups({
       ...g,
       avatar_url: g.avatar_url || g.image_url || null,
       image_url: g.image_url || g.avatar_url || null,
-      courseName: g.course_name || 'Frontend React',
+      courseName: g.course_name || g.courseName || '',
       courseColor: '#064e3b',
       studentCount: g.enrolled_count || 0,
       primaryTeacher: g.teacher_name ? { fullName: g.teacher_name } : null,
@@ -290,17 +290,20 @@ export async function getGroupById(id) {
       image_url: found.image_url || found.avatar_url || null,
       courseName: found.course_name || 'Course',
       students: enrichedStudents,
-      teachers: allUsers.filter((u) => u.role === 'teacher').slice(0, 1),
+      teachers: allUsers.filter(
+        (u) => (u.role === 'teacher' || u.role === 'mentor') && (u.id === found.teacher_id || u.id === found.teacherId)
+      ),
       studentCount: enrichedStudents.length,
       capacity: found.capacity || 20,
-      schedules: localStore.getSchedules
-        ? localStore.getSchedules().filter((s) => {
-            if (s.group_id === id || s.groups?.id === id) return true;
-            const matchC = found.course_id && s.course_id === found.course_id;
-            const matchT = found.teacher_id && s.teacher_id === found.teacher_id;
-            return matchC && matchT;
-          })
-        : [],
+      schedules: (() => {
+        const all = localStore.getSchedules ? localStore.getSchedules() : [];
+        const own = all.filter((s) => s.group_id === id || s.groups?.id === id);
+        if (own.length) return own;
+        // Legacy rows without group_id: match on course + teacher only when this group has none of its own.
+        return all.filter(
+          (s) => !s.group_id && found.course_id && s.course_id === found.course_id && found.teacher_id && s.teacher_id === found.teacher_id
+        );
+      })(),
     };
   }
   throw new Error('Group not found');
@@ -378,7 +381,7 @@ export async function createGroup({
             days,
             startTime,
             endTime,
-            room: room || '101-xona',
+            room: room || '',
           });
         }
 
@@ -400,7 +403,7 @@ export async function createGroup({
     course_name: course?.name || 'Standard Course',
     teacher_id: teacherId,
     teacher_name: teacher?.fullName || 'Assigned Teacher',
-    room: room || '101-xona',
+    room: room || '',
     capacity: Number(capacity) || 20,
     status: status || 'active',
     monthly_price: price,
@@ -526,79 +529,112 @@ export async function uploadGroupAvatar(groupId, file) {
   return avatarUrl;
 }
 
+const sameStudent = (a, b) => String(a) === String(b) || localStore.normalizeUserId(a) === localStore.normalizeUserId(b);
+
+/** The single active membership of a student in a group, if any. */
+function findActiveMembership(memberships, groupId, studentId) {
+  return memberships.find((m) => m.group_id === groupId && sameStudent(m.student_id || m.user_id, studentId) && m.is_active !== false);
+}
+
+/** Closes an active membership but keeps the row as enrollment history. */
+function closeMembership(membership, reason, extra = {}) {
+  const now = new Date().toISOString();
+  return { ...membership, ...extra, is_active: false, status: 'inactive', left_at: now, left_reason: reason, updated_at: now };
+}
+
+function persistMemberships(list) {
+  localStore.setItem('educo_db_memberships', list);
+  if (localStore.pushToServer) {
+    localStore.pushToServer({ educo_db_memberships: list }).catch(() => {});
+  }
+}
+
 /**
- * Enroll student into group with optional discount / custom pricing
+ * Keeps a student's denormalised group fields in step with their active groups.
+ * A student can study several subjects, so `course_ids` lists every subject and the
+ * primary `group_id` / `course_id` only changes when the primary group is left.
  */
-export async function enrollStudent(groupId, studentId, options = {}) {
-  const normStudentId = localStore.normalizeUserId(studentId);
-  const groups = localStore.getGroups();
-  const target = groups.find((g) => g.id === groupId);
-  if (target) {
-    const currentStudentIds = Array.isArray(target.student_ids) ? [...target.student_ids] : [];
-    const alreadyHas = currentStudentIds.some(
-      (id) => String(id) === String(studentId) || localStore.normalizeUserId(id) === normStudentId
-    );
-    if (!alreadyHas) {
-      currentStudentIds.push(studentId);
-    }
-    target.student_ids = currentStudentIds;
-    target.enrolled_count = target.student_ids.length;
-    localStore.saveGroup(target);
+function syncStudentGroupFields(user, activeGroupIds, groups) {
+  const ids = [...new Set(activeGroupIds.filter(Boolean))];
+  user.group_ids = ids;
+  if (!ids.includes(user.group_id)) user.group_id = ids[0] || null;
+  const byId = new Map(groups.map((g) => [g.id, g]));
+  user.course_ids = [...new Set(ids.map((id) => byId.get(id)?.course_id).filter(Boolean))];
+  const primary = byId.get(user.group_id);
+  if (primary?.course_id) {
+    user.course_id = primary.course_id;
+    user.subject = primary.course_name || primary.courseName || user.subject;
   }
+  user.updated_at = new Date().toISOString();
+  return user;
+}
 
-  // Ensure user's group_id and group_ids array includes this group
-  try {
-    const allUsers = localStore.getUsers ? localStore.getUsers() : [];
-    const targetUser = allUsers.find(
-      (u) => u.id === studentId || localStore.normalizeUserId(u.id) === normStudentId
-    );
-    if (targetUser) {
-      const gids = Array.isArray(targetUser.group_ids)
-        ? [...targetUser.group_ids]
-        : (targetUser.group_id ? [targetUser.group_id] : []);
-      if (!gids.includes(groupId)) {
-        gids.push(groupId);
-      }
-      targetUser.group_ids = gids;
-      targetUser.group_id = targetUser.group_id || groupId;
-      if (target?.course_id) {
-        targetUser.course_id = target.course_id;
-        targetUser.subject = target.course_name || target.courseName || targetUser.subject;
-      }
-      targetUser.updated_at = new Date().toISOString();
-      localStore.saveUser(targetUser);
-    }
-  } catch (_) {}
+function setGroupRoster(group, studentId, include) {
+  const ids = (Array.isArray(group.student_ids) ? group.student_ids : []).filter((id) => !sameStudent(id, studentId));
+  if (include) ids.push(studentId);
+  group.student_ids = ids;
+  group.enrolled_count = ids.length;
+  localStore.saveGroup(group);
+}
 
-  if (localStore.saveMembership) {
-    localStore.saveMembership({
-      id: `mem-${groupId}-${studentId}`,
-      group_id: groupId,
-      student_id: studentId,
-      is_active: true,
-      custom_price: options.custom_price !== undefined ? options.custom_price : null,
-      discount_type: options.discount_type || null,
-      discount_percent: Number(options.discount_percent || 0),
-      discount_amount: Number(options.discount_amount || 0),
-      discount_reason: options.discount_reason || '',
-      enrolled_at: new Date().toISOString(),
-    });
-    if (localStore.pushToServer) {
-      const allMems = localStore.getMemberships();
-      localStore.pushToServer({ educo_db_memberships: allMems }).catch(() => {});
-    }
-  }
-
+function emitSync(detail) {
   try {
     if (typeof window !== 'undefined') {
-      window.dispatchEvent(
-        new CustomEvent('educo-data-sync', {
-          detail: { type: 'student_enrolled', groupId, studentId },
-        })
-      );
+      window.dispatchEvent(new CustomEvent('educo-data-sync', { detail }));
     }
   } catch (_) {}
+}
 
+/**
+ * Enroll student into group with optional discount / custom pricing.
+ * Never creates a second active membership for the same group; re-joining after
+ * leaving opens a new membership so the earlier period stays in the history.
+ */
+export async function enrollStudent(groupId, studentId, options = {}) {
+  const groups = localStore.getGroups();
+  const target = groups.find((g) => g.id === groupId);
+  if (target?.status === 'archived') throw new Error("Arxivlangan guruhga o'quvchi qo'shib bo'lmaydi");
+  if (target) setGroupRoster(target, studentId, true);
+
+  const allUsers = localStore.getUsers ? localStore.getUsers() : [];
+  const targetUser = allUsers.find((u) => sameStudent(u.id, studentId));
+  if (targetUser) {
+    const current = Array.isArray(targetUser.group_ids) ? targetUser.group_ids : targetUser.group_id ? [targetUser.group_id] : [];
+    localStore.saveUser(syncStudentGroupFields(targetUser, [...current, groupId], groups));
+  }
+
+  if (localStore.getMemberships) {
+    const list = localStore.getMemberships();
+    const active = findActiveMembership(list, groupId, studentId);
+    const pricing = {
+      custom_price: options.custom_price !== undefined ? options.custom_price : active?.custom_price ?? null,
+      discount_type: options.discount_type || active?.discount_type || null,
+      discount_percent: Number(options.discount_percent ?? active?.discount_percent ?? 0),
+      discount_amount: Number(options.discount_amount ?? active?.discount_amount ?? 0),
+      discount_reason: options.discount_reason ?? active?.discount_reason ?? '',
+    };
+    if (active) {
+      Object.assign(active, pricing, { updated_at: new Date().toISOString() });
+    } else {
+      const hadEarlier = list.some((m) => m.group_id === groupId && sameStudent(m.student_id || m.user_id, studentId));
+      list.push({
+        id: hadEarlier ? `mem-${groupId}-${studentId}-${Date.now()}` : `mem-${groupId}-${studentId}`,
+        group_id: groupId,
+        group_name: target?.name || null,
+        course_id: target?.course_id || null,
+        student_id: studentId,
+        user_id: studentId,
+        is_active: true,
+        status: 'active',
+        ...pricing,
+        transferred_from: options.transferred_from || null,
+        enrolled_at: new Date().toISOString(),
+      });
+    }
+    persistMemberships(list);
+  }
+
+  emitSync({ type: 'student_enrolled', groupId, studentId });
   return { success: true };
 }
 
@@ -661,165 +697,141 @@ export async function updateStudentDiscount(groupId, studentId, discountData) {
 }
 
 /**
- * Remove student from group
+ * Remove student from group. Attendance and grades are kept; the membership is
+ * closed (not deleted) so it stays in the student's enrollment history.
  */
 export async function removeStudent(groupId, studentId) {
-  const normStudentId = localStore.normalizeUserId(studentId);
   const groups = localStore.getGroups();
   const target = groups.find((g) => g.id === groupId);
-  if (target) {
-    const currentStudentIds = Array.isArray(target.student_ids) ? target.student_ids : [];
-    target.student_ids = currentStudentIds.filter(
-      (id) => String(id) !== String(studentId) && localStore.normalizeUserId(id) !== normStudentId
-    );
-    target.enrolled_count = target.student_ids.length;
-    localStore.saveGroup(target);
-  }
+  if (target) setGroupRoster(target, studentId, false);
 
-  // Also remove from user's group_id and group_ids!
   try {
     const allUsers = localStore.getUsers ? localStore.getUsers() : [];
-    const targetUser = allUsers.find(
-      (u) => u.id === studentId || localStore.normalizeUserId(u.id) === normStudentId
-    );
+    const targetUser = allUsers.find((u) => sameStudent(u.id, studentId));
     if (targetUser) {
-      const gids = (Array.isArray(targetUser.group_ids)
-        ? targetUser.group_ids
-        : (targetUser.group_id ? [targetUser.group_id] : [])
-      ).filter((gid) => gid !== groupId);
-      targetUser.group_ids = gids;
-      if (targetUser.group_id === groupId) {
-        targetUser.group_id = gids[0] || null;
-      }
-      targetUser.updated_at = new Date().toISOString();
-      localStore.saveUser(targetUser);
+      const current = Array.isArray(targetUser.group_ids) ? targetUser.group_ids : targetUser.group_id ? [targetUser.group_id] : [];
+      localStore.saveUser(syncStudentGroupFields(targetUser, current.filter((gid) => gid !== groupId), groups));
     }
   } catch (_) {}
 
-  // Update membership to inactive AND push to server!
   if (localStore.getMemberships) {
-    const list = localStore.getMemberships().map((m) => {
-      if (m.group_id === groupId && localStore.normalizeUserId(m.student_id) === normStudentId) {
-        return { ...m, is_active: false, updated_at: new Date().toISOString() };
-      }
-      return m;
-    });
-    localStore.setItem('educo_db_memberships', list);
-    if (localStore.pushToServer) {
-      localStore.pushToServer({ educo_db_memberships: list }).catch(() => {});
-    }
+    const list = localStore.getMemberships().map((m) =>
+      m.group_id === groupId && sameStudent(m.student_id || m.user_id, studentId) && m.is_active !== false
+        ? closeMembership(m, 'removed')
+        : m
+    );
+    persistMemberships(list);
   }
 
-  try {
-    if (typeof window !== 'undefined') {
-      window.dispatchEvent(
-        new CustomEvent('educo-data-sync', {
-          detail: { type: 'student_removed', groupId, studentId },
-        })
-      );
-    }
-  } catch (_) {}
-
+  emitSync({ type: 'student_removed', groupId, studentId });
   return { success: true };
 }
 
 /**
- * Transfer student from one group to another
+ * Transfer a student from one group to another. Only the source group's enrollment
+ * changes: the student's other subjects/groups, attendance and grades are untouched,
+ * and the source membership is kept as history with `transferred_to`.
  */
 export async function transferStudent(fromGroupId, toGroupId, studentId) {
-  const normStudentId = localStore.normalizeUserId(studentId);
+  if (!fromGroupId || !toGroupId) throw new Error('Guruh tanlanmagan');
+  if (fromGroupId === toGroupId) throw new Error("O'quvchi allaqachon shu guruhda");
 
-  // 1. Remove from source group
   const groups = localStore.getGroups();
   const fromGroup = groups.find((g) => g.id === fromGroupId);
-  if (fromGroup) {
-    const sIds = Array.isArray(fromGroup.student_ids) ? fromGroup.student_ids : [];
-    fromGroup.student_ids = sIds.filter(
-      (id) => String(id) !== String(studentId) && localStore.normalizeUserId(id) !== normStudentId
-    );
-    fromGroup.enrolled_count = fromGroup.student_ids.length;
-    localStore.saveGroup(fromGroup);
-  }
-
-  // 2. Add to destination group
   const toGroup = groups.find((g) => g.id === toGroupId);
-  if (toGroup) {
-    const destIds = Array.isArray(toGroup.student_ids) ? [...toGroup.student_ids] : [];
-    const hasAlready = destIds.some(
-      (id) => String(id) === String(studentId) || localStore.normalizeUserId(id) === normStudentId
-    );
-    if (!hasAlready) {
-      destIds.push(studentId);
-    }
-    toGroup.student_ids = destIds;
-    toGroup.enrolled_count = toGroup.student_ids.length;
-    localStore.saveGroup(toGroup);
-  }
+  if (!toGroup) throw new Error('Yangi guruh topilmadi');
+  if (toGroup.status === 'archived') throw new Error("Arxivlangan guruhga o'tkazib bo'lmaydi");
 
-  // 3. Update student user record
+  if (fromGroup) setGroupRoster(fromGroup, studentId, false);
+  setGroupRoster(toGroup, studentId, true);
+
   const allUsers = localStore.getUsers ? localStore.getUsers() : [];
-  const targetUser = allUsers.find(
-    (u) => u.id === studentId || localStore.normalizeUserId(u.id) === normStudentId
-  );
+  const targetUser = allUsers.find((u) => sameStudent(u.id, studentId));
   if (targetUser) {
-    const curGids = (Array.isArray(targetUser.group_ids)
-      ? targetUser.group_ids
-      : (targetUser.group_id ? [targetUser.group_id] : [])
-    ).filter((id) => id !== fromGroupId);
-
-    if (!curGids.includes(toGroupId)) {
-      curGids.push(toGroupId);
-    }
-    targetUser.group_ids = curGids;
-    targetUser.group_id = toGroupId;
-    if (toGroup?.course_id) {
-      targetUser.course_id = toGroup.course_id;
-      targetUser.subject = toGroup.course_name || toGroup.courseName || targetUser.subject;
-    }
-    targetUser.updated_at = new Date().toISOString();
-    localStore.saveUser(targetUser);
+    const current = Array.isArray(targetUser.group_ids) ? targetUser.group_ids : targetUser.group_id ? [targetUser.group_id] : [];
+    // The new group takes the old one's place as primary only if the old one was primary.
+    if (targetUser.group_id === fromGroupId) targetUser.group_id = toGroupId;
+    localStore.saveUser(
+      syncStudentGroupFields(targetUser, [...current.filter((gid) => gid !== fromGroupId), toGroupId], groups)
+    );
   }
 
-  // 4. Update memberships: deactivate fromGroupId, activate toGroupId
   if (localStore.getMemberships) {
-    let memList = localStore.getMemberships().map((m) => {
-      if (m.group_id === fromGroupId && localStore.normalizeUserId(m.student_id) === normStudentId) {
-        return { ...m, is_active: false, updated_at: new Date().toISOString() };
+    let carriedPricing = {};
+    let list = localStore.getMemberships().map((m) => {
+      if (m.group_id === fromGroupId && sameStudent(m.student_id || m.user_id, studentId) && m.is_active !== false) {
+        // A discount agreed for a subject follows the student to another group of the same subject.
+        if (fromGroup?.course_id && fromGroup.course_id === toGroup.course_id) {
+          carriedPricing = {
+            custom_price: m.custom_price ?? null,
+            discount_type: m.discount_type || null,
+            discount_percent: Number(m.discount_percent || 0),
+            discount_amount: Number(m.discount_amount || 0),
+            discount_reason: m.discount_reason || '',
+          };
+        }
+        return closeMembership(m, 'transferred', { transferred_to: toGroupId });
       }
       return m;
     });
 
-    const toMemIdx = memList.findIndex(
-      (m) => m.group_id === toGroupId && localStore.normalizeUserId(m.student_id) === normStudentId
-    );
-    if (toMemIdx >= 0) {
-      memList[toMemIdx] = { ...memList[toMemIdx], is_active: true, updated_at: new Date().toISOString() };
-    } else {
-      memList.push({
-        id: `mem-${toGroupId}-${studentId}`,
-        group_id: toGroupId,
-        student_id: studentId,
-        is_active: true,
-        enrolled_at: new Date().toISOString(),
-      });
+    if (!findActiveMembership(list, toGroupId, studentId)) {
+      const hadEarlier = list.some((m) => m.group_id === toGroupId && sameStudent(m.student_id || m.user_id, studentId));
+      list = [
+        ...list,
+        {
+          id: hadEarlier ? `mem-${toGroupId}-${studentId}-${Date.now()}` : `mem-${toGroupId}-${studentId}`,
+          group_id: toGroupId,
+          group_name: toGroup.name,
+          course_id: toGroup.course_id || null,
+          student_id: studentId,
+          user_id: studentId,
+          is_active: true,
+          status: 'active',
+          custom_price: null,
+          discount_type: null,
+          discount_percent: 0,
+          discount_amount: 0,
+          discount_reason: '',
+          ...carriedPricing,
+          transferred_from: fromGroupId,
+          enrolled_at: new Date().toISOString(),
+        },
+      ];
     }
-    localStore.setItem('educo_db_memberships', memList);
-    if (localStore.pushToServer) {
-      localStore.pushToServer({ educo_db_memberships: memList }).catch(() => {});
-    }
+    persistMemberships(list);
   }
 
-  try {
-    if (typeof window !== 'undefined') {
-      window.dispatchEvent(
-        new CustomEvent('educo-data-sync', {
-          detail: { type: 'student_transferred', fromGroupId, toGroupId, studentId },
-        })
-      );
-    }
-  } catch (_) {}
-
+  emitSync({ type: 'student_transferred', fromGroupId, toGroupId, studentId });
   return { success: true };
+}
+
+/**
+ * Every enrollment of a student, newest first: active subjects/groups and the ones
+ * they left or were transferred from.
+ */
+export function getStudentEnrollmentHistory(studentId) {
+  const groups = localStore.getGroups();
+  const byId = new Map(groups.map((g) => [g.id, g]));
+  const memberships = localStore.getMemberships ? localStore.getMemberships() : [];
+  return memberships
+    .filter((m) => sameStudent(m.student_id || m.user_id, studentId))
+    .map((m) => {
+      const g = byId.get(m.group_id);
+      return {
+        id: m.id,
+        group_id: m.group_id,
+        group_name: g?.name || m.group_name || m.group_id,
+        course_name: g?.course_name || g?.courseName || '',
+        is_active: m.is_active !== false && m.status !== 'inactive',
+        enrolled_at: m.enrolled_at || m.joined_at || m.created_at || null,
+        left_at: m.left_at || null,
+        left_reason: m.left_reason || null,
+        transferred_to: m.transferred_to ? byId.get(m.transferred_to)?.name || m.transferred_to : null,
+        transferred_from: m.transferred_from ? byId.get(m.transferred_from)?.name || m.transferred_from : null,
+      };
+    })
+    .sort((a, b) => String(b.enrolled_at || '').localeCompare(String(a.enrolled_at || '')));
 }
 
 // Aliases for comprehensive API consistency

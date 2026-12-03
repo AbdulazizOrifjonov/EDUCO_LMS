@@ -646,27 +646,9 @@ export default function ProfilePage({ targetUserId: propTargetUserId } = {}) {
         await enrollStudent(targetGroupId, studentId);
       }
 
-      const allUsers = localStore.getUsers();
-      const currentUser = allUsers.find((u) => u.id === studentId || u.username === studentId) || targetUser || {};
-      const currentIds = (Array.isArray(currentUser.group_ids)
-        ? currentUser.group_ids
-        : (currentUser.group_id ? [currentUser.group_id] : [])
-      ).filter((id) => id !== fromGroupId);
-
-      if (!currentIds.includes(targetGroupId)) {
-        currentIds.push(targetGroupId);
-      }
-
-      const updated = {
-        ...currentUser,
-        group_id: targetGroupId,
-        group_ids: currentIds,
-        course_id: targetGroup.course_id || targetGroup.courseId || currentUser.course_id,
-        subject: targetGroup.courseName || targetGroup.course_name || currentUser.subject,
-        updated_at: new Date().toISOString(),
-      };
-      localStore.saveUser(updated);
-      setTargetUser(updated);
+      // The group service already updated the student's groups (keeping their other subjects).
+      const updated = localStore.getUsers().find((u) => u.id === studentId || u.username === studentId);
+      if (updated) setTargetUser(updated);
 
       await loadStudentGroupInfo();
 
@@ -703,21 +685,9 @@ export default function ProfilePage({ targetUserId: propTargetUserId } = {}) {
     try {
       await removeStudent(groupId, studentId);
 
-      const allUsers = localStore.getUsers();
-      const currentUser = allUsers.find((u) => u.id === studentId || u.username === studentId) || targetUser || {};
-      const currentIds = (Array.isArray(currentUser.group_ids)
-        ? currentUser.group_ids
-        : (currentUser.group_id ? [currentUser.group_id] : [])
-      ).filter((id) => id !== groupId);
-
-      const updated = {
-        ...currentUser,
-        group_id: currentIds[0] || null,
-        group_ids: currentIds,
-        updated_at: new Date().toISOString(),
-      };
-      localStore.saveUser(updated);
-      setTargetUser(updated);
+      // The group service keeps group_ids / primary group / subjects in sync.
+      const updated = localStore.getUsers().find((u) => u.id === studentId || u.username === studentId);
+      if (updated) setTargetUser(updated);
 
       await loadStudentGroupInfo();
 
@@ -751,21 +721,9 @@ export default function ProfilePage({ targetUserId: propTargetUserId } = {}) {
         }
       }
 
-      const allUsers = localStore.getUsers();
-      const currentUser = allUsers.find((u) => u.id === studentId || u.username === studentId) || targetUser || {};
-      const prevIds = Array.isArray(currentUser.group_ids)
-        ? currentUser.group_ids
-        : (currentUser.group_id ? [currentUser.group_id] : []);
-      const mergedIds = Array.from(new Set([...prevIds, ...groupIds]));
-
-      const updated = {
-        ...currentUser,
-        group_id: mergedIds[0] || null,
-        group_ids: mergedIds,
-        updated_at: new Date().toISOString(),
-      };
-      localStore.saveUser(updated);
-      setTargetUser(updated);
+      // The group service keeps group_ids / primary group / subjects in sync.
+      const updated = localStore.getUsers().find((u) => u.id === studentId || u.username === studentId);
+      if (updated) setTargetUser(updated);
 
       await loadStudentGroupInfo();
 
@@ -817,7 +775,7 @@ export default function ProfilePage({ targetUserId: propTargetUserId } = {}) {
           <button
             type="button"
             onClick={() => navigate(`/${currentUserRole}/users`)}
-            className="inline-flex items-center gap-2 text-sm font-bold text-gray-700 dark:text-gray-200 hover:text-blue-600 dark:hover:text-emerald-400 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 text-sm font-bold text-gray-700 dark:text-gray-200 hover:text-blue-600 dark:hover:text-blue-400 transition-colors cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>{t('common.backToUsers', 'Foydalanuvchilar ro‘yxatiga qaytish')}</span>
@@ -1473,7 +1431,7 @@ export default function ProfilePage({ targetUserId: propTargetUserId } = {}) {
                               isSelected
                                 ? 'border-blue-600 bg-blue-50/70 dark:bg-blue-950/50 shadow-md ring-2 ring-blue-500/30'
                                 : isEnrolled
-                                ? 'border-emerald-400 bg-emerald-50/30 dark:bg-emerald-950/20'
+                                ? 'border-emerald-400 bg-emerald-50/30 dark:bg-blue-950/20'
                                 : conflict.hasConflict
                                 ? 'border-rose-200 dark:border-rose-900/50 bg-rose-50/20 dark:bg-rose-950/10 hover:border-rose-400'
                                 : 'border-gray-200 dark:border-gray-700 bg-white dark:bg-surface-dark hover:border-blue-400 hover:shadow-xs'
@@ -1956,7 +1914,7 @@ export default function ProfilePage({ targetUserId: propTargetUserId } = {}) {
         >
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300 block mb-2">
+              <label className="text-[13px] font-medium text-gray-700 dark:text-gray-300 block mb-2">
                 {t('common.theme', 'Displey mavzusi')}
               </label>
               <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
@@ -1981,7 +1939,7 @@ export default function ProfilePage({ targetUserId: propTargetUserId } = {}) {
             </div>
 
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300 block mb-2">
+              <label className="text-[13px] font-medium text-gray-700 dark:text-gray-300 block mb-2">
                 {t('common.language', 'Til')}
               </label>
               <div className="grid grid-cols-3 gap-1.5 sm:gap-2">

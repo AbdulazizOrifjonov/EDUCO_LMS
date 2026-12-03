@@ -38,7 +38,7 @@ export default function InstallAppModal({ isOpen, onClose }) {
       onClick={onClose}
     >
       <div
-        className="w-full max-w-lg bg-white dark:bg-[#1a2332] rounded-3xl shadow-2xl border border-gray-200 dark:border-gray-700/80 overflow-hidden transform transition-all duration-200 max-h-[92vh] flex flex-col"
+        className="w-full max-w-lg bg-white dark:bg-[#111A2C] rounded-3xl shadow-2xl border border-gray-200 dark:border-gray-700/80 overflow-hidden transform transition-all duration-200 max-h-[92vh] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}

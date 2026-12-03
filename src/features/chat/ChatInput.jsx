@@ -680,7 +680,7 @@ export default function ChatInput({
                   onClick={() => setShowAttachMenu((prev) => !prev)}
                   className={`p-1.5 sm:p-2 rounded-full transition-all cursor-pointer ${
                     showAttachMenu
-                      ? 'bg-blue-100 dark:bg-emerald-950/60 text-blue-600 dark:text-emerald-400 rotate-45 scale-105'
+                      ? 'bg-blue-100 dark:bg-emerald-950/60 text-blue-600 dark:text-blue-400 rotate-45 scale-105'
                       : 'text-gray-500 dark:text-gray-400 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-black/5 dark:hover:bg-white/5'
                   }`}
                   title={t('chat.attachment', 'Fayl biriktirish (Kamera, Galereya, Video, Hujjat)')}
@@ -698,7 +698,7 @@ export default function ChatInput({
                   type="button"
                   onClick={handleSend}
                   disabled={uploading}
-                  className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-blue-600 hover:bg-blue-700 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white flex items-center justify-center shadow-lg shadow-blue-600/30 dark:shadow-emerald-600/30 active:scale-90 transition-transform cursor-pointer"
+                  className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-500 text-white flex items-center justify-center shadow-lg shadow-blue-600/30 dark:shadow-blue-600/30 active:scale-90 transition-transform cursor-pointer"
                   title={isAnnouncementChat ? "E'lonni tarqatish" : t('chat.send', 'Yuborish')}
                 >
                   {uploading ? (
@@ -715,7 +715,7 @@ export default function ChatInput({
                 /* Telegram Round Video / Voice Note Button */
                 <div className="relative">
                   {isSwipingVideo && (
-                    <div className="absolute -top-12 left-1/2 -translate-x-1/2 flex items-center gap-1.5 px-3 py-1 bg-blue-600 dark:bg-emerald-600 text-white rounded-full shadow-2xl text-[11px] font-bold z-30 animate-bounce whitespace-nowrap pointer-events-none">
+                    <div className="absolute -top-12 left-1/2 -translate-x-1/2 flex items-center gap-1.5 px-3 py-1 bg-blue-600 dark:bg-blue-600 text-white rounded-full shadow-2xl text-[11px] font-bold z-30 animate-bounce whitespace-nowrap pointer-events-none">
                       <Lock className="w-3.5 h-3.5 text-amber-300" />
                       <span>Qulflash uchun tepaga suring</span>
                       <ChevronUp className="w-3.5 h-3.5 text-white" />
@@ -729,7 +729,7 @@ export default function ChatInput({
                     onPointerMove={handleActionPointerMove}
                     onPointerUp={handleActionPointerUp}
                     onPointerCancel={handleActionPointerUp}
-                    className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-blue-600 hover:bg-blue-700 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white flex items-center justify-center shadow-lg shadow-blue-600/30 dark:shadow-emerald-600/30 active:scale-90 transition-transform cursor-pointer group"
+                    className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-500 text-white flex items-center justify-center shadow-lg shadow-blue-600/30 dark:shadow-blue-600/30 active:scale-90 transition-transform cursor-pointer group"
                     title={
                       recordMode === 'video'
                         ? "Dumaloq video xabar (Bosib turing yoki bosing)"

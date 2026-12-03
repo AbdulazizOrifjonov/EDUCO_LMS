@@ -1310,9 +1310,9 @@ export async function enqueueAttendanceSms({
       }
     );
 
-    const effectiveCourseName = courseName && courseName !== 'Dars' ? courseName : 'Matematika 1.2';
-    const effectiveTeacherName = teacherName && teacherName !== 'Fan mentori' ? teacherName : 'Abdulazizbek Orifjonov';
-    const effectiveLessonTime = lessonTime && lessonTime !== 'Dars vaqtida' ? lessonTime : '08:30 - 10:00';
+    const effectiveCourseName = courseName && courseName !== 'Dars' ? courseName : '';
+    const effectiveTeacherName = teacherName && teacherName !== 'Fan mentori' ? teacherName : '';
+    const effectiveLessonTime = lessonTime && lessonTime !== 'Dars vaqtida' ? lessonTime : '';
 
     const messageText = buildAttendanceNotificationText({
       status,

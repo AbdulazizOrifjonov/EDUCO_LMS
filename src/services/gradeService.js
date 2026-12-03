@@ -148,8 +148,10 @@ export async function saveGrade({
   try {
     const allGroups = typeof localStore.getGroups === 'function' ? localStore.getGroups() : [];
     const group = allGroups.find((g) => g.id === resolvedGroupId);
-    const courseName = group?.course_name || group?.name || 'Matematika 1.2';
-    const teacherName = group?.teacher_name || 'Abdulazizbek Orifjonov';
+    const courseName = group?.course_name || group?.name || '';
+    const groupTeacher = group?.teacher_id ? (localStore.getUsers() || []).find((u) => u.id === group.teacher_id) : null;
+    const teacherName =
+      (groupTeacher ? `${groupTeacher.first_name || ''} ${groupTeacher.last_name || ''}`.trim() : '') || group?.teacher_name || '';
 
     notifyStudentGrade({
       studentId,

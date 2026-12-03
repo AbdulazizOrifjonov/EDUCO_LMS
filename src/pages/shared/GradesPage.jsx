@@ -383,30 +383,8 @@ export default function GradesPage() {
     return { isBeforeStart: false };
   }, [selectedGroup, grades, selectedGroupId]);
 
-  const buildAttendanceMeta = (dateStr) => {
-    const teacherName =
-      `${profile?.first_name || ''} ${profile?.last_name || ''}`.trim() ||
-      profile?.name ||
-      profile?.fullName ||
-      selectedGroup?.teacher_name ||
-      'Abdulazizbek Orifjonov';
-    const courseName =
-      selectedGroup?.name || selectedGroup?.course_name || selectedGroup?.courses?.name || 'Dars';
-    const scheduleMatch = selectedGroup?.schedule?.match(/(\d{1,2}:\d{2}\s*-\s*\d{1,2}:\d{2})/);
-    const lessonTime = scheduleMatch
-      ? scheduleMatch[1].replace(/\s+/g, ' ')
-      : selectedGroup?.start_time && selectedGroup?.end_time
-        ? `${selectedGroup.start_time.slice(0, 5)} - ${selectedGroup.end_time.slice(0, 5)}`
-        : '08:30 - 10:00';
-    return {
-      groupId: selectedGroupId,
-      groupName: selectedGroup?.name,
-      courseName,
-      teacherName,
-      lessonTime,
-      date: dateStr,
-    };
-  };
+  // Teacher, subject and lesson time are resolved by the attendance service from the group itself.
+  const buildAttendanceMeta = (dateStr) => ({ groupId: selectedGroupId, groupName: selectedGroup?.name, date: dateStr });
 
   // Quick Action: Mark all students as present in 1 click
   const handleQuickMarkAllPresent = async () => {
@@ -429,7 +407,7 @@ export default function GradesPage() {
       );
     } catch (err) {
       console.error(err);
-      toast.error('Davomatni saqlashda xatolik yuz berdi');
+      toast.error(err?.message || 'Davomatni saqlashda xatolik yuz berdi');
     } finally {
       setLoadingAttendance(false);
     }
@@ -472,7 +450,7 @@ export default function GradesPage() {
       );
     } catch (err) {
       console.error(err);
-      toast.error('Davomatni saqlashda xatolik yuz berdi');
+      toast.error(err?.message || 'Davomatni saqlashda xatolik yuz berdi');
     } finally {
       setLoadingAttendance(false);
     }
@@ -762,7 +740,7 @@ export default function GradesPage() {
               icon={bulkSaving ? LoadingSpinner : CheckCircle2}
               onClick={handleCompleteAndSaveAll}
               disabled={bulkSaving || loading || gradedCount === 0}
-              className="text-xs sm:text-sm font-black shadow-md bg-blue-600 hover:bg-blue-700 dark:bg-emerald-600 dark:hover:bg-emerald-700 text-white rounded-xl py-2.5 px-4"
+              className="text-xs sm:text-sm font-black shadow-md bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-700 text-white rounded-xl py-2.5 px-4"
             >
               {bulkSaving ? (
                 <span>Saqlanmoqda...</span>
@@ -871,7 +849,7 @@ export default function GradesPage() {
 
               {/* Dropdown Popover List */}
               {groupDropdownOpen && (
-                <div className="absolute top-full left-0 right-0 mt-2 z-50 rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#1a2332] shadow-2xl p-2 max-h-72 overflow-y-auto animate-in fade-in slide-in-from-top-2 duration-150">
+                <div className="absolute top-full left-0 right-0 mt-2 z-50 rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#111A2C] shadow-2xl p-2 max-h-72 overflow-y-auto animate-in fade-in slide-in-from-top-2 duration-150">
                   <div className="px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500 border-b border-gray-100 dark:border-gray-800">
                     Guruhni tanlang ({groups.length})
                   </div>
@@ -1031,7 +1009,7 @@ export default function GradesPage() {
                       icon={loadingAttendance ? LoadingSpinner : Zap}
                       onClick={handleQuickMarkAllPresent}
                       disabled={loadingAttendance}
-                      className="text-xs sm:text-sm font-bold bg-blue-600 hover:bg-blue-700 dark:bg-emerald-600 dark:hover:bg-emerald-700 text-white shadow-md justify-center py-2.5 px-4 rounded-xl cursor-pointer"
+                      className="text-xs sm:text-sm font-bold bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-700 text-white shadow-md justify-center py-2.5 px-4 rounded-xl cursor-pointer"
                     >
                       ⚡ Barcha o‘quvchilar darsda bor (1 bosishda)
                     </Button>
@@ -1436,7 +1414,7 @@ export default function GradesPage() {
                 icon={bulkSaving ? LoadingSpinner : CheckCircle2}
                 disabled={bulkSaving || gradedCount === 0}
                 onClick={handleCompleteAndSaveAll}
-                className="w-full sm:w-auto justify-center text-xs sm:text-base font-black py-3 sm:py-3.5 px-4 sm:px-7 rounded-2xl bg-blue-600 hover:bg-blue-700 dark:bg-emerald-600 dark:hover:bg-emerald-700 text-white shadow-xl shadow-blue-600/25 dark:shadow-emerald-600/25 active:scale-95 transition-all cursor-pointer"
+                className="w-full sm:w-auto justify-center text-xs sm:text-base font-black py-3 sm:py-3.5 px-4 sm:px-7 rounded-2xl bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-700 text-white shadow-xl shadow-blue-600/25 dark:shadow-blue-600/25 active:scale-95 transition-all cursor-pointer"
               >
                 {bulkSaving ? (
                   <span>Baholar saqlanmoqda...</span>
@@ -1463,7 +1441,7 @@ export default function GradesPage() {
                 icon={bulkSaving ? LoadingSpinner : CheckCircle2}
                 disabled={bulkSaving || gradedCount === 0}
                 onClick={handleCompleteAndSaveAll}
-                className="w-full justify-center text-xs font-black py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 dark:bg-emerald-600 dark:hover:bg-emerald-700 text-white shadow-lg shadow-blue-600/20 dark:shadow-emerald-600/20 active:scale-98 cursor-pointer"
+                className="w-full justify-center text-xs font-black py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-700 text-white shadow-lg shadow-blue-600/20 dark:shadow-blue-600/20 active:scale-98 cursor-pointer"
               >
                 {bulkSaving ? (
                   <span>Saqlanmoqda...</span>

@@ -73,7 +73,17 @@
       "showing": "Showing",
       "of": "of",
       "refresh": "Refresh",
-      "refreshing": "Refreshing..."
+      "refreshing": "Refreshing...",
+      "website": "Website",
+      "installApp": "Install app",
+      "syncData": "Sync data",
+      "online": "Online",
+      "openMenu": "Open menu",
+      "collapseSidebar": "Collapse sidebar",
+      "expandSidebar": "Expand sidebar",
+      "open": "Open",
+      "completed": "Completed",
+      "searchShortcut": "Search (Ctrl+K)..."
     },
     "auth": {
       "login": "Login",
@@ -103,7 +113,23 @@
       "rememberMe": "Remember me",
       "inviteNote": "Have an invitation link?",
       "unauthorizedDesc": "Your account does not possess the required role permissions to view this resource. Contact your system administrator if this is a mistake.",
-      "loginIdentifier": "Phone Number or Username"
+      "loginIdentifier": "Phone Number or Username",
+      "brandTitle": "One platform to run your learning center",
+      "brandText": "Attendance, groups, payments, grades and messaging — all in one place.",
+      "featureAttendance": "Attendance with SMS alerts",
+      "featureFinance": "Tuition and payroll tracking",
+      "featureReports": "Real-time reports",
+      "installApp": "Install the app",
+      "devQuickLogin": "Dev mode: quick sign-in",
+      "roleCabinet": "{{role}} portal",
+      "enterIdentifier": "Please enter your full phone number or username",
+      "loginFailed": "Sign-in failed",
+      "identifierRequired": "Phone number or username is required",
+      "passwordRequired": "Password is required",
+      "identifierPlaceholder": "+998 90 123 45 67 or username",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password",
+      "rightsReserved": "All rights reserved."
     },
     "nav": {
       "dashboard": "Dashboard",
@@ -128,7 +154,29 @@
       "settings": "Settings",
       "profile": "Profile",
       "teacherRatings": "Teacher Ratings",
-      "teacherFeedback": "Teacher Feedback"
+      "teacherFeedback": "Teacher Feedback",
+      "website": "Website",
+      "sections": {
+        "main": "Overview",
+        "academic": "Academics",
+        "people": "People",
+        "finance": "Finance",
+        "communication": "Communication",
+        "system": "System"
+      },
+      "websiteTabs": {
+        "overview": "Overview",
+        "slider": "Home slider",
+        "courses": "Courses",
+        "subjects": "Subjects",
+        "teachers": "Teachers",
+        "news": "News",
+        "videos": "Videos",
+        "gallery": "Class gallery",
+        "testimonials": "Testimonials",
+        "about": "About & stats",
+        "settings": "Site settings"
+      }
     },
     "dashboard": {
       "welcome": "Welcome back, {{name}}",
@@ -207,7 +255,27 @@
       "recentEnrollments": "Recent Enrollments",
       "enrollmentSubtitle": "Latest students added to groups",
       "noRecentEnrollments": "No recent enrollments",
-      "noEnrollmentsDesc": "Students enrolled into courses will be listed here."
+      "noEnrollmentsDesc": "Students enrolled into courses will be listed here.",
+      "noRoom": "No room assigned",
+      "regularLesson": "Lesson",
+      "enrolledIn": "Enrolled in {{group}}",
+      "student": "Student",
+      "group": "Group",
+      "todayTimelineSubtitle": "Lessons scheduled for today",
+      "scheduleGrid": "Full schedule",
+      "noLessonsFoundDesc": "No active lessons were found for today.",
+      "studentInGroup": "You're in {{group}} ({{course}}). Good luck with your lessons!",
+      "studentSubtitle": "Your schedule, assignments and progress.",
+      "sessionsRecorded": "{{count}} sessions recorded",
+      "allYourGroups": "All your groups ({{count}})",
+      "chatSubtitle": "Live chat with your teacher and classmates",
+      "groupChat": "Group chat",
+      "chatRoomDesc": "Questions and live discussion",
+      "announcementsSubtitle": "Important updates from the EDUCO team",
+      "announcementsChannel": "Announcements channel",
+      "noAnnouncementsDesc": "New announcements from staff will appear here.",
+      "pinned": "Pinned",
+      "byAuthor": "By {{author}}"
     },
     "users": {
       "title": "User Management",
@@ -278,7 +346,8 @@
       "unassignedGroup": "No Group / Assign Later",
       "studentCreatedAndEnrolled": "New student created and enrolled in group!",
       "createStudentSubtitle": "Register student and assign to study group",
-      "createTeacherSubtitle": "Register a new teacher to LMS"
+      "createTeacherSubtitle": "Register a new teacher to LMS",
+      "uploadAvatar": "Upload profile photo"
     },
     "courses": {
       "title": "Course Management",
@@ -908,6 +977,17 @@
       "everyone": "Everyone",
       "content": "Message Content",
       "pinCheckbox": "Pin this announcement at the top of the feed"
+    },
+    "search": {
+      "passwords": "Search passwords (name, surname, phone)...",
+      "attendance": "Search attendance (teacher, group)...",
+      "users": "Search users (name, surname, role, phone)...",
+      "groups": "Search groups (name, subject, teacher)...",
+      "courses": "Search courses (name, code)...",
+      "schedule": "Search schedule (group, room, teacher)...",
+      "tuition": "Search payments (student name, group)...",
+      "grades": "Search grades (student name, topic)...",
+      "chat": "Search messages and groups..."
     }
   }
 }

@@ -320,7 +320,7 @@ export default function CourseForm({
           </div>
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label className="text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300">
+              <label className="text-[13px] font-medium text-gray-700 dark:text-gray-300">
                 {t('courses.code', 'Kurs kodi')} <span className="text-red-500">*</span>
               </label>
               <button
@@ -374,7 +374,7 @@ export default function CourseForm({
                     onClick={() => handleSelectSuggestion(sug.code)}
                     className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer border ${
                       isSelected
-                        ? 'bg-blue-600 dark:bg-emerald-600 text-white border-blue-600 dark:border-emerald-600 shadow-xs'
+                        ? 'bg-blue-600 dark:bg-emerald-600 text-white border-blue-600 dark:border-blue-600 shadow-xs'
                         : 'bg-white hover:bg-blue-50 dark:hover:bg-gray-700 text-gray-800 dark:bg-gray-800 dark:text-gray-200 border-gray-200 dark:border-gray-700'
                     }`}
                   >
@@ -390,7 +390,7 @@ export default function CourseForm({
         )}
 
         <div>
-          <label className="text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300 block mb-1.5">
+          <label className="text-[13px] font-medium text-gray-700 dark:text-gray-300 block mb-1.5">
             {t('common.description', 'Description')}
           </label>
           <textarea
@@ -414,7 +414,7 @@ export default function CourseForm({
 
           {/* Color theme selection */}
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300 flex items-center gap-1.5">
+            <label className="text-[13px] font-medium text-gray-700 dark:text-gray-300 flex items-center gap-1.5">
               <Palette className="w-3.5 h-3.5 text-gray-400" />
               {t('courses.color', 'Badge & Schedule Color')}
             </label>
@@ -465,7 +465,7 @@ export default function CourseForm({
           </button>
         </div>
 
-        <div className="flex items-center justify-end gap-3 pt-4 border-t border-gray-100 dark:border-gray-800">
+        <div className="flex flex-wrap items-center justify-end gap-3 pt-4 border-t border-gray-100 dark:border-gray-800">
           <Button variant="ghost" onClick={onClose} disabled={isSubmitting}>
             {t('common.cancel', 'Cancel')}
           </Button>

@@ -141,17 +141,13 @@ export default function CtaSection({ settings, courses = [], prefilledCourse = '
 
   return (
     <section id="contact" className="py-20 lg:py-28 relative overflow-hidden">
-      {/* Background Radial Glows */}
-      <div className="absolute top-1/2 left-0 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-0 right-0 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
-
       <div className="max-w-[1540px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
           {/* Left Column: Contact Details (Enters from Left) */}
           <ScrollReveal animation="left" className="lg:col-span-5 space-y-8">
             <div className="space-y-4">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-100 dark:bg-emerald-950/60 text-blue-800 dark:text-emerald-300 text-xs font-bold border border-blue-300/60 dark:border-emerald-800/60">
-                <Sparkles className="w-4 h-4 text-blue-600 dark:text-emerald-400" />
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-100 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300 text-xs font-bold border border-blue-300/60 dark:border-blue-800/60">
+                <Sparkles className="w-4 h-4 text-blue-600 dark:text-blue-400" />
                 <span>Birinchi Dars Bepul!</span>
               </div>
 
@@ -170,7 +166,7 @@ export default function CtaSection({ settings, courses = [], prefilledCourse = '
               {/* Phone Call Card */}
               <a
                 href={`tel:${settings?.phone?.replace(/\D/g, '') || '998995418989'}`}
-                className="flex items-center gap-4 p-4 rounded-2xl bg-white dark:bg-[#1a2332] border border-gray-200/80 dark:border-gray-800 shadow-sm hover:shadow-md hover:border-emerald-500/50 transition-all group cursor-pointer"
+                className="flex items-center gap-4 p-4 rounded-2xl bg-white dark:bg-[#111A2C] border border-gray-200/80 dark:border-gray-800 shadow-sm hover:shadow-md hover:border-emerald-500/50 transition-all group cursor-pointer"
                 title="Qo'ng'iroq qilish"
               >
                 <div className="w-12 h-12 rounded-xl bg-emerald-100 dark:bg-emerald-950/80 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform shadow-xs">
@@ -191,7 +187,7 @@ export default function CtaSection({ settings, courses = [], prefilledCourse = '
                 href={settings?.telegram || "https://t.me/educomarkaz36"}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-4 p-4 rounded-2xl bg-white dark:bg-[#1a2332] border border-gray-200/80 dark:border-gray-800 shadow-sm hover:shadow-md hover:border-[#229ED9]/50 transition-all group cursor-pointer"
+                className="flex items-center gap-4 p-4 rounded-2xl bg-white dark:bg-[#111A2C] border border-gray-200/80 dark:border-gray-800 shadow-sm hover:shadow-md hover:border-[#229ED9]/50 transition-all group cursor-pointer"
                 title="Telegram orqali yozish"
               >
                 <div className="w-12 h-12 rounded-xl bg-[#229ED9]/15 dark:bg-[#229ED9]/25 text-[#229ED9] flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform shadow-xs">
@@ -215,7 +211,7 @@ export default function CtaSection({ settings, courses = [], prefilledCourse = '
                 href={settings?.instagram || "https://www.instagram.com/educomarkaz?rpxt=MTFneWxqaHB1MjFmMg%3D%3D&utm_source=qr"}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-4 p-4 rounded-2xl bg-white dark:bg-[#1a2332] border border-gray-200/80 dark:border-gray-800 shadow-sm hover:shadow-md hover:border-pink-500/50 transition-all group cursor-pointer"
+                className="flex items-center gap-4 p-4 rounded-2xl bg-white dark:bg-[#111A2C] border border-gray-200/80 dark:border-gray-800 shadow-sm hover:shadow-md hover:border-pink-500/50 transition-all group cursor-pointer"
                 title="Instagram sahifamizga o'tish"
               >
                 <div className="w-12 h-12 rounded-xl bg-gradient-to-tr from-[#f09433] via-[#dc2743] to-[#bc1888] text-white flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform shadow-xs font-black text-sm">
@@ -232,7 +228,7 @@ export default function CtaSection({ settings, courses = [], prefilledCourse = '
               </a>
 
               {/* Address Card */}
-              <div className="flex items-center gap-4 p-4 rounded-2xl bg-white dark:bg-[#1a2332] border border-gray-200/80 dark:border-gray-800 shadow-sm">
+              <div className="flex items-center gap-4 p-4 rounded-2xl bg-white dark:bg-[#111A2C] border border-gray-200/80 dark:border-gray-800 shadow-sm">
                 <div className="w-12 h-12 rounded-xl bg-blue-100 dark:bg-blue-950/80 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
                   <MapPin className="w-6 h-6" />
                 </div>
@@ -247,7 +243,7 @@ export default function CtaSection({ settings, courses = [], prefilledCourse = '
               </div>
 
               {/* Working Hours Card */}
-              <div className="flex items-center gap-4 p-4 rounded-2xl bg-white dark:bg-[#1a2332] border border-gray-200/80 dark:border-gray-800 shadow-sm">
+              <div className="flex items-center gap-4 p-4 rounded-2xl bg-white dark:bg-[#111A2C] border border-gray-200/80 dark:border-gray-800 shadow-sm">
                 <div className="w-12 h-12 rounded-xl bg-purple-100 dark:bg-purple-950/80 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0">
                   <Clock className="w-6 h-6" />
                 </div>
@@ -266,7 +262,7 @@ export default function CtaSection({ settings, courses = [], prefilledCourse = '
           {/* Right Column: Quick Registration Form Card (Enters from Right) */}
           <ScrollReveal
             animation="right"
-            className="lg:col-span-7 bg-white dark:bg-[#1a2332] rounded-3xl p-4 sm:p-8 lg:p-10 border border-gray-200/90 dark:border-gray-800 shadow-2xl relative"
+            className="lg:col-span-7 bg-white dark:bg-[#111A2C] rounded-3xl p-4 sm:p-8 lg:p-10 border border-gray-200/90 dark:border-gray-800 shadow-2xl relative"
           >
             {submitted ? (
               <div className="py-12 text-center space-y-4 animate-in fade-in zoom-in-95 duration-500">
@@ -437,7 +433,7 @@ export default function CtaSection({ settings, courses = [], prefilledCourse = '
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full py-4 rounded-2xl bg-gradient-to-r from-blue-700 via-blue-600 to-indigo-700 hover:from-blue-800 hover:to-indigo-800 dark:from-emerald-600 dark:via-emerald-500 dark:to-teal-700 dark:hover:from-emerald-700 dark:hover:to-teal-800 text-white font-extrabold text-base shadow-xl shadow-blue-700/30 dark:shadow-emerald-600/30 transition-all hover:scale-[1.01] active:scale-[0.99] cursor-pointer flex items-center justify-center gap-2 disabled:opacity-60"
+                  className="w-full py-4 rounded-2xl bg-gradient-to-r from-blue-700 via-blue-600 to-indigo-700 hover:from-blue-800 hover:to-indigo-800 dark:from-blue-600 dark:via-blue-500 dark:to-blue-700 dark:hover:from-blue-700 dark:hover:to-blue-800 text-white font-extrabold text-base shadow-xl shadow-blue-700/30 dark:shadow-blue-600/30 transition-all hover:scale-[1.01] active:scale-[0.99] cursor-pointer flex items-center justify-center gap-2 disabled:opacity-60"
                 >
                   <Send className={`w-5 h-5 ${submitting ? 'animate-bounce' : ''}`} />
                   <span>{submitting ? 'Arizangiz qabul qilinmoqda...' : 'Bepul darsga ro‘yxatdan o‘tish'}</span>

@@ -263,8 +263,8 @@ export default function PublicNavbar({ settings }) {
 
   // Modern frosted glass styling based on theme and scroll position with zero layout shift
   const headerClass = isScrolled
-    ? 'bg-white/95 dark:bg-[#060b14]/95 backdrop-blur-xl border-b border-slate-200/90 dark:border-slate-800/90 shadow-md'
-    : 'bg-white/90 dark:bg-[#060b14]/90 backdrop-blur-lg border-b border-slate-200/60 dark:border-slate-800/60 shadow-xs';
+    ? 'bg-white/95 dark:bg-[#060b14]/95 backdrop-blur border-b border-slate-200/90 dark:border-slate-800/90 shadow-md'
+    : 'bg-white/90 dark:bg-[#060b14]/90 backdrop-blur border-b border-slate-200/60 dark:border-slate-800/60 shadow-xs';
 
   // Detect iOS (Safari, Chrome iOS, In-App webviews, and standalone PWA) to guarantee notch/status-bar clearance
   const isIos =
@@ -314,7 +314,7 @@ export default function PublicNavbar({ settings }) {
                 key={link.href}
                 href={link.href}
                 onClick={(e) => handleNavClick(e, link.href)}
-                className="px-2.5 py-1.5 rounded-xl text-xs font-semibold text-gray-700 dark:text-gray-300 hover:text-blue-700 hover:bg-blue-50/90 dark:hover:text-emerald-400 dark:hover:bg-emerald-950/40 transition-all cursor-pointer whitespace-nowrap"
+                className="px-2.5 py-1.5 rounded-xl text-xs font-semibold text-gray-700 dark:text-gray-300 hover:text-blue-700 hover:bg-blue-50/90 dark:hover:text-blue-400 dark:hover:bg-blue-950/40 transition-all cursor-pointer whitespace-nowrap"
               >
                 {link.label}
               </a>
@@ -328,7 +328,7 @@ export default function PublicNavbar({ settings }) {
                 key={link.href}
                 href={link.href}
                 onClick={(e) => handleNavClick(e, link.href)}
-                className="px-2 xl:px-2.5 py-1.5 rounded-xl text-xs font-semibold text-gray-700 dark:text-gray-300 hover:text-blue-700 hover:bg-blue-50/90 dark:hover:text-emerald-400 dark:hover:bg-emerald-950/40 transition-all cursor-pointer whitespace-nowrap"
+                className="px-2 xl:px-2.5 py-1.5 rounded-xl text-xs font-semibold text-gray-700 dark:text-gray-300 hover:text-blue-700 hover:bg-blue-50/90 dark:hover:text-blue-400 dark:hover:bg-blue-950/40 transition-all cursor-pointer whitespace-nowrap"
               >
                 {link.label}
               </a>
@@ -339,7 +339,7 @@ export default function PublicNavbar({ settings }) {
               <button
                 type="button"
                 onClick={() => setMoreDropdownOpen((prev) => !prev)}
-                className="inline-flex items-center gap-1 px-2 xl:px-2.5 py-1.5 rounded-xl text-xs font-semibold text-gray-700 dark:text-gray-300 hover:text-blue-700 hover:bg-blue-50/90 dark:hover:text-emerald-400 dark:hover:bg-emerald-950/40 transition-all cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-1 px-2 xl:px-2.5 py-1.5 rounded-xl text-xs font-semibold text-gray-700 dark:text-gray-300 hover:text-blue-700 hover:bg-blue-50/90 dark:hover:text-blue-400 dark:hover:bg-blue-950/40 transition-all cursor-pointer whitespace-nowrap"
               >
                 <span>{tr.more}</span>
                 <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${moreDropdownOpen ? 'rotate-180' : ''}`} />
@@ -354,7 +354,7 @@ export default function PublicNavbar({ settings }) {
                         key={item.href}
                         href={item.href}
                         onClick={(e) => handleNavClick(e, item.href)}
-                        className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-gray-700 dark:text-gray-300 hover:bg-blue-50/90 hover:text-blue-700 dark:hover:bg-emerald-950/50 dark:hover:text-emerald-400 transition-colors cursor-pointer"
+                        className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-gray-700 dark:text-gray-300 hover:bg-blue-50/90 hover:text-blue-700 dark:hover:bg-blue-950/50 dark:hover:text-blue-400 transition-colors cursor-pointer"
                       >
                         <Icon className="w-4 h-4 opacity-75 shrink-0" />
                         <span>{item.label}</span>
@@ -493,7 +493,7 @@ export default function PublicNavbar({ settings }) {
                   onClick={() => handleLanguageSelect(lang.code)}
                   className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-xs font-bold transition-all ${
                     currentLang === lang.code
-                      ? 'bg-white dark:bg-gray-700 text-blue-700 dark:text-emerald-400 shadow-sm'
+                      ? 'bg-white dark:bg-gray-700 text-blue-700 dark:text-blue-400 shadow-sm'
                       : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
                   }`}
                 >
@@ -510,7 +510,7 @@ export default function PublicNavbar({ settings }) {
                   key={link.href}
                   href={link.href}
                   onClick={(e) => handleNavClick(e, link.href)}
-                  className="px-4 py-2.5 rounded-xl text-sm font-bold text-gray-800 dark:text-gray-200 hover:bg-blue-50 dark:hover:bg-emerald-950/40 hover:text-blue-700 dark:hover:text-emerald-400 transition-colors"
+                  className="px-4 py-2.5 rounded-xl text-sm font-bold text-gray-800 dark:text-gray-200 hover:bg-blue-50 dark:hover:bg-blue-950/40 hover:text-blue-700 dark:hover:text-blue-400 transition-colors"
                 >
                   {link.label}
                 </a>
@@ -552,7 +552,7 @@ export default function PublicNavbar({ settings }) {
                 <Link
                   to={getDashboardPath()}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center justify-center gap-2 py-3 rounded-xl bg-gradient-to-r from-blue-700 to-indigo-700 dark:from-emerald-600 dark:to-teal-700 text-white font-bold text-sm shadow-md"
+                  className="flex items-center justify-center gap-2 py-3 rounded-xl bg-gradient-to-r from-blue-700 to-indigo-700 dark:from-blue-600 dark:to-blue-700 text-white font-bold text-sm shadow-md"
                 >
                   <span>{tr.dashboard} ({getRoleLabel()})</span>
                   <ArrowRight className="w-4 h-4 rtl:rotate-180" />
@@ -561,7 +561,7 @@ export default function PublicNavbar({ settings }) {
                 <Link
                   to="/login"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center justify-center gap-2 py-3 rounded-xl bg-gradient-to-r from-[#123D78] via-[#1a4f94] to-[#123D78] dark:from-[#064e3b] dark:to-emerald-600 text-white font-bold text-sm shadow-md"
+                  className="flex items-center justify-center gap-2 py-3 rounded-xl bg-gradient-to-r from-[#123D78] via-[#1a4f94] to-[#123D78] dark:from-[#064e3b] dark:to-blue-600 text-white font-bold text-sm shadow-md"
                 >
                   <LogIn className="w-4 h-4" />
                   <span>{tr.login}</span>

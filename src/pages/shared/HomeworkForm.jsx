@@ -195,7 +195,7 @@ export default function HomeworkForm({
 
         {/* Description */}
         <div className="flex flex-col gap-1.5">
-          <label className="text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300">
+          <label className="text-[13px] font-medium text-gray-700 dark:text-gray-300">
             {t('common.description', 'Instructions & Requirements')} <span className="text-brand-red">*</span>
           </label>
           <textarea
@@ -211,7 +211,7 @@ export default function HomeworkForm({
 
         {/* Attachments Upload */}
         <div className="flex flex-col gap-1.5">
-          <label className="text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300 flex items-center gap-1.5">
+          <label className="text-[13px] font-medium text-gray-700 dark:text-gray-300 flex items-center gap-1.5">
             <Paperclip className="w-3.5 h-3.5" />
             {t('homework.attachments', 'Attachment Documents & Worksheets')}
           </label>
@@ -253,7 +253,7 @@ export default function HomeworkForm({
           )}
         </div>
 
-        <div className="flex items-center justify-end gap-3 pt-3 border-t border-gray-100 dark:border-gray-800">
+        <div className="flex flex-wrap items-center justify-end gap-3 pt-3 border-t border-gray-100 dark:border-gray-800">
           <Button variant="ghost" onClick={onClose} disabled={isSubmitting}>
             {t('common.cancel', 'Cancel')}
           </Button>

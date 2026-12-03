@@ -216,7 +216,7 @@ export default function ChatSidebar({
               >
                 {/* Active Indicator Bar */}
                 {isActive && (
-                  <div className="absolute left-0 rtl:left-auto rtl:right-0 top-0 bottom-0 w-1 rounded-r bg-blue-600 dark:bg-emerald-600" />
+                  <div className="absolute left-0 rtl:left-auto rtl:right-0 top-0 bottom-0 w-1 rounded-r bg-blue-600 dark:bg-blue-600" />
                 )}
 
                 {group.isAnnouncementChat ? (

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Calendar,
@@ -27,6 +27,7 @@ import useAuth from '@/hooks/useAuth';
 import LessonForm from './LessonForm';
 import { getGroups } from '@/services/groupService';
 import { getTeachers } from '@/services/userService';
+import { findScheduleConflicts } from '@/utils/scheduleConflict';
 
 const DAYS = [
   { id: 1, key: 'monday', name: 'Dushanba', short: 'Dush', pattern: 'odd' },
@@ -103,7 +104,7 @@ export default function ScheduleManagement() {
           groupName,
           courseName,
           color: foundGroup?.courseColor || s.groups?.courses?.color || s.color || '#123D78',
-          room: s.room || foundGroup?.room || '101-xona',
+          room: s.room || foundGroup?.room || '',
           teacher_id: teacherId,
           teacher_name: teacherName,
           teachers: (s.groups?.group_teachers || []).map((gt) => gt.profiles),
@@ -228,11 +229,29 @@ export default function ScheduleManagement() {
     if (groupFilter !== 'all' && s.group_id !== groupFilter) return false;
     if (roomFilter !== 'all' && s.room !== roomFilter) return false;
     if (!isTeacher && teacherFilter !== 'all') {
-      const hasTeacher = s.teachers?.some((teach) => teach?.id === teacherFilter);
+      const hasTeacher = s.teacher_id === teacherFilter || s.teachers?.some((teach) => teach?.id === teacherFilter);
       if (!hasTeacher) return false;
     }
     return true;
   });
+
+  // Existing timetable clashes (same teacher or same room at overlapping times), one row per pair of groups.
+  const scheduleClashes = useMemo(() => {
+    const pairs = new Map();
+    filteredSchedules.forEach((a, i) => {
+      const others = filteredSchedules.slice(i + 1).filter((b) => b.group_id !== a.group_id);
+      findScheduleConflicts(
+        { groupId: a.group_id, teacherId: a.teacher_id, room: a.room, days: [Number(a.day_of_week)], startTime: a.start_time, endTime: a.end_time },
+        others
+      ).forEach(({ type, schedule: b }) => {
+        const key = [type, ...[a.group_id, b.group_id].sort()].join('|');
+        const entry = pairs.get(key) || { key, type, a, b, days: new Set() };
+        entry.days.add(Number(a.day_of_week));
+        pairs.set(key, entry);
+      });
+    });
+    return [...pairs.values()];
+  }, [filteredSchedules]);
 
   return (
     <div className="space-y-6 animate-fade-in pb-24 sm:pb-12">
@@ -262,6 +281,52 @@ export default function ScheduleManagement() {
         </Button>
       </div>
 
+      {/* Timetable clashes that already exist in the data (new ones are refused on save) */}
+      {!loading && scheduleClashes.length > 0 && (
+        <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-4 dark:border-amber-500/20 dark:bg-amber-500/[0.06]">
+          <div className="flex items-start gap-3">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-semibold text-amber-900 dark:text-amber-200">
+                Jadvalda {scheduleClashes.length} ta to‘qnashuv bor
+              </p>
+              <p className="mt-0.5 text-xs text-amber-800/80 dark:text-amber-200/70">
+                Bir ustoz yoki bir xona bir vaqtda ikki guruhga berilgan. Darslardan birining vaqtini yoki xonasini o‘zgartiring.
+              </p>
+              <ul className="mt-2.5 space-y-1.5">
+                {scheduleClashes.slice(0, 6).map(({ key, type, a, b, days }) => (
+                  <li key={key} className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-amber-900 dark:text-amber-100">
+                    <span className="rounded-md bg-amber-100 px-1.5 py-0.5 font-semibold dark:bg-amber-500/15">
+                      {type === 'teacher' ? `Ustoz: ${a.teacher_name || '—'}` : `Xona: ${a.room}`}
+                    </span>
+                    <span className="min-w-0 [overflow-wrap:anywhere]">
+                      «{a.groupName}» va «{b.groupName}»
+                    </span>
+                    <span className="text-amber-800/70 dark:text-amber-200/60">
+                      {[...days].sort().map((d) => DAYS.find((x) => x.id === d)?.short).join(', ')} ·{' '}
+                      {String(a.start_time).slice(0, 5)}–{String(a.end_time).slice(0, 5)}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedLesson(a);
+                        setIsFormOpen(true);
+                      }}
+                      className="ms-auto font-semibold text-amber-900 underline-offset-2 hover:underline dark:text-amber-200"
+                    >
+                      Tahrirlash
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              {scheduleClashes.length > 6 && (
+                <p className="mt-2 text-xs text-amber-800/70 dark:text-amber-200/60">va yana {scheduleClashes.length - 6} ta</p>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Filters */}
       <Card noPadding overflow="visible" className="relative z-30">
         <div className="p-4 space-y-3 overflow-visible">
@@ -272,7 +337,7 @@ export default function ScheduleManagement() {
               onClick={() => setPatternFilter('all')}
               className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
                 patternFilter === 'all'
-                  ? 'bg-blue-600 dark:bg-emerald-600 text-white shadow-sm shadow-blue-600/30 dark:shadow-emerald-600/30'
+                  ? 'bg-blue-600 dark:bg-emerald-600 text-white shadow-sm shadow-blue-600/30 dark:shadow-blue-600/30'
                   : 'bg-gray-100 dark:bg-surface-dark-tertiary text-gray-700 dark:text-gray-300 hover:bg-gray-200'
               }`}
             >
@@ -283,7 +348,7 @@ export default function ScheduleManagement() {
               onClick={() => setPatternFilter('odd')}
               className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
                 patternFilter === 'odd'
-                  ? 'bg-blue-600 dark:bg-emerald-600 text-white shadow-sm shadow-blue-600/30 dark:shadow-emerald-600/30'
+                  ? 'bg-blue-600 dark:bg-emerald-600 text-white shadow-sm shadow-blue-600/30 dark:shadow-blue-600/30'
                   : 'bg-gray-100 dark:bg-surface-dark-tertiary text-gray-700 dark:text-gray-300 hover:bg-gray-200'
               }`}
             >
@@ -295,7 +360,7 @@ export default function ScheduleManagement() {
               onClick={() => setPatternFilter('even')}
               className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
                 patternFilter === 'even'
-                  ? 'bg-blue-600 dark:bg-emerald-600 text-white shadow-sm shadow-blue-600/30 dark:shadow-emerald-600/30'
+                  ? 'bg-blue-600 dark:bg-emerald-600 text-white shadow-sm shadow-blue-600/30 dark:shadow-blue-600/30'
                   : 'bg-gray-100 dark:bg-surface-dark-tertiary text-gray-700 dark:text-gray-300 hover:bg-gray-200'
               }`}
             >
@@ -391,7 +456,7 @@ export default function ScheduleManagement() {
                         className={`text-[9px] font-black uppercase px-2 py-0.5 rounded-full shadow-2xs ${
                           day.pattern === 'odd'
                             ? 'bg-blue-100 text-blue-800 dark:bg-blue-950/70 dark:text-blue-300 border border-blue-200/60 dark:border-blue-900/60'
-                            : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-900/60'
+                            : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-blue-300 border border-emerald-200/60 dark:border-blue-900/60'
                         }`}
                       >
                         {day.pattern === 'odd' ? 'Toq' : 'Juft'}
@@ -604,7 +669,7 @@ export default function ScheduleManagement() {
                       className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${
                         currentDayObj.pattern === 'odd'
                           ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300'
-                          : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300'
+                          : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/70 dark:text-blue-300'
                       }`}
                     >
                       {currentDayObj.pattern === 'odd' ? 'Toq kun' : 'Juft kun'}

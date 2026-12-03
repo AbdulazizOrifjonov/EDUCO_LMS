@@ -177,7 +177,7 @@ export default function StudentGroupPage() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <GraduationCap className="w-5 h-5 text-[#123D78] dark:text-blue-400" />
-              <span className="text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300">
+              <span className="text-[13px] font-medium text-gray-700 dark:text-gray-300">
                 Sizning o‘quv guruhlaringiz ({enrolledGroups.length} ta):
               </span>
             </div>
@@ -206,7 +206,7 @@ export default function StudentGroupPage() {
       )}
 
       {/* Group Hero Banner */}
-      <div className="bg-gradient-to-r from-[#123D78] via-[#1b4b8a] to-[#2563EB] dark:from-emerald-600 dark:via-emerald-700 dark:to-teal-700 rounded-3xl p-6 sm:p-8 text-white shadow-lg relative overflow-hidden">
+      <div className="bg-gradient-to-r from-[#123D78] via-[#1b4b8a] to-[#2563EB] dark:from-blue-600 dark:via-blue-700 dark:to-blue-700 rounded-3xl p-6 sm:p-8 text-white shadow-lg relative overflow-hidden">
         <div className="absolute right-0 top-0 -mt-6 -mr-6 w-56 h-56 bg-white/10 rounded-full blur-2xl pointer-events-none" />
         <div className="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
           <div className="space-y-2">
@@ -268,7 +268,7 @@ export default function StudentGroupPage() {
           <div>
             <span className="text-[11px] text-blue-200 block uppercase font-medium">Holati</span>
             <span className="text-sm font-bold flex items-center gap-1.5 mt-0.5">
-              <ShieldCheck className="w-4 h-4 text-sky-300 dark:text-emerald-300" />
+              <ShieldCheck className="w-4 h-4 text-sky-300 dark:text-blue-300" />
               Faol darslar
             </span>
           </div>
@@ -353,10 +353,10 @@ export default function StudentGroupPage() {
               <button
                 type="button"
                 onClick={() => navigate('/student/grades')}
-                className="p-3 rounded-2xl bg-gray-50 dark:bg-gray-800/60 hover:bg-blue-50 dark:hover:bg-emerald-950/30 border border-gray-200/60 dark:border-gray-700/60 flex items-center justify-between text-left transition-all group cursor-pointer"
+                className="p-3 rounded-2xl bg-gray-50 dark:bg-gray-800/60 hover:bg-blue-50 dark:hover:bg-blue-950/30 border border-gray-200/60 dark:border-gray-700/60 flex items-center justify-between text-left transition-all group cursor-pointer"
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-blue-100 dark:bg-emerald-900/50 text-blue-600 dark:text-emerald-300 flex items-center justify-center">
+                  <div className="w-9 h-9 rounded-xl bg-blue-100 dark:bg-emerald-900/50 text-blue-600 dark:text-blue-300 flex items-center justify-center">
                     <Award className="w-4 h-4" />
                   </div>
                   <div>

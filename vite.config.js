@@ -111,10 +111,20 @@ function syncStoragePlugin() {
     return merged;
   };
 
+  // A sync message carries the whole database (~1 MB). A tab that stops reading (e.g. a
+  // throttled background tab) would make Node buffer every message forever and the dev
+  // server eventually dies with "heap out of memory". Drop such clients instead; the
+  // browser's EventSource reconnects and resyncs by itself.
+  const MAX_SSE_BACKLOG_BYTES = 4 * 1024 * 1024;
   const broadcastRealtime = (payload) => {
     const msg = `data: ${JSON.stringify(payload)}\n\n`;
     sseClients.forEach((client) => {
       try {
+        if (client.writableLength > MAX_SSE_BACKLOG_BYTES) {
+          sseClients.delete(client);
+          client.end();
+          return;
+        }
         client.write(msg);
       } catch (_) {
         sseClients.delete(client);

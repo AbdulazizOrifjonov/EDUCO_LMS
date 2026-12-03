@@ -98,9 +98,11 @@ export function buildAttendanceNotificationText({
   remark = '',
   isHtml = false,
 }) {
-  const sName = studentName || 'Zafarbek Karimov';
-  const effectiveTime = lessonTime && lessonTime !== 'Dars vaqtida' ? lessonTime : '08:30 - 10:00';
-  const effectiveTeacher = teacherName && teacherName !== 'Fan mentori' ? teacherName : 'Abdulazizbek Orifjonov';
+  const sName = studentName || '';
+  const effectiveTime = lessonTime && lessonTime !== 'Dars vaqtida' ? lessonTime : '';
+  const effectiveTeacher = teacherName && teacherName !== 'Fan mentori' ? teacherName : 'EDUCO';
+  // Only print the time line when the real lesson time is known
+  const timeLine = effectiveTime ? `⏰ Dars vaqti: ${effectiveTime}\n\n` : '\n';
 
   let prettyDate = date || new Date().toISOString().split('T')[0];
   if (prettyDate.includes('-')) {
@@ -117,7 +119,7 @@ export function buildAttendanceNotificationText({
     return (
       `🟢 ${bOpen}Hurmatli ota-ona!${bClose}\n\n` +
       `Farzandingiz ${bOpen}${sName}${bClose} bugun (${prettyDate}) darsga keldi.\n` +
-      `⏰ Dars vaqti: ${effectiveTime}\n\n` +
+      timeLine +
       `Farzandingizning bilim olishdagi intilishini qo‘llab-quvvatlaymiz!\n` +
       `Hurmat bilan, ${bOpen}${effectiveTeacher}${bClose}`
     );
@@ -127,7 +129,7 @@ export function buildAttendanceNotificationText({
     return (
       `🟡 ${bOpen}Hurmatli ota-ona!${bClose}\n\n` +
       `Farzandingiz ${bOpen}${sName}${bClose} bugun (${prettyDate}) darsga kechikib keldi.\n` +
-      `⏰ Dars vaqti: ${effectiveTime}\n\n` +
+      timeLine +
       `Iltimos, darslarga o‘z vaqtida qatnashishni nazorat qilishingizni so‘raymiz.\n` +
       `Hurmat bilan, ${bOpen}${effectiveTeacher}${bClose}`
     );
@@ -138,7 +140,7 @@ export function buildAttendanceNotificationText({
     return (
       `ℹ️ ${bOpen}Hurmatli ota-ona!${bClose}\n\n` +
       `Farzandingiz ${bOpen}${sName}${bClose} bugun (${prettyDate}) darsni sababli qoldirdi${reasonText}.\n` +
-      `⏰ Dars vaqti: ${effectiveTime}\n\n` +
+      timeLine +
       `Hurmat bilan, ${bOpen}${effectiveTeacher}${bClose}`
     );
   }
@@ -147,7 +149,7 @@ export function buildAttendanceNotificationText({
   return (
     `🔴 ${bOpen}Hurmatli ota-ona!${bClose}\n\n` +
     `Farzandingiz ${bOpen}${sName}${bClose} bugun (${prettyDate}) darsga kelmadi.\n` +
-    `⏰ Dars vaqti: ${effectiveTime}\n\n` +
+    timeLine +
     `Sababini ma’lum qilishingizni yoki ustoz bilan bog‘lanishingizni so‘raymiz.\n` +
     `Hurmat bilan, ${bOpen}${effectiveTeacher}${bClose}`
   );
@@ -159,9 +161,9 @@ export function buildAttendanceNotificationText({
 export async function notifyStudentAttendance({
   studentId,
   studentName = '',
-  courseName = 'Matematika 1.2',
-  lessonTime = '08:30 - 10:00',
-  teacherName = 'Abdulazizbek Orifjonov',
+  courseName = '',
+  lessonTime = '',
+  teacherName = '',
   status = 'present', // 'present' | 'late' | 'absent' | 'excused'
   prevStatus = null,
   date = null,
@@ -175,8 +177,7 @@ export async function notifyStudentAttendance({
       studentName ||
       student?.fullName ||
       student?.name ||
-      `${student?.first_name || ''} ${student?.last_name || ''}`.trim() ||
-      'Zafarbek Karimov';
+      `${student?.first_name || ''} ${student?.last_name || ''}`.trim();
 
     const messageHtml = buildAttendanceNotificationText({
       status,
@@ -195,9 +196,8 @@ export async function notifyStudentAttendance({
     if (student?.father_telegram_chat_id) targetChatIds.add(student.father_telegram_chat_id);
     if (student?.mother_telegram_chat_id) targetChatIds.add(student.mother_telegram_chat_id);
 
-    // Live Telegram verification: In test mode or when testing attendance,
-    // also forward to Abdulazizbek (1594150529) so live Telegram bot alerts are received immediately!
-    targetChatIds.add(1594150529);
+    // Optional copy to a developer chat while testing; never hardcoded.
+    if (import.meta.env.VITE_TELEGRAM_DEBUG_CHAT_ID) targetChatIds.add(import.meta.env.VITE_TELEGRAM_DEBUG_CHAT_ID);
 
     const sendPromises = Array.from(targetChatIds).map(async (chatId) => {
       return sendTelegramMessage(chatId, messageHtml, 'HTML');
@@ -217,11 +217,11 @@ export async function notifyStudentAttendance({
 export async function notifyStudentGrade({
   studentId,
   studentName = '',
-  courseName = 'Matematika 1.2',
+  courseName = '',
   gradeValue = 5,
   topic = '',
   feedback = '',
-  teacherName = 'Abdulazizbek Orifjonov',
+  teacherName = '',
 }) {
   try {
     const users = localStore.getUsers() || [];
@@ -229,8 +229,8 @@ export async function notifyStudentGrade({
     if (!student) return;
 
     const sName = studentName || student.fullName || student.name || `${student.first_name || ''} ${student.last_name || ''}`.trim();
-    const effectiveTeacher = teacherName && teacherName !== 'Fan mentori' ? teacherName : 'Abdulazizbek Orifjonov';
-    const effectiveCourse = courseName && courseName !== 'Dars' ? courseName : 'Matematika 1.2';
+    const effectiveTeacher = teacherName && teacherName !== 'Fan mentori' ? teacherName : 'EDUCO';
+    const effectiveCourse = courseName && courseName !== 'Dars' ? courseName : 'dars';
     const scoreNum = Number(gradeValue) || 5;
     const scoreStars = '⭐'.repeat(Math.max(1, Math.min(5, scoreNum)));
 

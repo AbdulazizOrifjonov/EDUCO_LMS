@@ -73,7 +73,17 @@
       "showing": "Ko‘rsatilmoqda",
       "of": "dan",
       "refresh": "Yangilash",
-      "refreshing": "Yangilanmoqda..."
+      "refreshing": "Yangilanmoqda...",
+      "website": "Veb-sayt",
+      "installApp": "Ilovani oʻrnatish",
+      "syncData": "Maʼlumotlarni yangilash",
+      "online": "Onlayn",
+      "openMenu": "Menyuni ochish",
+      "collapseSidebar": "Panelni yigʻish",
+      "expandSidebar": "Panelni kengaytirish",
+      "open": "Ochish",
+      "completed": "Tugallangan",
+      "searchShortcut": "Qidirish (Ctrl+K)..."
     },
     "auth": {
       "login": "Kirish",
@@ -103,7 +113,23 @@
       "rememberMe": "Meni eslab qolish",
       "inviteNote": "Taklif havolangiz bormi?",
       "unauthorizedDesc": "Hisobingiz ushbu sahifaga kirish huquqiga ega emas. Agar bu xatolik bo‘lsa, tizim administratoriga murojaat qiling.",
-      "loginIdentifier": "Telefon raqam yoki Login"
+      "loginIdentifier": "Telefon raqam yoki Login",
+      "brandTitle": "O'quv markazingiz uchun yagona boshqaruv tizimi",
+      "brandText": "Davomat, guruhlar, to'lovlar, baholar va muloqot — barchasi bir joyda.",
+      "featureAttendance": "Davomat va SMS xabarnomalar",
+      "featureFinance": "To'lovlar va ish haqi hisobi",
+      "featureReports": "Real vaqtdagi hisobotlar",
+      "installApp": "Ilovani o'rnatish",
+      "devQuickLogin": "Dev rejim: tezkor kirish",
+      "roleCabinet": "{{role}} kabineti",
+      "enterIdentifier": "Iltimos, telefon raqamingizni yoki loginingizni to'liq kiriting",
+      "loginFailed": "Kirishda xatolik yuz berdi",
+      "identifierRequired": "Telefon raqam yoki login kiritilishi shart",
+      "passwordRequired": "Parol kiritilishi shart",
+      "identifierPlaceholder": "+998 90 123 45 67 yoki login",
+      "showPassword": "Parolni ko'rsatish",
+      "hidePassword": "Parolni yashirish",
+      "rightsReserved": "Barcha huquqlar himoyalangan."
     },
     "nav": {
       "dashboard": "Boshqaruv paneli",
@@ -128,7 +154,29 @@
       "settings": "Sozlamalar",
       "profile": "Profil",
       "teacherRatings": "O‘qituvchilar reytingi",
-      "teacherFeedback": "O‘qituvchimga fikr-mulohaza"
+      "teacherFeedback": "O‘qituvchimga fikr-mulohaza",
+      "website": "Veb-sayt",
+      "sections": {
+        "main": "Asosiy",
+        "academic": "Taʻlim jarayoni",
+        "people": "Foydalanuvchilar",
+        "finance": "Moliya",
+        "communication": "Aloqa",
+        "system": "Tizim"
+      },
+      "websiteTabs": {
+        "overview": "Umumiy hisobot",
+        "slider": "Bosh sahifa slayderi",
+        "courses": "Kurslar",
+        "subjects": "Fanlar",
+        "teachers": "Ustozlar",
+        "news": "Yangiliklar",
+        "videos": "Video lavhalar",
+        "gallery": "Darslardan lavhalar",
+        "testimonials": "Fikrlar va sharhlar",
+        "about": "Biz haqimizda va statistika",
+        "settings": "Sayt sozlamalari"
+      }
     },
     "dashboard": {
       "welcome": "Xush kelibsiz, {{name}}",
@@ -207,7 +255,27 @@
       "recentEnrollments": "So‘nggi qabullar",
       "enrollmentSubtitle": "Guruhlarga qabul qilingan so‘nggi o‘quvchilar",
       "noRecentEnrollments": "So‘nggi qabullar yo‘q",
-      "noEnrollmentsDesc": "Kurslarga qabul qilingan talabalar bu yerda aks etadi."
+      "noEnrollmentsDesc": "Kurslarga qabul qilingan talabalar bu yerda aks etadi.",
+      "noRoom": "Xona belgilanmagan",
+      "regularLesson": "Dars mashg‘uloti",
+      "enrolledIn": "{{group}} guruhiga qabul qilingan",
+      "student": "O‘quvchi",
+      "group": "Guruh",
+      "todayTimelineSubtitle": "Bugun o‘tkaziladigan darslar",
+      "scheduleGrid": "To‘liq jadval",
+      "noLessonsFoundDesc": "Bugungi sana uchun faol dars mashg‘ulotlari topilmadi.",
+      "studentInGroup": "Siz {{group}} ({{course}}) guruhidasiz. Darslaringizda omad!",
+      "studentSubtitle": "Dars jadvali, vazifalar va shaxsiy o‘zlashtirish ko‘rsatkichlaringiz.",
+      "sessionsRecorded": "{{count}} ta dars qayd etilgan",
+      "allYourGroups": "Barcha guruhlaringiz ({{count}})",
+      "chatSubtitle": "Ustoz va guruhdoshlar bilan jonli chat",
+      "groupChat": "Guruh chati",
+      "chatRoomDesc": "Savollar va jonli muloqot xonasi",
+      "announcementsSubtitle": "EDUCO jamoasidan muhim yangiliklar",
+      "announcementsChannel": "E’lonlar kanali",
+      "noAnnouncementsDesc": "Xodimlarning yangi e’lonlari shu yerda ko‘rinadi.",
+      "pinned": "Mahkamlangan",
+      "byAuthor": "Muallif: {{author}}"
     },
     "users": {
       "title": "Foydalanuvchilarni boshqarish",
@@ -278,7 +346,8 @@
       "unassignedGroup": "Guruhsiz / Keyinroq biriktirish",
       "studentCreatedAndEnrolled": "Yangi o‘quvchi yaratildi va guruhga biriktirildi!",
       "createStudentSubtitle": "O‘quvchini tizimga kiritish va o‘quv guruhiga biriktirish",
-      "createTeacherSubtitle": "Yangi o‘qituvchini tizimda ro‘yxatdan o‘tkazish"
+      "createTeacherSubtitle": "Yangi o‘qituvchini tizimda ro‘yxatdan o‘tkazish",
+      "uploadAvatar": "Profil rasmini yuklash"
     },
     "courses": {
       "title": "Kurslarni boshqarish",
@@ -908,6 +977,17 @@
       "everyone": "Barcha foydalanuvchilar",
       "content": "E‘lon matni",
       "pinCheckbox": "Ushbu e‘lonni lenta yuqorisiga qadash"
+    },
+    "search": {
+      "passwords": "Parollar bo‘yicha qidirish (ism, familiya, telefon)...",
+      "attendance": "Davomat bo‘yicha qidirish (ustoz ismi, familiyasi, guruh)...",
+      "users": "Foydalanuvchilarni qidirish (ism, familiya, rol, telefon)...",
+      "groups": "Guruhlarni qidirish (guruh nomi, fani, ustozi)...",
+      "courses": "Kurslarni qidirish (kurs nomi, kodi)...",
+      "schedule": "Dars jadvalini qidirish (guruh, xona, ustoz)...",
+      "tuition": "To‘lovlarni qidirish (o‘quvchi ismi, guruhi)...",
+      "grades": "Baholarni qidirish (o‘quvchi ismi, mavzu)...",
+      "chat": "Xabarlar va guruhlarni qidirish..."
     }
   }
 }

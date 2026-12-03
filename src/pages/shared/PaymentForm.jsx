@@ -143,7 +143,7 @@ export default function PaymentForm({ defaultStudentId, onSubmit, onCancel, isLo
       </div>
 
       <div>
-        <label className="text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300 block mb-1.5">
+        <label className="text-[13px] font-medium text-gray-700 dark:text-gray-300 block mb-1.5">
           {t('common.notes', 'Notes')}
         </label>
         <textarea
@@ -154,7 +154,7 @@ export default function PaymentForm({ defaultStudentId, onSubmit, onCancel, isLo
         />
       </div>
 
-      <div className="flex items-center justify-end gap-3 pt-3 border-t border-gray-100 dark:border-gray-800">
+      <div className="flex flex-wrap items-center justify-end gap-3 pt-3 border-t border-gray-100 dark:border-gray-800">
         {onCancel && (
           <Button
             type="button"

@@ -185,7 +185,9 @@ describe('Attendance SMS & 30-Minute Late Update Lifecycle Suite', () => {
     expect(lateUpdate).toBeDefined();
     expect(lateUpdate.attendance_status).toBe('late');
     expect(lateUpdate.message_text).toContain('kechikib keldi');
-    expect(lateUpdate.message_text).toContain('Hurmat bilan, Abdulazizbek Orifjonov');
+    // No teacher given: the message is signed by the centre, never by an invented teacher name.
+    expect(lateUpdate.message_text).toContain('Hurmat bilan, EDUCO');
+    expect(lateUpdate.message_text).not.toContain('Abdulazizbek');
   });
 
   it('5. Students without parent phones: silently skips without error', async () => {

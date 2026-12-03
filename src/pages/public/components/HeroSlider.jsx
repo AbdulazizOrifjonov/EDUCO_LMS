@@ -129,17 +129,18 @@ export default function HeroSlider({ slides = [], onOpenVideo = () => {} }) {
             <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/75 to-black/45 dark:from-[#080d16]/95 dark:via-[#080d16]/80 dark:to-transparent" />
             <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-black/35" />
 
-            {/* Subtle Animated Decorative Glow Spots */}
-            <div className="absolute top-1/4 left-10 w-96 h-96 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none animate-pulse" />
-            <div className="absolute bottom-1/4 right-10 w-96 h-96 bg-blue-500/15 rounded-full blur-3xl pointer-events-none animate-pulse" />
-
             {/* Slide Content Box with Generous Side Clearance to NEVER Collide with Navigation Controls */}
-            <div className="relative z-20 max-w-[1540px] mx-auto h-full px-4 sm:px-14 md:px-24 lg:px-32 xl:px-44 flex flex-col justify-center">
+            <div
+              key={isActive ? 'active' : 'idle'}
+              className={`relative z-20 max-w-[1540px] mx-auto h-full px-4 sm:px-14 md:px-24 lg:px-32 xl:px-44 flex flex-col justify-center transition-opacity duration-300 ${
+                isActive ? 'opacity-100' : 'opacity-0'
+              }`}
+            >
               <div className="max-w-xl sm:max-w-2xl lg:max-w-3xl space-y-3 sm:space-y-6">
                 {/* Badge Pill */}
                 {slide.badge && (
-                  <div className="inline-flex items-center gap-2 px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full bg-blue-500/25 text-blue-200 border border-blue-400/40 dark:bg-emerald-500/20 dark:text-emerald-300 dark:border-emerald-400/30 text-xs sm:text-sm font-bold backdrop-blur-md animate-in fade-in slide-in-from-top-3 duration-500">
-                    <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-blue-300 dark:text-emerald-400 shrink-0" />
+                  <div className="inline-flex items-center gap-2 px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full bg-blue-500/25 text-blue-200 border border-blue-400/40 dark:bg-blue-500/20 dark:text-blue-300 dark:border-blue-400/30 text-xs sm:text-sm font-bold backdrop-blur-md animate-in fade-in slide-in-from-top-3 duration-500">
+                    <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-blue-300 dark:text-blue-400 shrink-0" />
                     <span>{slide.badge}</span>
                   </div>
                 )}
@@ -259,7 +260,7 @@ export default function HeroSlider({ slides = [], onOpenVideo = () => {} }) {
                   onClick={() => setCurrentIndex(idx)}
                   className={`transition-all duration-300 rounded-full cursor-pointer ${
                     isActive
-                      ? 'w-7 sm:w-8 h-2.5 bg-blue-500 shadow-md shadow-blue-500/60 dark:bg-emerald-400 dark:shadow-emerald-400/60'
+                      ? 'w-7 sm:w-8 h-2.5 bg-blue-500 shadow-md shadow-blue-500/60 dark:bg-blue-400 dark:shadow-blue-400/60'
                       : 'w-2.5 h-2.5 bg-white/40 hover:bg-white/80'
                   }`}
                   aria-label={`Slayd ${idx + 1}`}

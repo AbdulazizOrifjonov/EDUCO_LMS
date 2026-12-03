@@ -24,7 +24,6 @@ export function getTeacherStudentIds(teacherId, teacherUser = null) {
     );
 
   const teacherName = (teacher?.fullName || `${teacher?.first_name || ''} ${teacher?.last_name || ''}`).trim().toLowerCase();
-  const teacherSpecialty = (teacher?.specialty || teacher?.subject || '').trim().toLowerCase();
   const teacherPhoneClean = (teacher?.phone || '').replace(/\D/g, '').slice(-9);
 
   // Find all groups belonging to this teacher
@@ -43,9 +42,6 @@ export function getTeacherStudentIds(teacherId, teacherUser = null) {
       return true;
     }
     if (teacherName && gTeacherName && (gTeacherName.includes(teacherName) || teacherName.includes(gTeacherName))) {
-      return true;
-    }
-    if (teacherSpecialty && g.name?.toLowerCase().includes(teacherSpecialty)) {
       return true;
     }
     return false;
@@ -75,28 +71,6 @@ export function getTeacherStudentIds(teacherId, teacherUser = null) {
     }
   });
 
-  // 4. Fallback for Full Stack teacher (Abdulazizbek Orifjonov): guarantee his 3 students are included
-  if (teacherSpecialty.includes('full stack') || teacherSpecialty.includes('it') || teacherName.includes('abdulazizbek')) {
-    users.filter((u) => u.role === 'student').forEach((s) => {
-      const sName = (s.fullName || `${s.first_name || ''} ${s.last_name || ''}`).toLowerCase();
-      const sPhone = (s.phone || '').replace(/\D/g, '').slice(-9);
-      if (
-        sName.includes('arslonov ismoil') ||
-        sName.includes('ismoil arslonov') ||
-        sPhone === '930098339' ||
-        sPhone === '504502846' ||
-        sName.includes('negmatov qudratilla') ||
-        sName.includes('qudratilla negmatov') ||
-        sPhone === '943852253' ||
-        sPhone === '933312253' ||
-        sName.includes('inayatov amirbek') ||
-        sName.includes('amirbek inayatov') ||
-        sPhone === '947882906'
-      ) {
-        studentIds.add(String(s.id));
-      }
-    });
-  }
 
   return studentIds;
 }
@@ -628,12 +602,12 @@ export async function getStudents() {
   return res.users || [];
 }
 
-import { exportUsersMasterExcel, exportToExcel } from '@/utils/excelExport';
-
 /**
- * Export users to full professional Excel workbook with dashboard & formulas
+ * Export users to full professional Excel workbook with dashboard & formulas.
+ * The XLSX writer is loaded on demand so it stays out of the main bundle.
  */
-export function exportUsersToExcel(users) {
+export async function exportUsersToExcel(users) {
+  const { exportUsersMasterExcel } = await import('@/utils/excelExport');
   return exportUsersMasterExcel(users);
 }
 

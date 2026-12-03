@@ -707,7 +707,7 @@ export default function UserManagement() {
                 </button>
 
                 {/* Floating Popover on Hover */}
-                <div className="invisible group-hover/parent:visible opacity-0 group-hover/parent:opacity-100 transition-all duration-200 pointer-events-none group-hover/parent:pointer-events-auto absolute left-0 top-full mt-1.5 w-64 p-3 rounded-2xl bg-white dark:bg-[#1a2332] shadow-2xl border border-gray-200 dark:border-gray-700 z-50 text-left">
+                <div className="invisible group-hover/parent:visible opacity-0 group-hover/parent:opacity-100 transition-all duration-200 pointer-events-none group-hover/parent:pointer-events-auto absolute left-0 top-full mt-1.5 w-64 p-3 rounded-2xl bg-white dark:bg-[#111A2C] shadow-2xl border border-gray-200 dark:border-gray-700 z-50 text-left">
                   <div className="text-[10px] font-bold uppercase tracking-wider text-gray-400 dark:text-gray-400 mb-2 pb-1.5 border-b border-gray-100 dark:border-gray-700/60 flex items-center justify-between">
                     <span>{t('groups.parentContacts', 'Ota-onasi raqamlari')}</span>
                     <span className="text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-bold">
@@ -780,8 +780,8 @@ export default function UserManagement() {
     {
       header: t('common.date', 'Joined'),
       key: 'created_at',
-      className: 'whitespace-nowrap w-[85px]',
-      cellClassName: 'whitespace-nowrap w-[85px]',
+      className: 'hidden xl:table-cell whitespace-nowrap w-[85px]',
+      cellClassName: 'hidden xl:table-cell whitespace-nowrap w-[85px]',
       render: (row) => (
         <span className="text-[11px] text-gray-500 dark:text-gray-400">
           {row.created_at ? new Date(row.created_at).toLocaleDateString() : '—'}
@@ -791,10 +791,11 @@ export default function UserManagement() {
     {
       header: t('common.actions', 'Actions'),
       key: 'actions',
-      className: 'text-right rtl:text-left whitespace-nowrap w-[150px] shrink-0',
-      cellClassName: 'text-right rtl:text-left whitespace-nowrap w-[150px] shrink-0',
+      sticky: 'end',
+      className: 'text-right rtl:text-left whitespace-nowrap w-px',
+      cellClassName: 'text-right rtl:text-left whitespace-nowrap w-px',
       render: (row) => (
-        <div className="flex items-center justify-end gap-1">
+        <div className="flex flex-nowrap items-center justify-end gap-1">
           <Button
             variant="ghost"
             size="sm"
@@ -1205,7 +1206,7 @@ export default function UserManagement() {
         {(() => {
           const tabColorMap = {
             all: {
-              active: 'bg-blue-600 dark:bg-emerald-600 text-white shadow-md shadow-blue-600/30 dark:shadow-emerald-600/30 ring-2 ring-blue-400/40 dark:ring-emerald-400/40',
+              active: 'bg-blue-600 dark:bg-blue-600 text-white shadow-md shadow-blue-600/30 dark:shadow-blue-600/30 ring-2 ring-blue-400/40 dark:ring-blue-400/40',
               inactive: 'bg-white dark:bg-surface-dark-secondary text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-surface-dark-tertiary border border-gray-200/80 dark:border-gray-700/60',
             },
             [ROLES.STUDENT]: {
@@ -1442,7 +1443,7 @@ export default function UserManagement() {
                           )}
                         </div>
                         <div className="min-w-0 flex-1">
-                          <p className="font-bold text-sm text-gray-900 dark:text-gray-100 truncate group-hover:text-blue-600 dark:group-hover:text-emerald-400 transition-colors">
+                          <p className="font-bold text-sm text-gray-900 dark:text-gray-100 truncate group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
                             {row.fullName}
                           </p>
                           <div className="flex items-center gap-1.5 mt-0.5">
@@ -1486,7 +1487,7 @@ export default function UserManagement() {
                           </button>
 
                           {/* Floating Popover on Hover/Focus */}
-                          <div className="invisible group-hover/mobileParent:visible opacity-0 group-hover/mobileParent:opacity-100 transition-all duration-200 pointer-events-none group-hover/mobileParent:pointer-events-auto absolute right-0 bottom-full mb-1.5 w-60 p-2.5 rounded-xl bg-white dark:bg-[#1a2332] shadow-2xl border border-gray-200 dark:border-gray-700 z-50 text-left">
+                          <div className="invisible group-hover/mobileParent:visible opacity-0 group-hover/mobileParent:opacity-100 transition-all duration-200 pointer-events-none group-hover/mobileParent:pointer-events-auto absolute right-0 bottom-full mb-1.5 w-60 p-2.5 rounded-xl bg-white dark:bg-[#111A2C] shadow-2xl border border-gray-200 dark:border-gray-700 z-50 text-left">
                             <div className="text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1.5 pb-1 border-b border-gray-100 dark:border-gray-700/60">
                               {t('groups.parentContacts', 'Ota-onasi raqamlari')}
                             </div>
@@ -1646,7 +1647,7 @@ export default function UserManagement() {
               type="button"
               disabled={page <= 1 || loading}
               onClick={() => setPage((p) => Math.max(p - 1, 1))}
-              className="h-8 w-8 flex items-center justify-center rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#1a2332] text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 disabled:opacity-30 disabled:cursor-not-allowed transition-all shadow-2xs cursor-pointer"
+              className="h-8 w-8 flex items-center justify-center rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#111A2C] text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 disabled:opacity-30 disabled:cursor-not-allowed transition-all shadow-2xs cursor-pointer"
               title="Oldingi sahifa"
             >
               <ChevronLeft className="w-4 h-4 rtl:rotate-180" />
@@ -1686,8 +1687,8 @@ export default function UserManagement() {
                     onClick={() => setPage(item)}
                     className={`h-8 min-w-[32px] px-2.5 flex items-center justify-center rounded-lg text-xs font-bold transition-all cursor-pointer ${
                       isActive
-                        ? 'bg-brand-navy dark:bg-emerald-600 text-white shadow-xs ring-1 ring-brand-navy/30 dark:ring-emerald-500/40'
-                        : 'bg-white dark:bg-[#1a2332] border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 hover:border-gray-300'
+                        ? 'bg-brand-navy dark:bg-emerald-600 text-white shadow-xs ring-1 ring-brand-navy/30 dark:ring-blue-500/40'
+                        : 'bg-white dark:bg-[#111A2C] border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 hover:border-gray-300'
                     }`}
                   >
                     {item}
@@ -1700,7 +1701,7 @@ export default function UserManagement() {
               type="button"
               disabled={page >= totalPages || loading}
               onClick={() => setPage((p) => Math.min(p + 1, totalPages))}
-              className="h-8 w-8 flex items-center justify-center rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#1a2332] text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 disabled:opacity-30 disabled:cursor-not-allowed transition-all shadow-2xs cursor-pointer"
+              className="h-8 w-8 flex items-center justify-center rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#111A2C] text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 disabled:opacity-30 disabled:cursor-not-allowed transition-all shadow-2xs cursor-pointer"
               title="Keyingi sahifa"
             >
               <ChevronRight className="w-4 h-4 rtl:rotate-180" />

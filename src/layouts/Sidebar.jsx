@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
@@ -13,15 +13,68 @@ import {
   Sparkles,
   Camera,
   RefreshCw,
+  ArrowUpRight,
 } from 'lucide-react';
 import useAuth from '@/hooks/useAuth';
 import useTheme from '@/hooks/useTheme';
-import { SUPPORTED_LANGUAGES, ROLES } from '@/lib/constants';
+import { SUPPORTED_LANGUAGES } from '@/lib/constants';
 import { LanguageFlag } from '@/components/LanguageSelector';
 import { uploadAvatar } from '@/services/settingsService';
 import ImageCropperModal from '@/components/ui/ImageCropperModal';
 import { localStore } from '@/lib/localStore';
 import { isMentorUser, getRoleLabel } from '@/components/ui/RoleBadge';
+
+/* Navigation is grouped into sections by the route segment that follows the role prefix. */
+const SECTION_BY_SEGMENT = {
+  '': 'main',
+  dashboard: 'main',
+  notifications: 'main',
+  attendance: 'academic',
+  groups: 'academic',
+  group: 'academic',
+  courses: 'academic',
+  schedule: 'academic',
+  homework: 'academic',
+  materials: 'academic',
+  grades: 'academic',
+  users: 'people',
+  students: 'people',
+  teachers: 'people',
+  passwords: 'people',
+  reminders: 'people',
+  'teacher-ratings': 'people',
+  ratings: 'people',
+  tuition: 'finance',
+  payroll: 'finance',
+  reports: 'finance',
+  announcements: 'communication',
+  chat: 'communication',
+  sms: 'communication',
+  'teacher-feedback': 'communication',
+  audit: 'system',
+  website: 'system',
+  settings: 'system',
+};
+
+const SECTION_ORDER = ['main', 'academic', 'people', 'finance', 'communication', 'system'];
+
+const SECTION_FALLBACK = {
+  main: 'Asosiy',
+  academic: 'Taʻlim jarayoni',
+  people: 'Foydalanuvchilar',
+  finance: 'Moliya',
+  communication: 'Aloqa',
+  system: 'Tizim',
+};
+
+function getSegment(path = '') {
+  const parts = String(path).split('?')[0].split('/').filter(Boolean);
+  return parts[1] || '';
+}
+
+function toCamel(segment) {
+  return segment.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
+}
 
 export default function Sidebar({
   items = [],
@@ -38,16 +91,19 @@ export default function Sidebar({
   const { theme, toggleTheme } = useTheme();
   const [langMenuOpen, setLangMenuOpen] = useState(false);
   const [cropAvatarFile, setCropAvatarFile] = useState(null);
-  const [expandedSubmenus, setExpandedSubmenus] = useState({
-    '/owner/website': true,
-    '/admin/website': true,
-  });
+  const [expandedSubmenus, setExpandedSubmenus] = useState(() => ({
+    '/owner/website': location.pathname.includes('/website'),
+    '/admin/website': location.pathname.includes('/website'),
+  }));
+  const [isRefreshingSync, setIsRefreshingSync] = useState(false);
 
   const navRef = useRef(null);
+  const langRef = useRef(null);
   const scrollKey = `educo_sidebar_scroll_${role || 'user'}`;
   const isRestoringScrollRef = useRef(false);
+  const isCompact = collapsed && !mobileOpen;
 
-  // Restore sidebar scroll position across route navigations, sub-page changes, reloads, and mobile sidebar toggle
+  // Restore sidebar scroll position across route navigations, reloads and mobile drawer toggles
   useEffect(() => {
     const restoreScroll = () => {
       try {
@@ -59,55 +115,66 @@ export default function Sidebar({
             navRef.current.scrollTop = top;
           }
         }
-      } catch {}
+      } catch {
+        /* sessionStorage unavailable */
+      }
     };
 
-    // 1. Immediate restore
     restoreScroll();
-
-    // 2. Scheduled microtask and animation frames to guarantee scroll persistence after DOM layout & mobile drawer transition
+    let t1;
+    let t2;
     const rafId = requestAnimationFrame(() => {
       restoreScroll();
-      const t1 = setTimeout(restoreScroll, 60);
-      const t2 = setTimeout(() => {
+      t1 = setTimeout(restoreScroll, 60);
+      t2 = setTimeout(() => {
         restoreScroll();
         isRestoringScrollRef.current = false;
       }, 180);
-      return () => {
-        clearTimeout(t1);
-        clearTimeout(t2);
-      };
     });
 
-    return () => cancelAnimationFrame(rafId);
+    return () => {
+      cancelAnimationFrame(rafId);
+      clearTimeout(t1);
+      clearTimeout(t2);
+    };
   }, [location.pathname, location.search, scrollKey, mobileOpen]);
 
-  // Persist sidebar scroll position as the user scrolls
   const handleNavScroll = (e) => {
     if (isRestoringScrollRef.current) return;
-    const top = e.currentTarget.scrollTop;
     try {
-      sessionStorage.setItem(scrollKey, String(top));
-    } catch {}
+      sessionStorage.setItem(scrollKey, String(e.currentTarget.scrollTop));
+    } catch {
+      /* sessionStorage unavailable */
+    }
   };
+
+  // Close the language popover on outside click
+  useEffect(() => {
+    if (!langMenuOpen) return undefined;
+    const onDown = (e) => {
+      if (langRef.current && !langRef.current.contains(e.target)) setLangMenuOpen(false);
+    };
+    document.addEventListener('mousedown', onDown);
+    return () => document.removeEventListener('mousedown', onDown);
+  }, [langMenuOpen]);
+
+  // Dismiss mobile virtual keyboard whenever sidebar opens; close on Escape
+  useEffect(() => {
+    if (!mobileOpen) return undefined;
+    if (typeof document !== 'undefined' && typeof document.activeElement?.blur === 'function') {
+      document.activeElement.blur();
+    }
+    const onKey = (e) => {
+      if (e.key === 'Escape') onCloseMobile();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [mobileOpen, onCloseMobile]);
 
   const toggleSubmenu = (menuPath) => {
-    setExpandedSubmenus((prev) => ({
-      ...prev,
-      [menuPath]: !prev[menuPath],
-    }));
+    setExpandedSubmenus((prev) => ({ ...prev, [menuPath]: !prev[menuPath] }));
   };
 
-  // Dismiss mobile virtual keyboard whenever sidebar opens
-  useEffect(() => {
-    if (mobileOpen) {
-      if (typeof document !== 'undefined' && document.activeElement && typeof document.activeElement.blur === 'function') {
-        document.activeElement.blur();
-      }
-    }
-  }, [mobileOpen]);
-
-  // Derived user details
   const displayName =
     profile?.full_name ||
     profile?.name ||
@@ -115,19 +182,18 @@ export default function Sidebar({
     user?.email?.split('@')[0] ||
     'User';
 
-  const userEmail = profile?.email || user?.email || '';
   const userRole = (profile?.role || user?.user_metadata?.role || role || 'student').toLowerCase();
 
-  // Avatar initials
-  const initials = displayName
-    .split(' ')
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join('') || 'U';
+  const initials =
+    displayName
+      .split(' ')
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0]?.toUpperCase())
+      .join('') || 'U';
 
-  // Live due reminders count for Owner & Admin
-  const dueRemindersCount = React.useMemo(() => {
+  // Due reminders count for Owner & Admin
+  const dueRemindersCount = useMemo(() => {
     if (!['owner', 'admin'].includes(userRole)) return 0;
     try {
       const all = localStore.getStudentReminders ? localStore.getStudentReminders() : [];
@@ -138,16 +204,12 @@ export default function Sidebar({
     }
   }, [userRole]);
 
-  const [isRefreshingSync, setIsRefreshingSync] = useState(false);
-
   const handleFullSystemRefresh = async () => {
     setIsRefreshingSync(true);
     try {
       await localStore.forceRefreshFromServer();
-      setTimeout(() => {
-        window.location.reload();
-      }, 400);
-    } catch (_) {
+      setTimeout(() => window.location.reload(), 400);
+    } catch {
       setIsRefreshingSync(false);
     }
   };
@@ -165,45 +227,27 @@ export default function Sidebar({
     i18n.changeLanguage(langCode);
     try {
       localStorage.setItem('educo-lang', langCode);
-    } catch (e) {}
+    } catch {
+      /* storage unavailable */
+    }
     const targetLang = SUPPORTED_LANGUAGES.find((l) => l.code === langCode);
-    const dir = targetLang?.dir || 'ltr';
-    document.documentElement.dir = dir;
+    document.documentElement.dir = targetLang?.dir || 'ltr';
     document.documentElement.lang = langCode;
     setLangMenuOpen(false);
   };
 
-  // Role badge styling
-  const getRoleBadgeClasses = (r) => {
-    switch (r) {
-      case ROLES.MENTOR:
-      case 'mentor':
-        return 'bg-gradient-to-r from-amber-500/30 via-orange-500/30 to-yellow-500/25 text-amber-200 border-amber-400/60 font-black';
-      case ROLES.OWNER:
-      case 'owner':
-        return 'bg-rose-500/25 text-rose-200 border-rose-400/40';
-      case ROLES.ADMIN:
-      case 'admin':
-        return 'bg-purple-500/25 text-purple-200 border-purple-400/40';
-      case ROLES.TEACHER:
-      case 'teacher':
-        return 'bg-amber-500/25 text-amber-200 border-amber-400/40';
-      case ROLES.STUDENT:
-      case 'student':
-      default:
-        return 'bg-emerald-500/25 text-emerald-200 border-emerald-400/40';
-    }
-  };
+  const currentLang = SUPPORTED_LANGUAGES.find((l) => l.code === i18n.language) || SUPPORTED_LANGUAGES[0];
+  const isRtl = i18n.dir ? i18n.dir() === 'rtl' : currentLang.dir === 'rtl';
 
-  const currentLang =
-    SUPPORTED_LANGUAGES.find((l) => l.code === i18n.language) ||
-    SUPPORTED_LANGUAGES[0];
-
-  // Helper for translating navigation labels
   const getNavLabel = (item) => {
     if (item.labelKey) return t(item.labelKey, item.label);
+    const segment = getSegment(item.path);
+    if (segment) {
+      const key = `nav.${toCamel(segment)}`;
+      const translated = t(key);
+      if (translated && translated !== key) return translated;
+    }
     if (typeof item.label === 'string') {
-      // Check if it's already translated or matching a nav key
       const key = `nav.${item.label.toLowerCase().replace(/\s+/g, '')}`;
       const translated = t(key);
       return translated !== key ? translated : item.label;
@@ -211,410 +255,335 @@ export default function Sidebar({
     return item.label;
   };
 
-  const isRtl = i18n.dir ? i18n.dir() === 'rtl' : currentLang.dir === 'rtl';
+  // Group items into ordered sections while keeping each item's relative order
+  const sections = useMemo(() => {
+    const buckets = new Map();
+    items.forEach((item) => {
+      const key = item.section || SECTION_BY_SEGMENT[getSegment(item.path)] || 'system';
+      if (!buckets.has(key)) buckets.set(key, []);
+      buckets.get(key).push(item);
+    });
+    const ordered = SECTION_ORDER.filter((k) => buckets.has(k));
+    const extra = [...buckets.keys()].filter((k) => !SECTION_ORDER.includes(k));
+    return [...ordered, ...extra].map((k) => ({ key: k, items: buckets.get(k) }));
+  }, [items]);
+
+  const isUserMentor = isMentorUser(profile || user, userRole);
+  const roleBadgeText = isUserMentor
+    ? i18n?.language?.startsWith('ru')
+      ? 'МЕНТОР'
+      : 'MENTOR'
+    : getRoleLabel(userRole, false, i18n?.language);
+
+  const itemBase =
+    'group relative flex items-center rounded-lg text-[13.5px] transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-white/40 ' +
+    'before:absolute before:top-1/2 before:h-5 before:w-[3px] before:-translate-y-1/2 before:rounded-full before:bg-blue-300 before:transition-transform before:duration-200 before:ease-out-expo ' +
+    (isRtl ? 'before:-right-3 ' : 'before:-left-3 ');
+
+  const itemState = (active) =>
+    active
+      ? 'bg-white/[0.10] text-white font-semibold before:scale-y-100'
+      : 'text-white/70 font-medium hover:bg-white/[0.06] hover:text-white before:scale-y-0';
+
+  const renderItem = (item, index) => {
+    const Icon = item.icon || Sparkles;
+    const label = getNavLabel(item);
+    const isDashboardItem =
+      item.path === `/${role}` || item.path === `/${role}/dashboard` || item.labelKey === 'nav.dashboard';
+    const isActiveRoute = isDashboardItem
+      ? location.pathname === `/${role}` || location.pathname === `/${role}/dashboard`
+      : location.pathname === item.path || location.pathname.startsWith(`${item.path}/`);
+
+    let badgeCount = item.badge;
+    if (item.path && item.path.includes('/reminders') && dueRemindersCount > 0) {
+      badgeCount = dueRemindersCount;
+    }
+
+    const hasChildren = Array.isArray(item.children) && item.children.length > 0;
+
+    if (hasChildren) {
+      const isSubmenuExpanded = Boolean(expandedSubmenus[item.path]);
+      const currentTab = new URLSearchParams(location.search).get('tab');
+      const isInSection = location.pathname.startsWith(item.path);
+
+      return (
+        <div key={item.path || index}>
+          <button
+            type="button"
+            onClick={() => {
+              if (isCompact) onToggleCollapse();
+              toggleSubmenu(item.path);
+            }}
+            title={isCompact ? label : undefined}
+            aria-expanded={isSubmenuExpanded}
+            className={`${itemBase} ${itemState(isInSection)} w-full ${isCompact ? 'h-10 justify-center px-0' : 'h-10 gap-3 px-3'}`}
+          >
+            <Icon className="h-[18px] w-[18px] shrink-0" strokeWidth={isInSection ? 2.2 : 1.9} />
+            {!isCompact && (
+              <>
+                <span className="flex-1 truncate text-start">{label}</span>
+                <ChevronDown
+                  className={`h-4 w-4 shrink-0 text-white/50 transition-transform duration-200 ${isSubmenuExpanded ? 'rotate-180' : ''}`}
+                />
+              </>
+            )}
+          </button>
+
+          {!isCompact && (
+            <div
+              className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out-expo ${
+                isSubmenuExpanded ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+              }`}
+            >
+              <div className="overflow-hidden">
+                <div
+                  className={`mb-1.5 mt-1 space-y-0.5 border-white/10 ${
+                    isRtl ? 'mr-[22px] border-r pr-2' : 'ml-[22px] border-l pl-2'
+                  }`}
+                >
+                  {item.children.map((child) => {
+                    const ChildIcon = child.icon || Sparkles;
+                    const isThisTabActive =
+                      isInSection && (currentTab === child.tab || (!currentTab && child.tab === 'overview'));
+                    return (
+                      <NavLink
+                        key={child.tab}
+                        to={`${item.path}?tab=${child.tab}`}
+                        onClick={onCloseMobile}
+                        tabIndex={isSubmenuExpanded ? 0 : -1}
+                        className={`flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-[12.5px] transition-colors duration-150 ${
+                          isThisTabActive
+                            ? 'bg-white/[0.08] font-semibold text-white'
+                            : 'text-white/60 hover:bg-white/[0.05] hover:text-white'
+                        }`}
+                      >
+                        <ChildIcon className={`h-3.5 w-3.5 shrink-0 ${isThisTabActive ? 'text-blue-300' : 'opacity-70'}`} />
+                        <span className="truncate">{t(`nav.websiteTabs.${child.tab}`, child.label)}</span>
+                      </NavLink>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    return (
+      <NavLink
+        key={item.path || index}
+        to={item.path}
+        onClick={onCloseMobile}
+        title={isCompact ? label : undefined}
+        aria-current={isActiveRoute ? 'page' : undefined}
+        className={`${itemBase} ${itemState(isActiveRoute)} ${isCompact ? 'h-10 justify-center px-0' : 'h-10 gap-3 px-3'}`}
+      >
+        <Icon className="h-[18px] w-[18px] shrink-0" strokeWidth={isActiveRoute ? 2.2 : 1.9} />
+        {!isCompact && <span className="flex-1 truncate">{label}</span>}
+        {badgeCount !== undefined && badgeCount !== null && badgeCount > 0 && (
+          <span
+            className={`flex items-center justify-center rounded-full font-semibold tabular-nums ${
+              item.path?.includes('/reminders') ? 'bg-amber-400 text-amber-950' : 'bg-white/15 text-white'
+            } ${isCompact ? 'absolute right-1 top-1 h-4 min-w-[16px] px-1 text-[10px]' : 'h-5 min-w-[20px] px-1.5 text-[11px]'}`}
+          >
+            {badgeCount}
+          </span>
+        )}
+      </NavLink>
+    );
+  };
 
   return (
     <>
-      {/* Mobile Backdrop */}
+      {/* Mobile backdrop */}
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm transition-opacity lg:hidden"
-          onClick={() => {
-            if (typeof document !== 'undefined' && document.activeElement && typeof document.activeElement.blur === 'function') {
-              document.activeElement.blur();
-            }
-            onCloseMobile();
-          }}
+          className="animate-backdrop fixed inset-0 z-40 bg-slate-950/50 backdrop-blur-[2px] lg:hidden"
+          onClick={onCloseMobile}
           aria-hidden="true"
         />
       )}
 
-      {/* Main Sidebar Element */}
       <aside
         style={{
           paddingTop: 'env(safe-area-inset-top, 0px)',
           paddingBottom: 'env(safe-area-inset-bottom, 0px)',
         }}
-        className={`fixed top-0 bottom-0 z-50 flex flex-col bg-gradient-to-b from-[#123D78] via-[#1b4b8a] to-[#2563EB] text-white shadow-2xl transition-all duration-300 ease-in-out dark:bg-none dark:bg-[#101827] dark:border-r dark:border-gray-800/80
-          ${isRtl ? 'right-0' : 'left-0'}
-          ${collapsed ? 'lg:w-20' : 'lg:w-64'}
-          w-72 max-w-[85vw]
-          ${
-            mobileOpen
-              ? 'translate-x-0'
-              : isRtl
-              ? 'translate-x-full lg:translate-x-0'
-              : '-translate-x-full lg:translate-x-0'
-          }
-        `}
+        aria-label="Sidebar"
+        className={`fixed bottom-0 top-0 z-50 flex w-72 max-w-[85vw] flex-col bg-[#0F2242] text-white transition-[transform,width] duration-300 ease-out-expo dark:border-white/[0.06] dark:bg-[#0A1120] ${
+          isRtl ? 'right-0 dark:border-l' : 'left-0 dark:border-r'
+        } ${collapsed ? 'lg:w-20' : 'lg:w-64'} ${mobileOpen ? 'shadow-2xl' : ''} ${
+          mobileOpen ? 'translate-x-0' : isRtl ? 'translate-x-full lg:translate-x-0' : '-translate-x-full lg:translate-x-0'
+        }`}
       >
-        {/* Light Mode Glow / Shula (banner-inspired vertical sheen, strictly hidden in dark mode) */}
-        <div className="pointer-events-none absolute inset-0 overflow-hidden dark:hidden" aria-hidden="true">
-          <div className="absolute -bottom-10 -right-10 h-64 w-64 rounded-full bg-white/10 blur-2xl" />
-          <div className="absolute bottom-1/3 -left-10 h-48 w-48 rounded-full bg-sky-300/10 blur-3xl" />
-        </div>
-        {/* Header / Logo Section */}
+        {/* Brand */}
         <div
-          className={`relative flex h-16 items-center border-b border-white/10 dark:border-gray-800 ${
-            collapsed && !mobileOpen ? 'justify-center px-2' : 'justify-between px-4'
+          className={`flex h-16 shrink-0 items-center border-b border-white/[0.07] ${
+            isCompact ? 'justify-center px-2' : 'justify-between gap-2 px-4'
           }`}
         >
-          {collapsed && !mobileOpen ? (
-            /* When collapsed: NO logo image in sidebar! The toggle button sits right here in its place (4-burchak) */
+          {isCompact ? (
             <button
               type="button"
               onClick={onToggleCollapse}
-              className="hidden lg:flex h-10 w-10 items-center justify-center rounded-xl bg-white/20 hover:bg-white/30 text-white shadow-md border border-white/25 hover:scale-105 active:scale-95 transition-all"
-              title={t('common.expand', 'Yon panelni kengaytirish')}
-              aria-label="Expand sidebar"
+              className="hidden h-10 w-10 items-center justify-center rounded-lg text-white/80 transition-colors hover:bg-white/10 hover:text-white lg:flex"
+              title={t('common.expandSidebar', 'Panelni kengaytirish')}
+              aria-label={t('common.expandSidebar', 'Expand sidebar')}
             >
-              {isRtl ? (
-                <ChevronLeft className="h-5 w-5" />
-              ) : (
-                <ChevronRight className="h-5 w-5" />
-              )}
+              {isRtl ? <ChevronLeft className="h-5 w-5" /> : <ChevronRight className="h-5 w-5" />}
             </button>
           ) : (
             <>
-              {/* When expanded: Full EDUCO Logo on left */}
               <NavLink
                 to={`/${userRole}/dashboard`}
-                className="flex items-center gap-2.5 transition-opacity hover:opacity-95"
+                className="flex min-w-0 items-center gap-2 rounded-md transition-opacity hover:opacity-90"
                 onClick={onCloseMobile}
                 title="EDUCO LMS"
               >
-                <img
-                  src="/educo-logo-white.png"
-                  alt="EDUCO"
-                  className="h-8 sm:h-9 w-auto object-contain drop-shadow-sm"
-                />
-                <span className="rounded-md bg-white/15 px-1.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-white border border-white/20 shadow-xs translate-y-2">
+                <img src="/educo-logo-white.png" alt="EDUCO" className="h-8 w-auto object-contain" />
+                <span className="mt-2 rounded border border-white/15 px-1 py-px text-[9.5px] font-semibold uppercase tracking-[0.12em] text-white/70">
                   LMS
                 </span>
               </NavLink>
 
-              {/* Mobile Close Button */}
               <button
                 type="button"
                 onClick={onCloseMobile}
-                className="rounded-lg p-1.5 text-white/70 hover:bg-white/10 hover:text-white lg:hidden"
+                className="rounded-lg p-2 text-white/60 transition-colors hover:bg-white/10 hover:text-white lg:hidden"
                 aria-label={t('common.close', 'Close menu')}
               >
                 <X className="h-5 w-5" />
               </button>
 
-              {/* Desktop Collapse Button */}
               <button
                 type="button"
                 onClick={onToggleCollapse}
-                className="hidden lg:flex items-center justify-center rounded-lg p-1.5 text-white/70 hover:bg-white/10 hover:text-white transition-colors"
-                title={t('common.collapse', 'Yon panelni yig‘ish')}
-                aria-label="Collapse sidebar"
+                className="hidden rounded-lg p-1.5 text-white/50 transition-colors hover:bg-white/10 hover:text-white lg:flex"
+                title={t('common.collapseSidebar', 'Panelni yigʻish')}
+                aria-label={t('common.collapseSidebar', 'Collapse sidebar')}
               >
-                {isRtl ? (
-                  <ChevronRight className="h-5 w-5" />
-                ) : (
-                  <ChevronLeft className="h-5 w-5" />
-                )}
+                {isRtl ? <ChevronRight className="h-5 w-5" /> : <ChevronLeft className="h-5 w-5" />}
               </button>
             </>
           )}
         </div>
 
-        {/* Navigation Items (Scrollable without ugly scrollbars) */}
+        {/* Navigation */}
         <nav
           ref={navRef}
           onScroll={handleNavScroll}
           data-preserve-scroll="true"
-          className="sidebar-scroll flex-1 space-y-1.5 overflow-y-auto overflow-x-hidden px-3 py-4"
+          className="sidebar-scroll flex-1 overflow-y-auto overflow-x-hidden px-3 pb-4 pt-2"
         >
-          {items.map((item, index) => {
-            const Icon = item.icon || Sparkles;
-            const label = getNavLabel(item);
-            const isDashboardItem =
-              item.path === `/${role}` ||
-              item.path === `/${role}/dashboard` ||
-              item.labelKey === 'nav.dashboard';
-            const isActiveRoute = isDashboardItem
-              ? location.pathname === `/${role}` ||
-                location.pathname === `/${role}/dashboard`
-              : location.pathname === item.path ||
-                location.pathname.startsWith(`${item.path}/`);
-
-            let badgeCount = item.badge;
-            if (item.path && item.path.includes('/reminders') && dueRemindersCount > 0) {
-              badgeCount = dueRemindersCount;
-            }
-
-            const hasChildren = Array.isArray(item.children) && item.children.length > 0;
-            const isSubmenuExpanded = Boolean(expandedSubmenus[item.path]);
-            const isChildActive = hasChildren && item.children.some((child) => {
-              const currentSearch = new URLSearchParams(location.search);
-              return location.pathname.startsWith(item.path) && currentSearch.get('tab') === child.tab;
-            });
-
-            if (hasChildren) {
-              return (
-                <div key={item.path || index} className="space-y-1">
-                  <div
-                    onClick={() => {
-                      if (collapsed && !mobileOpen) {
-                        onToggleCollapse();
-                      }
-                      toggleSubmenu(item.path);
-                    }}
-                    title={collapsed && !mobileOpen ? label : undefined}
-                    className={`
-                      group relative flex items-center gap-3.5 rounded-xl px-3.5 py-2.5 text-sm transition-all duration-200 cursor-pointer
-                      ${
-                        isActiveRoute || isChildActive
-                          ? 'bg-gradient-to-r from-emerald-600 to-teal-700 text-white font-semibold shadow-lg shadow-emerald-950/50 ring-1 ring-emerald-400/25'
-                          : 'font-medium text-white/80 hover:bg-white/10 hover:text-white dark:text-gray-300 dark:hover:bg-gray-800/70 dark:hover:text-white'
-                      }
-                      ${collapsed && !mobileOpen ? 'justify-center px-2' : ''}
-                    `}
-                  >
-                    {/* Nav Icon */}
-                    <Icon
-                      className={`h-5 w-5 flex-shrink-0 transition-transform duration-200 ${
-                        isActiveRoute || isChildActive ? 'scale-105 text-white' : 'group-hover:scale-110'
-                      }`}
-                    />
-
-                    {/* Nav Label */}
-                    {(!collapsed || mobileOpen) && (
-                      <span className="flex-1 truncate tracking-wide">{label}</span>
-                    )}
-
-                    {/* Chevron toggle icon */}
-                    {(!collapsed || mobileOpen) && (
-                      <ChevronDown
-                        className={`w-4 h-4 text-white/70 transition-transform duration-200 ${
-                          isSubmenuExpanded ? 'rotate-180 text-white' : ''
-                        }`}
-                      />
-                    )}
-                  </div>
-
-                  {/* Nested Sub-Menu with smooth slide animation */}
-                  {isSubmenuExpanded && (!collapsed || mobileOpen) && (
-                    <div className="pl-6 pr-1 py-1 space-y-0.5 border-l-2 border-emerald-500/30 ml-4 animate-in fade-in slide-in-from-top-1 duration-150">
-                      {item.children.map((child) => {
-                        const ChildIcon = child.icon || Sparkles;
-                        const currentSearch = new URLSearchParams(location.search);
-                        const isThisTabActive =
-                          location.pathname.startsWith(item.path) &&
-                          (currentSearch.get('tab') === child.tab ||
-                            (!currentSearch.get('tab') && child.tab === 'overview'));
-
-                        return (
-                          <NavLink
-                            key={child.tab}
-                            to={`${item.path}?tab=${child.tab}`}
-                            onClick={onCloseMobile}
-                            className={`
-                              flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-150
-                              ${
-                                isThisTabActive
-                                  ? 'bg-emerald-500/20 text-emerald-300 font-bold border-l-2 border-emerald-400 shadow-2xs'
-                                  : 'text-white/70 hover:text-white hover:bg-white/5 dark:text-gray-400 dark:hover:text-gray-200'
-                              }
-                            `}
-                          >
-                            <ChildIcon className={`w-3.5 h-3.5 shrink-0 ${isThisTabActive ? 'text-emerald-400' : 'opacity-70'}`} />
-                            <span className="truncate">{child.label}</span>
-                          </NavLink>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-              );
-            }
-
-            return (
-              <NavLink
-                key={item.path || index}
-                to={item.path}
-                onClick={onCloseMobile}
-                title={collapsed && !mobileOpen ? label : undefined}
-                className={`
-                  group relative flex items-center gap-3.5 rounded-xl px-3.5 py-2.5 text-sm transition-all duration-200
-                  ${
-                    isActiveRoute
-                      ? 'bg-gradient-to-r from-blue-600 to-blue-500 dark:from-emerald-600 dark:to-teal-700 text-white font-semibold shadow-lg shadow-blue-950/50 dark:shadow-emerald-950/50 ring-1 ring-white/25 dark:ring-emerald-400/25'
-                      : 'font-medium text-white/80 hover:bg-white/10 hover:text-white dark:text-gray-300 dark:hover:bg-gray-800/70 dark:hover:text-white'
-                  }
-                  ${collapsed && !mobileOpen ? 'justify-center px-2' : ''}
-                `}
-              >
-                {/* Nav Icon */}
-                <Icon
-                  className={`h-5 w-5 flex-shrink-0 transition-transform duration-200 ${
-                    isActiveRoute ? 'scale-105 text-white' : 'group-hover:scale-110'
-                  }`}
-                />
-
-                {/* Nav Label */}
-                {(!collapsed || mobileOpen) && (
-                  <span className="flex-1 truncate tracking-wide">{label}</span>
-                )}
-
-                {/* Badge if present */}
-                {badgeCount !== undefined && badgeCount !== null && badgeCount > 0 && (
-                  <span
-                    className={`flex h-5 min-w-[20px] items-center justify-center rounded-full px-1.5 text-xs font-black
-                      ${
-                        item.path && item.path.includes('/reminders')
-                          ? collapsed && !mobileOpen
-                            ? 'absolute top-1 right-1 h-4 min-w-[16px] text-[10px] bg-amber-500 text-white animate-pulse shadow-sm'
-                            : 'bg-amber-500 text-white font-black shadow-xs animate-pulse'
-                          : collapsed && !mobileOpen
-                          ? 'absolute top-1 right-1 h-4 min-w-[16px] text-[10px] bg-blue-500 dark:bg-emerald-600 text-white'
-                          : 'bg-white/20 text-white backdrop-blur-sm'
-                      }
-                    `}
-                  >
-                    {badgeCount}
-                  </span>
-                )}
-              </NavLink>
-            );
-          })}
+          {sections.map((section, sIdx) => (
+            <div key={section.key} className={sIdx === 0 ? '' : 'mt-4'}>
+              {isCompact ? (
+                sIdx > 0 && <div className="mx-auto mb-3 h-px w-8 bg-white/10" aria-hidden="true" />
+              ) : (
+                <p className="mb-1.5 px-3 pt-2 text-[10.5px] font-semibold uppercase tracking-[0.09em] text-white/35">
+                  {t(`nav.sections.${section.key}`, SECTION_FALLBACK[section.key] || section.key)}
+                </p>
+              )}
+              <div className="space-y-0.5">{section.items.map(renderItem)}</div>
+            </div>
+          ))}
         </nav>
 
-        {/* Footer Section */}
-        <div className="border-t border-white/10 p-3 space-y-2 dark:border-gray-800 shrink-0">
-          {/* Controls: Language & Theme */}
-          <div
-            className={`flex items-center gap-2 ${
-              collapsed && !mobileOpen ? 'flex-col' : 'justify-between'
-            }`}
-          >
-            {/* Language Selector Dropdown */}
-            <div className="relative">
+        {/* Footer */}
+        <div className="shrink-0 space-y-2 border-t border-white/[0.07] p-3">
+          {/* Language & theme — the header hides these below the `sm` breakpoint */}
+          <div className={`flex items-center gap-1 sm:hidden ${isCompact ? 'flex-col' : 'justify-between'}`}>
+            <div className="relative" ref={langRef}>
               <button
                 type="button"
-                onClick={() => setLangMenuOpen(!langMenuOpen)}
-                className="flex items-center gap-2 rounded-lg p-2 text-white/80 transition-colors hover:bg-white/10 hover:text-white dark:text-gray-300 dark:hover:bg-gray-800"
+                onClick={() => setLangMenuOpen((v) => !v)}
+                className="flex h-9 items-center gap-2 rounded-lg px-2.5 text-white/75 transition-colors hover:bg-white/10 hover:text-white"
                 title={t('common.language', 'Language')}
                 aria-label="Select language"
+                aria-expanded={langMenuOpen}
               >
-                <LanguageFlag code={currentLang.code} className="w-5 h-3.5" />
-                {(!collapsed || mobileOpen) && (
-                  <span className="text-xs font-semibold uppercase tracking-wider">
-                    {currentLang.code}
-                  </span>
-                )}
+                <LanguageFlag code={currentLang.code} className="h-3.5 w-5" />
+                <span className="text-xs font-semibold uppercase tracking-wider">{currentLang.code}</span>
               </button>
 
               {langMenuOpen && (
                 <div
-                  className={`absolute bottom-full mb-2 z-50 w-40 rounded-xl border border-white/10 bg-[#123D78] p-1.5 shadow-2xl backdrop-blur-lg dark:border-gray-700 dark:bg-[#101827]
-                    ${isRtl ? 'right-0' : 'left-0'}
-                  `}
+                  className={`animate-menu absolute bottom-full z-50 mb-2 w-44 rounded-xl border border-white/10 bg-[#152B52] p-1.5 shadow-2xl dark:bg-[#121B2E] ${
+                    isRtl ? 'right-0' : 'left-0'
+                  }`}
                 >
                   {SUPPORTED_LANGUAGES.map((lang) => (
                     <button
                       key={lang.code}
                       type="button"
                       onClick={() => handleLanguageChange(lang.code)}
-                      className={`flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-xs font-medium transition-colors
-                        ${
-                          i18n.language === lang.code
-                            ? 'bg-blue-600 dark:bg-emerald-600 text-white'
-                            : 'text-white/80 hover:bg-white/10 hover:text-white dark:text-gray-300 dark:hover:bg-gray-800'
-                        }
-                      `}
+                      className={`flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-xs font-medium transition-colors ${
+                        i18n.language === lang.code ? 'bg-white/15 text-white' : 'text-white/75 hover:bg-white/10 hover:text-white'
+                      }`}
                     >
                       <span className="flex items-center gap-2">
-                        <LanguageFlag code={lang.code} className="w-4 h-3" />
+                        <LanguageFlag code={lang.code} className="h-3 w-4" />
                         <span>{lang.nativeName}</span>
                       </span>
-                      <span className="text-[10px] uppercase opacity-70">
-                        {lang.code}
-                      </span>
+                      <span className="text-[10px] uppercase opacity-60">{lang.code}</span>
                     </button>
                   ))}
                 </div>
               )}
             </div>
 
-            {/* Theme Toggle */}
             <button
               type="button"
               onClick={toggleTheme}
-              className="flex items-center gap-1.5 rounded-lg p-2 text-white/80 transition-colors hover:bg-white/10 hover:text-white dark:text-gray-300 dark:hover:bg-gray-800"
-              title={
-                theme === 'dark'
-                  ? t('common.lightMode', 'Switch to Light Mode')
-                  : t('common.darkMode', 'Switch to Dark Mode')
-              }
+              className="flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-white/75 transition-colors hover:bg-white/10 hover:text-white"
+              title={theme === 'dark' ? t('common.lightMode', 'Light') : t('common.darkMode', 'Dark')}
               aria-label="Toggle theme"
             >
-              {theme === 'dark' ? (
-                <Sun className="h-4 w-4 text-amber-300" />
-              ) : (
-                <Moon className="h-4 w-4 text-white" />
-              )}
-              {(!collapsed || mobileOpen) && (
-                <span className="text-xs font-medium capitalize">
-                  {theme === 'dark' ? t('common.lightMode', 'Light') : t('common.darkMode', 'Dark')}
-                </span>
-              )}
+              {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+              <span className="text-xs font-medium">
+                {theme === 'dark' ? t('common.lightMode', 'Light') : t('common.darkMode', 'Dark')}
+              </span>
             </button>
           </div>
 
-          {/* Go to Website Button */}
-          <button
-            type="button"
-            onClick={() => {
-              window.open('/website', '_blank', 'noopener,noreferrer');
-              onCloseMobile();
-            }}
-            className={`w-full flex items-center rounded-xl p-2.5 text-xs font-bold text-white transition-all group shadow-xs cursor-pointer border ${
-              collapsed && !mobileOpen
-                ? 'justify-center bg-white/10 hover:bg-white/20 border-white/15'
-                : 'gap-2.5 bg-gradient-to-r from-blue-500/25 to-indigo-500/25 hover:from-blue-500/40 hover:to-indigo-500/40 dark:from-emerald-500/25 dark:to-teal-500/25 dark:hover:from-emerald-500/40 dark:hover:to-teal-500/40 border-white/20'
+          {/* Public website link */}
+          <a
+            href="/website"
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={onCloseMobile}
+            title={t('nav.website', 'Veb-sayt')}
+            className={`group flex h-9 items-center rounded-lg text-[13px] font-medium text-white/65 transition-colors hover:bg-white/[0.06] hover:text-white ${
+              isCompact ? 'justify-center' : 'gap-3 px-3'
             }`}
-            title="Veb-saytga o‘tish (Yangi oynada ochiladi)"
           >
-            <Globe className="h-4 w-4 shrink-0 text-blue-300 dark:text-emerald-300 group-hover:scale-110 transition-transform" />
-            {(!collapsed || mobileOpen) && (
-              <span className="flex-1 text-left truncate flex items-center justify-between">
-                <span>Veb-saytga o‘tish</span>
-                <span className="text-[10px] px-1.5 py-0.5 rounded bg-white/20 text-white font-semibold">Sayt ↗</span>
-              </span>
+            <Globe className="h-4 w-4 shrink-0" />
+            {!isCompact && (
+              <>
+                <span className="flex-1 truncate">{t('nav.website', 'Veb-sayt')}</span>
+                <ArrowUpRight className="h-3.5 w-3.5 shrink-0 opacity-50 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:opacity-100" />
+              </>
             )}
-          </button>
+          </a>
 
-          {/* User Profile Info Card */}
+          {/* User card */}
           <div
-            className={`flex items-center rounded-xl bg-white/10 p-2.5 backdrop-blur-sm transition-all dark:bg-gray-800/50
-              ${collapsed && !mobileOpen ? 'justify-center p-2' : 'gap-3'}
-            `}
+            className={`flex items-center rounded-xl bg-white/[0.05] ring-1 ring-inset ring-white/[0.06] ${
+              isCompact ? 'flex-col gap-1 p-1.5' : 'gap-2.5 p-2'
+            }`}
           >
-            {/* Avatar with direct photo upload */}
             <label
-              title={t('users.uploadAvatar', 'Profil rasmini yuklash yoki o‘zgartirish')}
-              className="group relative flex h-10 w-10 flex-shrink-0 cursor-pointer items-center justify-center rounded-full bg-gradient-to-tr from-blue-600 to-indigo-500 dark:from-emerald-600 dark:to-teal-500 font-bold text-white shadow-md ring-2 ring-white/20 overflow-visible"
+              title={t('users.uploadAvatar', 'Profil rasmini yuklash')}
+              className="group relative flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full bg-blue-500/30 text-xs font-semibold text-white ring-1 ring-white/15"
             >
-              <div className="h-full w-full rounded-full overflow-hidden flex items-center justify-center">
-                {profile?.avatar_url ? (
-                  <img
-                    src={profile.avatar_url}
-                    alt={displayName}
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  <span className="text-xs font-bold">{initials}</span>
-                )}
-              </div>
-              <div className="absolute inset-0 rounded-full bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                <Camera className="h-4 w-4 text-white" />
-              </div>
-              <span className="absolute -bottom-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full border border-[#1b4b8a] bg-blue-600 dark:bg-emerald-600 text-white shadow-sm dark:border-gray-900">
-                <Camera className="h-2.5 w-2.5" />
+              {profile?.avatar_url ? (
+                <img src={profile.avatar_url} alt={displayName} className="h-full w-full object-cover" />
+              ) : (
+                <span>{initials}</span>
+              )}
+              <span className="absolute inset-0 flex items-center justify-center bg-black/55 opacity-0 transition-opacity group-hover:opacity-100">
+                <Camera className="h-3.5 w-3.5 text-white" />
               </span>
               <input
                 type="file"
@@ -622,107 +591,55 @@ export default function Sidebar({
                 className="hidden"
                 onChange={(e) => {
                   const file = e.target.files?.[0];
-                  if (file) {
-                    setCropAvatarFile(file);
-                  }
+                  if (file) setCropAvatarFile(file);
                   e.target.value = '';
                 }}
               />
             </label>
 
-            {/* Names & Role */}
-            {(!collapsed || mobileOpen) && (
-              <div
+            {!isCompact && (
+              <button
+                type="button"
                 onClick={() => {
                   navigate(`/${userRole}/settings`);
                   onCloseMobile();
                 }}
-                className="min-w-0 flex-1 cursor-pointer hover:opacity-90"
-                title={t('common.profile', 'Profil sozlamalari')}
+                className="min-w-0 flex-1 text-start"
+                title={t('common.profile', 'Profil')}
               >
-                <p className="truncate text-xs font-semibold text-white">
-                  {displayName}
+                <p className="truncate text-[13px] font-semibold leading-tight text-white">{displayName}</p>
+                <p className="mt-0.5 flex items-center gap-1.5 text-[11px] text-white/55">
+                  <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${isUserMentor ? 'bg-amber-400' : 'bg-emerald-400'}`} />
+                  <span className="truncate uppercase tracking-wide">{roleBadgeText}</span>
                 </p>
-                <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
-                  {(() => {
-                    const isUserMentor = isMentorUser(profile || user, userRole);
-                    const badgeText = isUserMentor
-                      ? (i18n?.language?.startsWith('ru') ? '⚡ МЕНТОР' : '⚡ MENTOR')
-                      : getRoleLabel(userRole, false, i18n?.language);
-                    return (
-                      <span
-                        className={`inline-block whitespace-nowrap shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${getRoleBadgeClasses(
-                          isUserMentor ? 'mentor' : userRole
-                        )}`}
-                      >
-                        {badgeText}
-                      </span>
-                    );
-                  })()}
-                  <span className="inline-flex items-center gap-1 text-[10px] text-blue-200 dark:text-emerald-300 font-medium shrink-0">
-                    <span className="w-1.5 h-1.5 rounded-full bg-sky-300 dark:bg-emerald-400 animate-pulse" />
-                    Online
-                  </span>
-                </div>
-              </div>
+              </button>
             )}
 
-            {/* Full Sync & Refresh Button */}
-            {(!collapsed || mobileOpen) && (
+            <div className={`flex shrink-0 items-center ${isCompact ? 'flex-col' : ''}`}>
               <button
                 type="button"
                 onClick={handleFullSystemRefresh}
                 disabled={isRefreshingSync}
-                className="rounded-lg p-1.5 text-white/70 transition-colors hover:bg-white/10 hover:text-emerald-300 disabled:opacity-50"
-                title="Sahifani yangilash (Barcha ma'lumotlarni sinxronlash)"
-                aria-label="Sahifani yangilash"
+                className="rounded-md p-1.5 text-white/55 transition-colors hover:bg-white/10 hover:text-white disabled:opacity-50"
+                title={t('common.syncData', 'Maʼlumotlarni yangilash')}
+                aria-label={t('common.syncData', 'Sync data')}
               >
-                <RefreshCw className={`h-4 w-4 ${isRefreshingSync ? 'animate-spin text-emerald-300' : ''}`} />
-              </button>
-            )}
-
-            {/* Logout Button */}
-            {(!collapsed || mobileOpen) && (
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="rounded-lg p-1.5 text-white/70 transition-colors hover:bg-white/10 hover:text-red-300"
-                title={t('common.logout', 'Sign Out')}
-                aria-label={t('common.logout', 'Logout')}
-              >
-                <LogOut className="h-4 w-4" />
-              </button>
-            )}
-          </div>
-
-          {/* Collapsed view standalone buttons */}
-          {collapsed && !mobileOpen && (
-            <div className="space-y-1">
-              <button
-                type="button"
-                onClick={handleFullSystemRefresh}
-                disabled={isRefreshingSync}
-                className="flex w-full items-center justify-center rounded-xl p-2 text-white/70 transition-colors hover:bg-white/10 hover:text-emerald-300 disabled:opacity-50"
-                title="Sahifani yangilash (Barcha ma'lumotlarni sinxronlash)"
-                aria-label="Sahifani yangilash"
-              >
-                <RefreshCw className={`h-4 w-4 ${isRefreshingSync ? 'animate-spin text-emerald-300' : ''}`} />
+                <RefreshCw className={`h-4 w-4 ${isRefreshingSync ? 'animate-spin' : ''}`} />
               </button>
               <button
                 type="button"
                 onClick={handleLogout}
-                className="flex w-full items-center justify-center rounded-xl p-2 text-white/70 transition-colors hover:bg-white/10 hover:text-red-300"
+                className="rounded-md p-1.5 text-white/55 transition-colors hover:bg-red-500/15 hover:text-red-300"
                 title={t('common.logout', 'Sign Out')}
                 aria-label={t('common.logout', 'Logout')}
               >
                 <LogOut className="h-4 w-4" />
               </button>
             </div>
-          )}
+          </div>
         </div>
       </aside>
 
-      {/* Telegram-style Image Cropper Modal for Avatar */}
       <ImageCropperModal
         isOpen={Boolean(cropAvatarFile)}
         imageFile={cropAvatarFile}

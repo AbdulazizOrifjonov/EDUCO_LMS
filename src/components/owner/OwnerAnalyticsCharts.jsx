@@ -120,7 +120,7 @@ export default function OwnerAnalyticsCharts({ analytics }) {
           title={
             <div className="flex items-center justify-between w-full flex-wrap gap-2">
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-blue-500/15 dark:bg-emerald-500/20 text-blue-600 dark:text-emerald-400 flex items-center justify-center font-bold">
+                <div className="w-8 h-8 rounded-lg bg-blue-500/15 dark:bg-blue-500/20 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold">
                   <TrendingUp className="w-4 h-4" />
                 </div>
                 <div>
@@ -144,7 +144,7 @@ export default function OwnerAnalyticsCharts({ analytics }) {
                   onClick={() => setActiveMetric('revenue')}
                   className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                     activeMetric === 'revenue'
-                      ? 'bg-white dark:bg-surface-dark text-blue-600 dark:text-emerald-400 shadow-xs scale-102'
+                      ? 'bg-white dark:bg-surface-dark text-blue-600 dark:text-blue-400 shadow-xs scale-102'
                       : 'text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
                   }`}
                 >
@@ -155,7 +155,7 @@ export default function OwnerAnalyticsCharts({ analytics }) {
                   onClick={() => setActiveMetric('students')}
                   className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                     activeMetric === 'students'
-                      ? 'bg-white dark:bg-surface-dark text-blue-600 dark:text-emerald-400 shadow-xs scale-102'
+                      ? 'bg-white dark:bg-surface-dark text-blue-600 dark:text-blue-400 shadow-xs scale-102'
                       : 'text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
                   }`}
                 >
@@ -298,7 +298,7 @@ export default function OwnerAnalyticsCharts({ analytics }) {
                     x={pt.x}
                     y={chartHeight - 8}
                     textAnchor="middle"
-                    className="text-[10px] fill-gray-500 dark:fill-gray-400 font-bold transition-colors group-hover:fill-blue-600 dark:group-hover:fill-emerald-400"
+                    className="text-[10px] fill-gray-500 dark:fill-gray-400 font-bold transition-colors group-hover:fill-blue-600 dark:group-hover:fill-blue-400"
                   >
                     {pt.month}
                   </text>
@@ -455,7 +455,7 @@ export default function OwnerAnalyticsCharts({ analytics }) {
                 size="sm"
                 variant="ghost"
                 onClick={() => navigate('/owner/users?role=teacher')}
-                className="text-xs text-blue-600 dark:text-emerald-400 font-bold hover:translate-x-0.5 transition-transform"
+                className="text-xs text-blue-600 dark:text-blue-400 font-bold hover:translate-x-0.5 transition-transform"
               >
                 Barchasi →
               </Button>
@@ -484,7 +484,7 @@ export default function OwnerAnalyticsCharts({ analytics }) {
                       )}
                     </div>
                     <div className="min-w-0">
-                      <h4 className="text-xs font-bold text-gray-900 dark:text-white truncate group-hover:text-blue-600 dark:group-hover:text-emerald-400 transition-colors">
+                      <h4 className="text-xs font-bold text-gray-900 dark:text-white truncate group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
                         {teacher.name}
                       </h4>
                       <p className="text-[11px] text-gray-500 dark:text-gray-400 truncate">
@@ -532,7 +532,7 @@ export default function OwnerAnalyticsCharts({ analytics }) {
                 size="sm"
                 variant="ghost"
                 onClick={() => navigate('/owner/schedule')}
-                className="text-xs text-blue-600 dark:text-emerald-400 font-bold hover:translate-x-0.5 transition-transform"
+                className="text-xs text-blue-600 dark:text-blue-400 font-bold hover:translate-x-0.5 transition-transform"
               >
                 Jadval →
               </Button>

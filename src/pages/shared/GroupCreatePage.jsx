@@ -50,6 +50,7 @@ import {
   getGroups,
   generateSubgroupSuggestions,
   enrollStudent,
+  removeStudent,
 } from '@/services/groupService';
 import { getCourses, createCourse } from '@/services/courseService';
 import { getTeachers, createUser } from '@/services/userService';
@@ -59,6 +60,7 @@ import GroupSplitModal from '@/components/groups/GroupSplitModal';
 import { fileToCompressedDataUrl } from '@/services/settingsService';
 import { ROLES } from '@/lib/constants';
 import { formatUzPhone, cleanUzPhone } from '@/utils/phoneFormat';
+import { findScheduleConflicts, describeScheduleConflict, toDayNumbers } from '@/utils/scheduleConflict';
 
 const groupSchema = z.object({
   name: z.string().min(2, 'Guruh nomi kamida 2 ta belgidan iborat bo‘lishi kerak'),
@@ -684,6 +686,28 @@ export default function GroupCreatePage() {
         endTime,
       };
 
+      // Refuse a timetable that double-books the teacher or the room, before anything is saved.
+      if (hasSchedule && selectedDays.length > 0) {
+        const others = (localStore.getSchedules ? localStore.getSchedules() : []).filter(
+          (s) => !isEditing || (s.group_id !== id && s.groups?.id !== id)
+        );
+        const conflicts = findScheduleConflicts(
+          {
+            groupId: id || '__new_group__',
+            teacherId: actualTeacherId,
+            room: data.room,
+            days: toDayNumbers(selectedDays),
+            startTime,
+            endTime,
+          },
+          others
+        );
+        if (conflicts.length > 0) {
+          toast.error(describeScheduleConflict(conflicts[0], (gid) => localStore.getGroups().find((g) => g.id === gid)?.name));
+          return;
+        }
+      }
+
       let targetGroupId = id;
       if (isEditing) {
         await updateGroup(id, payload);
@@ -699,7 +723,7 @@ export default function GroupCreatePage() {
           days: selectedDays,
           startTime,
           endTime,
-          room: data.room || '101-xona',
+          room: data.room || '',
           teacherId: actualTeacherId,
           teacherName: actualTeacherName,
         });
@@ -867,7 +891,7 @@ export default function GroupCreatePage() {
                 )}
               </div>
               <label
-                className="absolute -bottom-1 -right-1 p-2 rounded-xl bg-blue-600 hover:bg-blue-700 dark:bg-emerald-600 dark:hover:bg-emerald-700 text-white shadow-md cursor-pointer transition-transform hover:scale-110 flex items-center justify-center"
+                className="absolute -bottom-1 -right-1 p-2 rounded-xl bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-700 text-white shadow-md cursor-pointer transition-transform hover:scale-110 flex items-center justify-center"
                 title="Guruhga profil rasmi qo‘yish"
               >
                 <Camera className="w-3.5 h-3.5" />
@@ -924,7 +948,7 @@ export default function GroupCreatePage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {/* Group Name */}
             <div className="space-y-1">
-              <label className="text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300">
+              <label className="text-[13px] font-medium text-gray-700 dark:text-gray-300">
                 Guruh nomi <span className="text-brand-red">*</span>
               </label>
               <Input
@@ -963,7 +987,7 @@ export default function GroupCreatePage() {
             {/* Course Selector & Inline Creator */}
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <label className="text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300">
+                <label className="text-[13px] font-medium text-gray-700 dark:text-gray-300">
                   Kurs fani / Ta‘lim yo‘nalishi <span className="text-brand-red">*</span>
                 </label>
                 <button
@@ -1029,7 +1053,7 @@ export default function GroupCreatePage() {
                     />
                   </div>
 
-                  <div className="flex items-center justify-end gap-2 pt-1">
+                  <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
                     <Button
                       type="button"
                       variant="ghost"
@@ -1223,7 +1247,7 @@ export default function GroupCreatePage() {
             {/* Teacher Selector & Inline Creator */}
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <label className="text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300">
+                <label className="text-[13px] font-medium text-gray-700 dark:text-gray-300">
                   Asosiy o‘qituvchi (Ustoz)
                 </label>
                 {!isTeacher && (
@@ -1291,7 +1315,7 @@ export default function GroupCreatePage() {
                     />
                   </div>
 
-                  <div className="flex items-center justify-end gap-2 pt-1">
+                  <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
                     <Button
                       type="button"
                       variant="ghost"
@@ -1353,7 +1377,7 @@ export default function GroupCreatePage() {
 
             {/* Room / Classroom */}
             <div className="space-y-1">
-              <label className="text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300">
+              <label className="text-[13px] font-medium text-gray-700 dark:text-gray-300">
                 Xona / Auditoriya
               </label>
               <Input
@@ -1396,7 +1420,7 @@ export default function GroupCreatePage() {
               {/* Day Pattern Presets */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <label className="text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300 flex items-center gap-1.5">
+                  <label className="text-[13px] font-medium text-gray-700 dark:text-gray-300 flex items-center gap-1.5">
                     <Calendar className="w-3.5 h-3.5 text-indigo-600" />
                     <span>Dars kunlari andozasi (Hafta kunlari)</span>
                     <span className="text-brand-red">*</span>
@@ -1570,7 +1594,7 @@ export default function GroupCreatePage() {
               {/* Lesson Time Range and Quick Presets */}
               <div className="space-y-2 pt-2 border-t border-gray-100 dark:border-gray-800">
                 <div className="flex items-center justify-between">
-                  <label className="text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300 flex items-center gap-1.5">
+                  <label className="text-[13px] font-medium text-gray-700 dark:text-gray-300 flex items-center gap-1.5">
                     <Clock className="w-3.5 h-3.5 text-indigo-600" />
                     <span>Dars vaqti oralig‘i</span>
                     <span className="text-brand-red">*</span>
@@ -1669,7 +1693,7 @@ export default function GroupCreatePage() {
             {/* Monthly Price */}
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
-                <label className="text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300 flex items-center gap-1.5">
+                <label className="text-[13px] font-medium text-gray-700 dark:text-gray-300 flex items-center gap-1.5">
                   <DollarSign className="w-3.5 h-3.5 text-emerald-600" />
                   <span>Oylik to‘lov summasi (so‘m)</span>
                   <span className="text-brand-red">*</span>
@@ -1695,7 +1719,7 @@ export default function GroupCreatePage() {
 
             {/* Capacity */}
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300">
+              <label className="text-[13px] font-medium text-gray-700 dark:text-gray-300">
                 O‘quvchilar sig‘imi <span className="text-brand-red">*</span>
               </label>
               <Input
@@ -1726,7 +1750,7 @@ export default function GroupCreatePage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
             {/* Status */}
             <div className="space-y-1">
-              <label className="text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300">
+              <label className="text-[13px] font-medium text-gray-700 dark:text-gray-300">
                 Guruh holati
               </label>
               <Select
@@ -1743,7 +1767,7 @@ export default function GroupCreatePage() {
 
             {/* Start Date */}
             <div className="space-y-1">
-              <label className="text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300">
+              <label className="text-[13px] font-medium text-gray-700 dark:text-gray-300">
                 Boshlanish sanasi
               </label>
               <DatePicker
@@ -2207,7 +2231,7 @@ export default function GroupCreatePage() {
         </Card>
 
         {/* Bottom Actions */}
-        <div className="flex items-center justify-end gap-3 pt-4 border-t border-gray-200 dark:border-gray-800">
+        <div className="flex flex-wrap items-center justify-end gap-3 pt-4 border-t border-gray-200 dark:border-gray-800">
           <Button variant="ghost" size="lg" onClick={handleBack} disabled={isSubmitting}>
             Bekor qilish
           </Button>
@@ -2217,7 +2241,7 @@ export default function GroupCreatePage() {
             size="lg"
             icon={Save}
             isLoading={isSubmitting}
-            className="bg-blue-600 hover:bg-blue-700 dark:bg-emerald-600 dark:hover:bg-emerald-700 text-white font-bold px-8 shadow-lg shadow-blue-600/30 dark:shadow-emerald-600/30 ring-1 ring-blue-400/40 dark:ring-emerald-400/40"
+            className="bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-700 text-white font-bold px-8 shadow-lg shadow-blue-600/30 dark:shadow-blue-600/30 ring-1 ring-blue-400/40 dark:ring-blue-400/40"
           >
             {isEditing ? 'O‘zgarishlarni saqlash' : 'Guruhni yaratish va Saqlash'}
           </Button>

@@ -22,17 +22,17 @@ import ResetPasswordPage from '@/pages/auth/ResetPasswordPage';
 import UnauthorizedPage from '@/pages/auth/UnauthorizedPage';
 import NotFoundPage from '@/pages/auth/NotFoundPage';
 
-// Dashboards & Primary Entry Pages
-import OwnerDashboard from '@/pages/owner/OwnerDashboard';
-import AdminDashboard from '@/pages/admin/AdminDashboard';
-import TeacherDashboard from '@/pages/teacher/TeacherDashboard';
-import StudentDashboard from '@/pages/student/StudentDashboard';
-import UserManagement from '@/pages/shared/UserManagement';
-import CourseManagement from '@/pages/shared/CourseManagement';
-import GroupManagement from '@/pages/shared/GroupManagement';
-import AttendancePage from '@/pages/shared/AttendancePage';
-import GradesPage from '@/pages/shared/GradesPage';
-import TuitionPage from '@/pages/shared/TuitionPage';
+// Dashboards & Primary Entry Pages (code-split per route; DashboardLayout shows a skeleton while loading)
+const OwnerDashboard = React.lazy(() => import('@/pages/owner/OwnerDashboard'));
+const AdminDashboard = React.lazy(() => import('@/pages/admin/AdminDashboard'));
+const TeacherDashboard = React.lazy(() => import('@/pages/teacher/TeacherDashboard'));
+const StudentDashboard = React.lazy(() => import('@/pages/student/StudentDashboard'));
+const UserManagement = React.lazy(() => import('@/pages/shared/UserManagement'));
+const CourseManagement = React.lazy(() => import('@/pages/shared/CourseManagement'));
+const GroupManagement = React.lazy(() => import('@/pages/shared/GroupManagement'));
+const AttendancePage = React.lazy(() => import('@/pages/shared/AttendancePage'));
+const GradesPage = React.lazy(() => import('@/pages/shared/GradesPage'));
+const TuitionPage = React.lazy(() => import('@/pages/shared/TuitionPage'));
 
 // Lazy Loaded Sub-Pages & Heavy Feature Modules
 const StudentSchedulePage = React.lazy(() => import('@/pages/student/StudentSchedulePage'));

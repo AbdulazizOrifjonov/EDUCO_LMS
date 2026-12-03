@@ -1536,7 +1536,7 @@ export default function UserCreatePage() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300 mb-1">
+                    <label className="block text-[13px] font-medium text-gray-700 dark:text-gray-300 mb-1">
                       Yo‘nalish / Fan nomi <span className="text-rose-500">*</span>
                     </label>
                     <Input
@@ -1546,7 +1546,7 @@ export default function UserCreatePage() {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300 mb-1">
+                    <label className="block text-[13px] font-medium text-gray-700 dark:text-gray-300 mb-1">
                       Oylik kurs to‘lovi (so‘mda)
                     </label>
                     <Input
@@ -1558,7 +1558,7 @@ export default function UserCreatePage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300 mb-1">
+                  <label className="block text-[13px] font-medium text-gray-700 dark:text-gray-300 mb-1">
                     Qisqacha tavsif (ixtiyoriy)
                   </label>
                   <Input
@@ -1568,7 +1568,7 @@ export default function UserCreatePage() {
                   />
                 </div>
 
-                <div className="flex items-center justify-end gap-2 pt-2 border-t border-amber-200/60 dark:border-amber-900/40">
+                <div className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-amber-200/60 dark:border-amber-900/40">
                   <Button
                     type="button"
                     variant="ghost"
@@ -2889,7 +2889,7 @@ export default function UserCreatePage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {/* Date Input with Custom Adaptive Calendar */}
                   <div className="flex flex-col gap-1.5">
-                    <label className="text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300 flex items-center gap-1.5">
+                    <label className="text-[13px] font-medium text-gray-700 dark:text-gray-300 flex items-center gap-1.5">
                       <Calendar className="w-3.5 h-3.5 text-amber-600" />
                       <span>Eslatma sanasi (Kalendar)</span>
                     </label>
@@ -2913,7 +2913,7 @@ export default function UserCreatePage() {
 
                 {/* Reminder Note */}
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300">
+                  <label className="text-[13px] font-medium text-gray-700 dark:text-gray-300">
                     Eslatma maqsadi / Qo‘ng‘iroq sababi
                   </label>
                   <input
@@ -2932,7 +2932,7 @@ export default function UserCreatePage() {
         )}
 
         {/* Bottom Actions */}
-        <div className="flex items-center justify-end gap-3 pt-4 border-t border-gray-200 dark:border-gray-800">
+        <div className="flex flex-wrap items-center justify-end gap-3 pt-4 border-t border-gray-200 dark:border-gray-800">
           <Button variant="ghost" size="lg" onClick={handleBack} disabled={isSubmitting}>
             Bekor qilish
           </Button>
