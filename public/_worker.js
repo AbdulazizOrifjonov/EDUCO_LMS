@@ -885,8 +885,17 @@ async function renderGroupGradingPanel(botToken, chatId, messageId, groupId, toa
   }
 }
 
+function workerTeacherMatchesGroup(group, teacherId, fullName) {
+  if (!group) return false;
+  if (teacherId && group.teacher_id === teacherId) return true;
+  const tok = (s) => String(s || '').toLowerCase().trim().split(/\s+/).filter((w) => w.length >= 2);
+  const gToks = tok(group.teacher_name);
+  const sToks = tok(fullName);
+  return gToks.length >= 2 && sToks.length >= 2 && (gToks.every((t) => sToks.includes(t)) || sToks.every((t) => gToks.includes(t)));
+}
+
 // Notifications Dispatcher
-async function sendAttendanceTelegramNotification({ studentId, status, remark, courseName = 'Matematika 1.2', teacherName = 'Abdulazizbek Orifjonov', lessonTime = '08:30 - 10:00' }, db, botToken) {
+async function sendAttendanceTelegramNotification({ studentId, status, remark, courseName = 'Dars', teacherName = 'Fan ustozi', lessonTime = 'Dars vaqtida' }, db, botToken) {
   const users = db.educo_db_users || [];
   const student = users.find((u) => u.id === studentId);
   if (!student) return;
@@ -894,8 +903,8 @@ async function sendAttendanceTelegramNotification({ studentId, status, remark, c
   const studentName = student.fullName || student.name || `${student.first_name || ''} ${student.last_name || ''}`.trim() || 'Talaba';
   const todayStr = formatUzDatePretty(formatTashkentDate(getTashkentNow()));
 
-  const effectiveCourse = courseName && courseName !== 'Dars' ? courseName : 'Matematika 1.2';
-  const effectiveTeacher = teacherName && teacherName !== 'Fan mentori' ? teacherName : 'Abdulazizbek Orifjonov';
+  const effectiveCourse = courseName && courseName !== 'Dars' ? courseName : 'Dars';
+  const effectiveTeacher = teacherName || 'Fan ustozi';
   const effectiveTime = lessonTime && lessonTime !== 'Dars vaqtida' ? lessonTime : '08:30 - 10:00';
 
   let studentMsg = '';
@@ -958,7 +967,7 @@ async function sendAttendanceTelegramNotification({ studentId, status, remark, c
   }
 }
 
-async function sendGradeTelegramNotification({ studentId, gradeValue, topic, feedback, teacherName = 'Abdulazizbek Orifjonov', courseName = 'Matematika 1.2' }, db, botToken) {
+async function sendGradeTelegramNotification({ studentId, gradeValue, topic, feedback, teacherName = 'Fan ustozi', courseName = 'Dars' }, db, botToken) {
   const users = db.educo_db_users || [];
   const student = users.find((u) => u.id === studentId);
   if (!student) return;
@@ -968,8 +977,8 @@ async function sendGradeTelegramNotification({ studentId, gradeValue, topic, fee
   const scoreNum = Number(gradeValue) || 5;
   const scoreStars = '⭐'.repeat(Math.max(1, Math.min(5, scoreNum)));
 
-  const effectiveCourse = courseName && courseName !== 'Dars' ? courseName : 'Matematika 1.2';
-  const effectiveTeacher = teacherName && teacherName !== 'Fan mentori' ? teacherName : 'Abdulazizbek Orifjonov';
+  const effectiveCourse = courseName && courseName !== 'Dars' ? courseName : 'Dars';
+  const effectiveTeacher = teacherName || 'Fan ustozi';
 
   if (student.telegram_chat_id) {
     const studentMsg = `⭐ <b>Dars natijangiz baholandi!</b>\n\n` +
@@ -1043,9 +1052,7 @@ async function handleTelegramCallbackQuery(cq, env, botToken) {
     const teacherId = session.userId;
     let targetGroups = (session.role === 'owner' || session.role === 'admin')
       ? allGroups
-      : allGroups.filter((g) => g.teacher_id === teacherId || (g.teacher_name && g.teacher_name.toLowerCase().includes('abdulaziz')));
-
-    if (targetGroups.length === 0) targetGroups = allGroups;
+      : allGroups.filter((g) => workerTeacherMatchesGroup(g, teacherId, session.fullName));
 
     const groupButtons = targetGroups.slice(0, 15).map((g) => {
       const gAtt = (db.educo_db_attendance || []).filter(a => a.group_id === g.id && a.date === todayStr);
@@ -1218,8 +1225,8 @@ async function handleTelegramCallbackQuery(cq, env, botToken) {
       await sendAttendanceTelegramNotification({
         studentId,
         status: nextStatus,
-        courseName: group.course_name || group.name || 'Matematika 1.2',
-        teacherName: group.teacher_name || session.fullName || 'Abdulazizbek Orifjonov',
+        courseName: group.course_name || group.name || 'Dars',
+        teacherName: group.teacher_name || session.fullName || 'Fan ustozi',
         lessonTime: getGroupLessonTime(group),
       }, db, botToken);
     }
@@ -1254,8 +1261,8 @@ async function handleTelegramCallbackQuery(cq, env, botToken) {
 
     if (!db.educo_db_attendance) db.educo_db_attendance = [];
     const lessonTime = getGroupLessonTime(group);
-    const teacherName = group.teacher_name || session.fullName || 'Abdulazizbek Orifjonov';
-    const courseName = group.course_name || group.name || 'Matematika 1.2';
+    const teacherName = group.teacher_name || session.fullName || 'Fan ustozi';
+    const courseName = group.course_name || group.name || 'Dars';
 
     let presentCount = 0;
     let lateCount = 0;
@@ -1372,9 +1379,7 @@ async function handleTelegramCallbackQuery(cq, env, botToken) {
     const teacherId = session.userId;
     let targetGroups = (session.role === 'owner' || session.role === 'admin')
       ? allGroups
-      : allGroups.filter((g) => g.teacher_id === teacherId || (g.teacher_name && g.teacher_name.toLowerCase().includes('abdulaziz')));
-
-    if (targetGroups.length === 0) targetGroups = allGroups;
+      : allGroups.filter((g) => workerTeacherMatchesGroup(g, teacherId, session.fullName));
 
     const groupButtons = targetGroups.slice(0, 15).map((g) => {
       const st = checkGroupLessonStatus(g, db, session, session.forceBypass?.[g.id]);
@@ -1451,8 +1456,8 @@ async function handleTelegramCallbackQuery(cq, env, botToken) {
       topic: 'Dars amaliy mashg‘uloti',
       feedback,
       date: todayStr,
-      teacher_id: session.userId || group.teacher_id || 'teacher',
-      teacher_name: session.fullName || group.teacher_name || 'Abdulazizbek Orifjonov',
+      teacher_id: group.teacher_id || session.userId || 'teacher',
+      teacher_name: group.teacher_name || session.fullName || 'Fan ustozi',
       created_at: existingIdx >= 0 ? db.educo_db_grades[existingIdx].created_at : new Date().toISOString(),
       updated_at: new Date().toISOString(),
       lessons: {
@@ -1480,8 +1485,8 @@ async function handleTelegramCallbackQuery(cq, env, botToken) {
       gradeValue: score,
       topic: 'Dars amaliy mashg‘uloti',
       feedback,
-      teacherName: session.fullName || group.teacher_name || 'Abdulazizbek Orifjonov',
-      courseName: group.course_name || group.name || 'Matematika 1.2',
+      teacherName: group.teacher_name || session.fullName || 'Fan ustozi',
+      courseName: group.course_name || group.name || 'Dars',
     }, db, botToken);
 
     await renderGroupGradingPanel(botToken, chatId, messageId, groupId, `${studentName}: ${score} ball qo‘yildi! ⭐`, cq.id, false, env);
@@ -2095,9 +2100,7 @@ async function handleTelegramUpdate(update, env, botToken) {
     const teacherId = session.userId;
     let targetGroups = (role === 'owner' || role === 'admin')
       ? allGroups
-      : allGroups.filter((g) => g.teacher_id === teacherId || (g.teacher_name && g.teacher_name.toLowerCase().includes('abdulaziz')));
-
-    if (targetGroups.length === 0) targetGroups = allGroups;
+      : allGroups.filter((g) => workerTeacherMatchesGroup(g, teacherId, session.fullName));
 
     if (text === '📝 Tezkor davomat') {
       if (targetGroups.length === 0) {
@@ -2170,7 +2173,7 @@ async function handleTelegramUpdate(update, env, botToken) {
   if (role === 'teacher') {
     const teacherId = session.userId;
     const allGroups = (db.educo_db_groups || []).filter((g) => g.status !== 'archived');
-    const myGroups = allGroups.filter((g) => g.teacher_id === teacherId || (g.teacher_name && g.teacher_name.toLowerCase().includes('abdulaziz')));
+    const myGroups = allGroups.filter((g) => workerTeacherMatchesGroup(g, teacherId, session.fullName));
 
     if (text === '📅 Haftalik dars jadvalim') {
       const myGroupIds = myGroups.map((g) => g.id);

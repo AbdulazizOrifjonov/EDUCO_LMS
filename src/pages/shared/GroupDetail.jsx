@@ -27,6 +27,9 @@ import {
   Split,
   AlertTriangle,
   Plus,
+  PauseCircle,
+  RotateCcw,
+  Archive,
 } from 'lucide-react';
 import useAuth from '@/hooks/useAuth';
 import Card from '@/components/ui/Card';
@@ -43,12 +46,14 @@ import {
   getGroupById,
   getGroups,
   enrollStudent,
+  pauseStudent,
   removeStudent,
   transferStudent,
   uploadGroupAvatar,
   updateStudentDiscount,
   deleteGroup,
 } from '@/services/groupService';
+import { isTeacherOfGroup } from '@/utils/attendanceRules';
 import { getStudents } from '@/services/userService';
 import ImageCropperModal from '@/components/ui/ImageCropperModal';
 import { getGradesByGroup } from '@/services/gradeService';
@@ -70,6 +75,7 @@ export default function GroupDetail({ groupId: propGroupId }) {
   const [group, setGroup] = useState(null);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('students');
+  const [rosterFilter, setRosterFilter] = useState('active'); // 'active' | 'paused' | 'archived'
 
   // Modals for student management
   const [isAddStudentOpen, setIsAddStudentOpen] = useState(false);
@@ -150,15 +156,7 @@ export default function GroupDetail({ groupId: propGroupId }) {
       const data = await getGroupById(groupId);
 
       if (isTeacher && data) {
-        const teacherFullName = `${profile?.first_name || ''} ${profile?.last_name || ''}`.trim() || profile?.name || profile?.full_name || '';
-        const myName = teacherFullName.trim().toLowerCase();
-        const myId = profile?.id;
-
-        const matchId = (myId && (data.teacher_id === myId || data.teacherId === myId || data.teachers?.some((t) => t.id === myId)));
-        const gName = (data.teacher_name || data.teacherName || data.teachers?.[0]?.fullName || '').trim().toLowerCase();
-        const matchName = myName && gName && (gName.includes(myName) || myName.includes(gName));
-
-        if (!matchId && !matchName) {
+        if (!isTeacherOfGroup(data, profile)) {
           toast.error("Siz faqat o‘zingizga biriktirilgan guruhlarni ko‘rishingiz mumkin!");
           navigate('/teacher/groups', { replace: true });
           return;
@@ -215,17 +213,47 @@ export default function GroupDetail({ groupId: propGroupId }) {
     }
   };
 
+  const handlePauseStudent = async (student) => {
+    const studentName = student.fullName || student.full_name || 'Talaba';
+    const ok = await confirmDelete({
+      title: 'O‘quvchini ushbu guruhda vaqtincha to‘xtatish',
+      itemName: studentName,
+      description: `«${studentName}» faqat «${group?.name || 'Guruh'}» guruhida vaqtincha muzlatiladi ("To‘xtatilgan" ro‘yxatiga o‘tadi). Uning tizimga kirishi hamda boshqa fanlardagi darslari saqlanib qoladi.`,
+      confirmButtonText: 'Ha, to‘xtatilsin',
+    });
+    if (!ok) return;
+    try {
+      await pauseStudent(groupId, student.id);
+      toast.success(`"${studentName}" vaqtincha to‘xtatilganlar ro‘yxatiga o‘tkazildi.`);
+      fetchGroup();
+    } catch (err) {
+      toast.error(err.message || 'To‘xtatishda xatolik yuz berdi');
+    }
+  };
+
+  const handleRestoreStudent = async (student) => {
+    const studentName = student.fullName || student.full_name || 'Talaba';
+    try {
+      await enrollStudent(groupId, student.id);
+      toast.success(`✓ "${studentName}" guruhga qayta tiklandi!`);
+      fetchGroup();
+    } catch (err) {
+      toast.error(err.message || 'Qayta tiklashda xatolik');
+    }
+  };
+
   const handleRemoveStudent = async (student) => {
     const studentName = student.fullName || student.full_name || 'Talaba';
     const ok = await confirmDelete({
-      title: 'O‘quvchini guruhdan chiqarish',
+      title: 'O‘quvchini guruhdan chiqarish (Arxivga o‘tkazish)',
       itemName: studentName,
-      description: `Ushbu o‘quvchi «${group?.name || 'Guruh'}» ro‘yxatidan va uning barcha dars davomatidan chiqariladi.`,
+      description: `«${studentName}» faqat «${group?.name || 'Guruh'}» ro‘yxatidan chiqariladi va «Arxiv» ga saqlanadi. Boshqa fanlardagi guruhlari va umumiy akkaunti o‘chirilmaydi!`,
+      confirmButtonText: 'Ha, arxivga chiqarilsin',
     });
     if (!ok) return;
     try {
       await removeStudent(groupId, student.id);
-      toast.success(t('groups.studentRemoved', 'Student removed from group.'));
+      toast.success('O‘quvchi guruhdan chiqarilib, arxivga o‘tkazildi.');
       fetchGroup();
     } catch (err) {
       toast.error(err.message || 'Failed to remove student');
@@ -238,7 +266,7 @@ export default function GroupDetail({ groupId: propGroupId }) {
       const allGroups = await getGroups({ status: 'active', limit: 100 });
       // A teacher moves students only between their own groups.
       const candidates = (allGroups.groups || []).filter(
-        (g) => g.id !== groupId && (!isTeacher || (g.teacher_id || g.teacherId) === profile?.id)
+        (g) => g.id !== groupId && (!isTeacher || isTeacherOfGroup(g, profile))
       );
       setOtherGroups(candidates);
       setTargetGroupId(candidates[0]?.id || '');
@@ -477,9 +505,9 @@ export default function GroupDetail({ groupId: propGroupId }) {
               icon={Edit2}
               onClick={() => navigate(`/${currentUserRole}/groups/edit/${group.id}`)}
               className="text-xs font-bold text-emerald-700 dark:text-emerald-400 border-emerald-300 dark:border-emerald-700 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 shadow-xs h-9"
-              title="Guruh kunlari, soatlari, xonasi va o‘quvchilarini tahrirlash"
+              title="Guruh narxi, sig‘imi, kunlari, soatlari va o‘quvchilarini tahrirlash"
             >
-              Guruhni tahrirlash (Kun & Vaqt)
+              Guruhni tahrirlash (Narx, Kun & Vaqt)
             </Button>
             {!isTeacher && (
               <>
@@ -516,6 +544,12 @@ export default function GroupDetail({ groupId: propGroupId }) {
             <DollarSign className="w-3.5 h-3.5" />
             <span>Oylik to‘lov: <strong>{Number(group.monthly_price || 0).toLocaleString()}</strong> so‘m / oy</span>
           </span>
+          {(group.is_individual || group.group_type === 'individual' || Number(group.capacity) === 1) && (
+            <span className="inline-flex items-center gap-1 font-bold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/40 px-2.5 py-1 rounded-xl border border-indigo-500/25">
+              <User className="w-3.5 h-3.5" />
+              <span>Individual (1 kishilik)</span>
+            </span>
+          )}
           <span className="inline-flex items-center gap-1.5 font-medium text-gray-600 dark:text-gray-300 bg-gray-50 dark:bg-surface-dark-tertiary px-2.5 py-1 rounded-xl border border-gray-200/70 dark:border-gray-700/60">
             <Building2 className="w-3.5 h-3.5 text-gray-400" />
             <span>Xona: <strong className="text-gray-900 dark:text-gray-100">{group.room || 'TBD'}</strong></span>
@@ -669,10 +703,36 @@ export default function GroupDetail({ groupId: propGroupId }) {
       {/* Tab 1: Students */}
       {activeTab === 'students' && (
         <Card noPadding>
-          <div className="p-4 flex items-center justify-between border-b border-gray-100 dark:border-gray-800 flex-wrap gap-2">
-            <h3 className="font-semibold text-gray-900 dark:text-gray-100">
-              {t('groups.enrolledList', 'Cohort Student Roster')}
-            </h3>
+          <div className="p-4 flex items-center justify-between border-b border-gray-100 dark:border-gray-800 flex-wrap gap-3">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h3 className="font-semibold text-gray-900 dark:text-gray-100 mr-2">
+                {t('groups.enrolledList', 'Cohort Student Roster')}
+              </h3>
+              <div className="inline-flex rounded-xl bg-gray-100 dark:bg-gray-800 p-1 gap-1 border border-gray-200 dark:border-gray-700">
+                {[
+                  { id: 'active', label: `Faol (${(group.students || []).length})` },
+                  { id: 'paused', label: `To‘xtatilgan (${(group.pausedStudents || []).length})` },
+                  { id: 'archived', label: `Arxiv (${(group.archivedStudents || []).length})` },
+                ].map((sub) => (
+                  <button
+                    key={sub.id}
+                    type="button"
+                    onClick={() => setRosterFilter(sub.id)}
+                    className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                      rosterFilter === sub.id
+                        ? sub.id === 'paused'
+                          ? 'bg-amber-500 text-white shadow-xs'
+                          : sub.id === 'archived'
+                          ? 'bg-gray-700 text-white shadow-xs'
+                          : 'bg-emerald-600 text-white shadow-xs'
+                        : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
+                    }`}
+                  >
+                    {sub.label}
+                  </button>
+                ))}
+              </div>
+            </div>
             <div className="flex items-center gap-2 flex-wrap">
               <Button
                 variant="outline"
@@ -854,50 +914,98 @@ export default function GroupDetail({ groupId: propGroupId }) {
                 cellClassName: 'text-right rtl:text-left',
                 render: (row) => (
                   <div className="flex flex-nowrap items-center justify-end gap-1.5">
-                    {isOwnerOrAdmin && (
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="!p-1.5 h-8 w-8 text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 dark:hover:bg-emerald-950/40"
-                        title="Chegirma va to‘lovni sozlash"
-                        onClick={() => handleOpenDiscountModal(row)}
-                      >
-                        <Percent className="w-4 h-4" />
-                      </Button>
+                    {rosterFilter === 'active' ? (
+                      <>
+                        {isOwnerOrAdmin && (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="!p-1.5 h-8 w-8 text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 dark:hover:bg-emerald-950/40"
+                            title="Chegirma va to‘lovni sozlash"
+                            onClick={() => handleOpenDiscountModal(row)}
+                          >
+                            <Percent className="w-4 h-4" />
+                          </Button>
+                        )}
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="!p-1.5 h-8 w-8 text-blue-600 hover:text-blue-700 hover:bg-blue-50 dark:hover:bg-blue-950/40"
+                          title="O‘quvchini tahrirlash / guruhini almashtirish"
+                          onClick={() => navigate(isTeacher ? `/teacher/users/edit/${row.id}` : `/${currentUserRole}/users/edit/${row.id}`)}
+                        >
+                          <Edit2 className="w-4 h-4" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="!p-1.5 h-8 w-8 text-purple-600 hover:text-purple-700 hover:bg-purple-50 dark:hover:bg-purple-950/40"
+                          title={t('groups.transfer', 'Boshqa guruhga ko‘chirish (Transfer)')}
+                          onClick={() => handleOpenTransfer(row)}
+                        >
+                          <ArrowRightLeft className="w-4 h-4" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="!p-1.5 h-8 w-8 text-amber-600 hover:text-amber-700 hover:bg-amber-50 dark:hover:bg-amber-950/40"
+                          title="Guruhda vaqtincha to‘xtatish (Muzlatish)"
+                          onClick={() => handlePauseStudent(row)}
+                        >
+                          <PauseCircle className="w-4 h-4" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="!p-1.5 h-8 w-8 text-rose-600 hover:text-brand-red hover:bg-rose-50 dark:hover:bg-rose-950/40"
+                          title="Guruhdan chiqarish (Arxivga o‘tkazish)"
+                          onClick={() => handleRemoveStudent(row)}
+                        >
+                          <Archive className="w-4 h-4" />
+                        </Button>
+                      </>
+                    ) : (
+                      <>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          icon={RotateCcw}
+                          onClick={() => handleRestoreStudent(row)}
+                          className="h-8 px-2.5 text-xs font-bold text-emerald-700 dark:text-emerald-300 border-emerald-300 dark:border-emerald-700 hover:bg-emerald-50 dark:hover:bg-emerald-950/40"
+                        >
+                          Guruhga qaytarish
+                        </Button>
+                        {rosterFilter === 'paused' && (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="!p-1.5 h-8 w-8 text-gray-600 hover:text-rose-600"
+                            title="Arxivga o‘tkazish"
+                            onClick={() => handleRemoveStudent(row)}
+                          >
+                            <Archive className="w-4 h-4" />
+                          </Button>
+                        )}
+                      </>
                     )}
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="!p-1.5 h-8 w-8 text-blue-600 hover:text-blue-700 hover:bg-blue-50 dark:hover:bg-blue-950/40"
-                      title="O‘quvchini tahrirlash / guruhini almashtirish"
-                      onClick={() => navigate(isTeacher ? `/teacher/users/edit/${row.id}` : `/${currentUserRole}/users/edit/${row.id}`)}
-                    >
-                      <Edit2 className="w-4 h-4" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="!p-1.5 h-8 w-8 text-purple-600 hover:text-purple-700 hover:bg-purple-50 dark:hover:bg-purple-950/40"
-                      title={t('groups.transfer', 'Boshqa guruhga ko‘chirish (Transfer)')}
-                      onClick={() => handleOpenTransfer(row)}
-                    >
-                      <ArrowRightLeft className="w-4 h-4" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="!p-1.5 h-8 w-8 text-gray-600 hover:text-brand-red"
-                      title={t('groups.remove', 'Remove from group')}
-                      onClick={() => handleRemoveStudent(row)}
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </Button>
                   </div>
                 ),
               },
             ]}
-            data={group.students || []}
-            emptyMessage={t('groups.noStudents', 'No students enrolled in this group yet.')}
+            data={
+              rosterFilter === 'paused'
+                ? (group.pausedStudents || [])
+                : rosterFilter === 'archived'
+                ? (group.archivedStudents || [])
+                : (group.students || [])
+            }
+            emptyMessage={
+              rosterFilter === 'paused'
+                ? 'Ushbu guruhda vaqtincha to‘xtatilgan o‘quvchilar yo‘q.'
+                : rosterFilter === 'archived'
+                ? 'Ushbu guruhdan chiqqan (arxiv) o‘quvchilar yo‘q.'
+                : t('groups.noStudents', 'No students enrolled in this group yet.')
+            }
           />
         </Card>
       )}

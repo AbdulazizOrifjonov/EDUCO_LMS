@@ -2,7 +2,7 @@ import { supabase } from '@/lib/supabase';
 import { localStore } from '@/lib/localStore';
 import { fileToCompressedDataUrl } from '@/services/settingsService';
 import { useAuthStore } from '@/hooks/useAuth';
-import { isTeacherOfGroup } from '@/utils/attendanceRules';
+import { isTeacherOfGroup, samePersonName } from '@/utils/attendanceRules';
 import { teacherCourseIds } from '@/lib/teacherSubjects';
 import {
   ALL_BRANCHES,
@@ -153,12 +153,11 @@ export async function getGroups({
         });
 
         if ((teacherId && teacherId !== 'all') || (teacherName && teacherName.trim())) {
-          const cleanTName = (teacherName || '').trim().toLowerCase();
           groups = groups.filter((g) => {
             const matchSupabaseGt = (teacherId && teacherId !== 'all') && g.group_teachers?.some((t) => t.profiles?.id === teacherId);
             const matchTeacherId = (teacherId && teacherId !== 'all') && (g.teacher_id === teacherId || g.teacherId === teacherId || g.primaryTeacher?.id === teacherId);
-            const gTeacherFullName = (g.primaryTeacher?.fullName || g.teacher_name || g.teacherName || '').trim().toLowerCase();
-            const matchName = cleanTName && gTeacherFullName && (gTeacherFullName.includes(cleanTName) || cleanTName.includes(gTeacherFullName));
+            const gTeacherFullName = (g.primaryTeacher?.fullName || g.teacher_name || g.teacherName || '').trim();
+            const matchName = teacherName && gTeacherFullName && samePersonName(gTeacherFullName, teacherName);
             return matchSupabaseGt || matchTeacherId || matchName;
           });
         }
@@ -203,14 +202,13 @@ export async function getGroups({
   }
 
   if ((teacherId && teacherId !== 'all') || (teacherName && teacherName.trim())) {
-    const cleanTName = (teacherName || '').trim().toLowerCase();
-    list = list.filter((g) => {
-      const matchId = (teacherId && teacherId !== 'all') && (g.teacher_id === teacherId || g.teacherId === teacherId || g.primaryTeacher?.id === teacherId);
-      const matchGt = Array.isArray(g.group_teachers) && (teacherId && teacherId !== 'all') && g.group_teachers.some(t => (t.teacher_id || t.id || t.profiles?.id) === teacherId);
-      const gName = (g.teacher_name || g.teacherName || g.primaryTeacher?.fullName || '').trim().toLowerCase();
-      const matchName = cleanTName && gName && (gName.includes(cleanTName) || cleanTName.includes(gName));
-      return matchId || matchGt || matchName;
-    });
+    const allUsers = localStore.getUsers ? localStore.getUsers() : [];
+    const matchedTeacher = teacherId && teacherId !== 'all' ? allUsers.find((u) => u.id === teacherId) : null;
+    const filterTeacher = matchedTeacher || {
+      id: teacherId && teacherId !== 'all' ? teacherId : undefined,
+      fullName: teacherName || '',
+    };
+    list = list.filter((g) => isTeacherOfGroup(g, filterTeacher));
   }
 
   if (search && search.trim()) {
@@ -270,10 +268,11 @@ export async function getGroupById(id) {
   if (found) {
     const allUsers = localStore.getUsers();
     const memberships = localStore.getMemberships ? localStore.getMemberships() : [];
+    const isMemActive = (m) => m.is_active !== false && m.status !== 'paused' && m.status !== 'inactive';
     const groupMemberIds = new Set(
       memberships
-        .filter((m) => m.group_id === id && m.is_active !== false)
-        .map((m) => localStore.normalizeUserId(m.student_id))
+        .filter((m) => m.group_id === id && isMemActive(m))
+        .map((m) => localStore.normalizeUserId(m.student_id || m.user_id))
     );
 
     let groupStudents = [];
@@ -292,13 +291,11 @@ export async function getGroupById(id) {
       found.student_ids = [];
     }
 
-    const studentMemberships = memberships.filter((m) => m.group_id === id && m.is_active !== false);
+    const activeNormIds = new Set(groupStudents.map((s) => localStore.normalizeUserId(s.id)));
+    const studentMemberships = memberships.filter((m) => m.group_id === id && isMemActive(m));
     const baseFee = Number(found.monthly_price || 0);
 
-    const enrichedStudents = groupStudents.map((s) => {
-      const normId = localStore.normalizeUserId(s.id);
-      const mem = studentMemberships.find((m) => localStore.normalizeUserId(m.student_id) === normId);
-
+    const enrichWithMembership = (s, mem) => {
       let effectiveFee = baseFee;
       let discountLabel = '';
 
@@ -319,6 +316,12 @@ export async function getGroupById(id) {
       return {
         ...s,
         membership_id: mem?.id || null,
+        membership_status: mem?.status || (mem?.left_reason === 'paused' ? 'paused' : mem?.is_active === false ? 'archived' : 'active'),
+        enrolled_at: mem?.enrolled_at || mem?.joined_at || mem?.created_at || null,
+        paused_at: mem?.paused_at || null,
+        pause_reason: mem?.pause_reason || '',
+        left_at: mem?.left_at || null,
+        left_reason: mem?.left_reason || null,
         custom_price: mem?.custom_price ?? null,
         discount_type: mem?.discount_type || null,
         discount_percent: Number(mem?.discount_percent || 0),
@@ -327,20 +330,61 @@ export async function getGroupById(id) {
         effective_price: effectiveFee,
         discount_label: discountLabel,
       };
+    };
+
+    const enrichedStudents = groupStudents.map((s) => {
+      const normId = localStore.normalizeUserId(s.id);
+      const mem = studentMemberships.find((m) => localStore.normalizeUserId(m.student_id || m.user_id) === normId);
+      return enrichWithMembership(s, mem);
     });
+
+    // Latest non-active membership per former/paused student in this group
+    const latestInactiveByNormId = new Map();
+    memberships
+      .filter((m) => m.group_id === id && !isMemActive(m))
+      .forEach((m) => {
+        const sidNorm = localStore.normalizeUserId(m.student_id || m.user_id);
+        if (!sidNorm || activeNormIds.has(sidNorm)) return;
+        const prev = latestInactiveByNormId.get(sidNorm);
+        const prevTs = new Date(prev?.updated_at || prev?.left_at || prev?.paused_at || prev?.enrolled_at || 0).getTime();
+        const currTs = new Date(m.updated_at || m.left_at || m.paused_at || m.enrolled_at || 0).getTime();
+        if (!prev || currTs >= prevTs) {
+          latestInactiveByNormId.set(sidNorm, m);
+        }
+      });
+
+    const pausedStudents = [];
+    const archivedStudents = [];
+    latestInactiveByNormId.forEach((mem, sidNorm) => {
+      const userObj = allUsers.find((u) => localStore.normalizeUserId(u.id) === sidNorm);
+      if (!userObj) return;
+      const enriched = enrichWithMembership(userObj, mem);
+      if (mem.status === 'paused' || mem.left_reason === 'paused') {
+        pausedStudents.push(enriched);
+      } else {
+        archivedStudents.push(enriched);
+      }
+    });
+
+    const capacityVal = found.capacity || 20;
+    const isIndividual = Boolean(found.is_individual || found.group_type === 'individual' || Number(capacityVal) === 1);
 
     return {
       ...found,
       monthly_price: baseFee,
+      group_type: found.group_type || (isIndividual ? 'individual' : 'group'),
+      is_individual: isIndividual,
       avatar_url: found.avatar_url || found.image_url || null,
       image_url: found.image_url || found.avatar_url || null,
       courseName: found.course_name || 'Course',
       students: enrichedStudents,
+      pausedStudents,
+      archivedStudents,
       teachers: allUsers.filter(
-        (u) => (u.role === 'teacher' || u.role === 'mentor') && (u.id === found.teacher_id || u.id === found.teacherId)
+        (u) => (u.role === 'teacher' || u.role === 'mentor') && isTeacherOfGroup(found, u)
       ),
       studentCount: enrichedStudents.length,
-      capacity: found.capacity || 20,
+      capacity: capacityVal,
       schedules: (() => {
         const all = localStore.getSchedules ? localStore.getSchedules() : [];
         const own = all.filter((s) => s.group_id === id || s.groups?.id === id);
@@ -364,6 +408,10 @@ export async function createGroup({
   teacherId,
   room,
   capacity = 20,
+  group_type,
+  groupType,
+  is_individual,
+  isIndividual,
   status = 'active',
   monthly_price,
   monthlyPrice,
@@ -460,6 +508,9 @@ export async function createGroup({
     }
   }
 
+  const resolvedGroupType = group_type || groupType || (is_individual || isIndividual || Number(capacity) === 1 ? 'individual' : 'group');
+  const resolvedIsIndividual = resolvedGroupType === 'individual';
+
   const created = localStore.saveGroup({
     name,
     course_id: courseId,
@@ -468,7 +519,9 @@ export async function createGroup({
     teacher_name: teacher?.fullName || teacher_name || '',
     branch_id: targetBranchId,
     room: room || '',
-    capacity: Number(capacity) || 20,
+    capacity: resolvedIsIndividual ? 1 : (Number(capacity) || 20),
+    group_type: resolvedGroupType,
+    is_individual: resolvedIsIndividual,
     status: status || 'active',
     monthly_price: price,
     enrolled_count: 0,
@@ -691,16 +744,29 @@ export async function enrollStudent(groupId, studentId, options = {}) {
   if (localStore.getMemberships) {
     const list = localStore.getMemberships();
     const active = findActiveMembership(list, groupId, studentId);
+    const pausedMem = list
+      .filter((m) => m.group_id === groupId && sameStudent(m.student_id || m.user_id, studentId) && (m.status === 'paused' || m.left_reason === 'paused'))
+      .pop();
+    const carryFrom = active || pausedMem || null;
     const pricing = {
-      custom_price: options.custom_price !== undefined ? options.custom_price : active?.custom_price ?? null,
-      discount_type: options.discount_type || active?.discount_type || null,
-      discount_percent: Number(options.discount_percent ?? active?.discount_percent ?? 0),
-      discount_amount: Number(options.discount_amount ?? active?.discount_amount ?? 0),
-      discount_reason: options.discount_reason ?? active?.discount_reason ?? '',
+      custom_price: options.custom_price !== undefined ? options.custom_price : carryFrom?.custom_price ?? null,
+      discount_type: options.discount_type || carryFrom?.discount_type || null,
+      discount_percent: Number(options.discount_percent ?? carryFrom?.discount_percent ?? 0),
+      discount_amount: Number(options.discount_amount ?? carryFrom?.discount_amount ?? 0),
+      discount_reason: options.discount_reason ?? carryFrom?.discount_reason ?? '',
     };
     if (active) {
       Object.assign(active, pricing, { updated_at: new Date().toISOString() });
     } else {
+      // Close any previous paused marker cleanly before opening a new active period
+      list.forEach((m) => {
+        if (m.group_id === groupId && sameStudent(m.student_id || m.user_id, studentId) && m.status === 'paused') {
+          m.status = 'inactive';
+          m.left_reason = 'resumed';
+          m.left_at = m.left_at || new Date().toISOString();
+          m.updated_at = new Date().toISOString();
+        }
+      });
       const hadEarlier = list.some((m) => m.group_id === groupId && sameStudent(m.student_id || m.user_id, studentId));
       list.push({
         id: hadEarlier ? `mem-${groupId}-${studentId}-${Date.now()}` : `mem-${groupId}-${studentId}`,
@@ -782,8 +848,70 @@ export async function updateStudentDiscount(groupId, studentId, discountData) {
 }
 
 /**
+ * Temporarily pause/freeze a student in ONE group without affecting their global LMS
+ * account or their other enrolled subjects. Keeps discounts and history intact.
+ */
+export async function pauseStudent(groupId, studentId, reason = '') {
+  const groups = localStore.getGroups();
+  const target = groups.find((g) => g.id === groupId);
+  assertCanManageGroup(target);
+  if (target) setGroupRoster(target, studentId, false);
+
+  try {
+    const allUsers = localStore.getUsers ? localStore.getUsers() : [];
+    const targetUser = allUsers.find((u) => sameStudent(u.id, studentId));
+    if (targetUser) {
+      const current = Array.isArray(targetUser.group_ids) ? targetUser.group_ids : targetUser.group_id ? [targetUser.group_id] : [];
+      localStore.saveUser(syncStudentGroupFields(targetUser, current.filter((gid) => gid !== groupId), groups));
+    }
+  } catch (_) {}
+
+  if (localStore.getMemberships) {
+    const now = new Date().toISOString();
+    let matched = false;
+    const list = localStore.getMemberships().map((m) => {
+      if (m.group_id === groupId && sameStudent(m.student_id || m.user_id, studentId) && m.is_active !== false) {
+        matched = true;
+        return {
+          ...m,
+          is_active: false,
+          status: 'paused',
+          left_reason: 'paused',
+          paused_at: now,
+          left_at: null,
+          pause_reason: reason || m.pause_reason || '',
+          updated_at: now,
+        };
+      }
+      return m;
+    });
+    if (!matched) {
+      list.push({
+        id: `mem-paused-${groupId}-${studentId}-${Date.now()}`,
+        group_id: groupId,
+        group_name: target?.name || null,
+        course_id: target?.course_id || null,
+        student_id: studentId,
+        user_id: studentId,
+        is_active: false,
+        status: 'paused',
+        left_reason: 'paused',
+        paused_at: now,
+        pause_reason: reason || '',
+        enrolled_at: now,
+        updated_at: now,
+      });
+    }
+    persistMemberships(list);
+  }
+
+  emitSync({ type: 'student_paused', groupId, studentId });
+  return { success: true };
+}
+
+/**
  * Remove student from group. Attendance and grades are kept; the membership is
- * closed (not deleted) so it stays in the student's enrollment history.
+ * closed (not deleted) so it stays in the student's enrollment history & teacher Archive.
  */
 export async function removeStudent(groupId, studentId) {
   const groups = localStore.getGroups();
@@ -801,11 +929,33 @@ export async function removeStudent(groupId, studentId) {
   } catch (_) {}
 
   if (localStore.getMemberships) {
-    const list = localStore.getMemberships().map((m) =>
-      m.group_id === groupId && sameStudent(m.student_id || m.user_id, studentId) && m.is_active !== false
-        ? closeMembership(m, 'removed')
-        : m
-    );
+    let closedAny = false;
+    const list = localStore.getMemberships().map((m) => {
+      if (m.group_id === groupId && sameStudent(m.student_id || m.user_id, studentId) && (m.is_active !== false || m.status === 'paused')) {
+        closedAny = true;
+        return closeMembership(m, 'removed');
+      }
+      return m;
+    });
+    if (!closedAny) {
+      const hasAnyHistory = list.some((m) => m.group_id === groupId && sameStudent(m.student_id || m.user_id, studentId));
+      if (!hasAnyHistory) {
+        list.push(
+          closeMembership(
+            {
+              id: `mem-removed-${groupId}-${studentId}-${Date.now()}`,
+              group_id: groupId,
+              group_name: target?.name || null,
+              course_id: target?.course_id || null,
+              student_id: studentId,
+              user_id: studentId,
+              enrolled_at: new Date().toISOString(),
+            },
+            'removed'
+          )
+        );
+      }
+    }
     persistMemberships(list);
   }
 

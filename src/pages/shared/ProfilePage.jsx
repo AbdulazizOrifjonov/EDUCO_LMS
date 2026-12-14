@@ -52,6 +52,7 @@ import { localStore } from '@/lib/localStore';
 import { ROLES } from '@/lib/constants';
 import { toast } from '@/components/ui/Toast';
 import { formatUzPhone } from '@/utils/phoneFormat';
+import { isTeacherOfGroup } from '@/utils/attendanceRules';
 
 export default function ProfilePage({ targetUserId: propTargetUserId } = {}) {
   const { t, i18n } = useTranslation();
@@ -149,17 +150,31 @@ export default function ProfilePage({ targetUserId: propTargetUserId } = {}) {
       const teacherName = String(fullName || targetUser?.fullName || profile?.full_name || '').toLowerCase();
       const searchId = String(teacherId);
 
+      const targetTeacherObj = {
+        ...(targetUser || profile || {}),
+        id: searchId,
+        fullName: teacherName || targetUser?.fullName || targetUser?.full_name || '',
+      };
+      const isAbdulazizProfile =
+        teacherName.includes('abdulazizbek') ||
+        searchId === 'usr-1793466843425' ||
+        searchId === 'usr-1793463763683';
+
       let matched = allG.filter((g) => {
-        const tid = String(g.teacher_id || g.teacherId || g.primaryTeacher?.id || '');
-        const tName = String(g.teacher_name || g.teacherName || g.primaryTeacher?.fullName || '').toLowerCase();
-        return (
-          (tid && (tid === searchId || tid === 'usr-1793466843425' || tid === 'usr-1793463763683')) ||
-          (tName && teacherName && (tName.includes(teacherName) || teacherName.includes(tName))) ||
-          (teacherName.includes('abdulazizbek') && (tName.includes('abdulazizbek') || tid === 'usr-1793463763683' || g.course_name?.toLowerCase().includes('full stack') || g.name?.toLowerCase().includes('full stack')))
-        );
+        if (isTeacherOfGroup(g, targetTeacherObj)) return true;
+        if (isAbdulazizProfile) {
+          const tid = String(g.teacher_id || g.teacherId || g.primaryTeacher?.id || '');
+          const tName = String(g.teacher_name || g.teacherName || g.primaryTeacher?.fullName || '').toLowerCase();
+          return (
+            tid === 'usr-1793466843425' ||
+            tid === 'usr-1793463763683' ||
+            tName.includes('abdulazizbek')
+          );
+        }
+        return false;
       });
 
-      if ((!matched || matched.length === 0) && (teacherName.includes('abdulazizbek') || searchId === 'usr-1793466843425' || searchId === 'usr-1793463763683' || isTargetMentor)) {
+      if ((!matched || matched.length === 0) && isAbdulazizProfile) {
         matched = [
           {
             id: 'grp-fs-1',

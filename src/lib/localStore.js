@@ -3487,6 +3487,19 @@ class LocalStore {
         ? { branch_id: groupData.branch_id ?? groupData.branchId ?? existing.branch_id }
         : {}),
       capacity: Number(groupData.capacity !== undefined ? groupData.capacity : (existing.capacity || 15)),
+      group_type:
+        groupData.group_type ??
+        groupData.groupType ??
+        existing.group_type ??
+        (Number(groupData.capacity !== undefined ? groupData.capacity : existing.capacity) === 1 ? 'individual' : 'group'),
+      is_individual: Boolean(
+        groupData.is_individual !== undefined
+          ? groupData.is_individual
+          : groupData.group_type === 'individual' ||
+            groupData.groupType === 'individual' ||
+            (existing.is_individual && groupData.group_type !== 'group' && Number(groupData.capacity ?? 1) === 1) ||
+            Number(groupData.capacity !== undefined ? groupData.capacity : existing.capacity) === 1
+      ),
       enrolled_count: Number(groupData.enrolled_count !== undefined ? groupData.enrolled_count : (existing.enrolled_count || 0)),
       student_ids: Array.isArray(groupData.student_ids)
         ? groupData.student_ids

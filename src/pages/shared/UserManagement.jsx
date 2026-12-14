@@ -31,6 +31,9 @@ import {
   Copy,
   Check,
   FileSpreadsheet,
+  PauseCircle,
+  Archive,
+  RotateCcw,
 } from 'lucide-react';
 import useAuth from '@/hooks/useAuth';
 import OwnerMasterLiveSheet from '@/components/owner/OwnerMasterLiveSheet';
@@ -47,6 +50,7 @@ import UserForm from './UserForm';
 import {
   getUsers,
   getTeacherStudentIds,
+  getTeacherStudentBuckets,
   toggleUserStatus,
   resetUserPassword,
   exportUsersToCSV,
@@ -54,9 +58,10 @@ import {
   deleteUser,
 } from '@/services/userService';
 import { ROLES } from '@/lib/constants';
-import { getGroups, enrollStudent } from '@/services/groupService';
+import { getGroups, enrollStudent, pauseStudent, removeStudent } from '@/services/groupService';
 import { localStore } from '@/lib/localStore';
 import { scopeGroups, scopeUsers } from '@/lib/branches';
+import { isTeacherOfGroup } from '@/utils/attendanceRules';
 import { formatUzPhone } from '@/utils/phoneFormat';
 import GroupScheduleHover from '@/components/GroupScheduleHover';
 import { groupWeeklySlots } from '@/utils/groupSchedule';
@@ -73,6 +78,7 @@ export default function UserManagement() {
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const urlRole = searchParams.get('role');
+  const urlScope = searchParams.get('scope');
   const { searchQuery, setSearchQuery } = useSearch();
   const [viewMode, setViewMode] = useState('list'); // 'list' | 'live-sheet'
 
@@ -89,7 +95,13 @@ export default function UserManagement() {
     if (isStudentsPath) return ROLES.STUDENT;
     return urlRole || 'all';
   });
-  const [statusFilter, setStatusFilter] = useState('all');
+  const [statusFilter, setStatusFilter] = useState(() => {
+    if (!isTeacher) return 'all';
+    if (urlScope === 'all') return 'teacher_all';
+    if (urlScope === 'paused' || urlScope === 'archived') return urlScope;
+    return 'active';
+  });
+  const [teacherActionPicker, setTeacherActionPicker] = useState(null); // { action: 'pause'|'archive'|'restore', student, groups }
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [totalCount, setTotalCount] = useState(0);
@@ -121,6 +133,8 @@ export default function UserManagement() {
   useEffect(() => {
     if (isTeacher) {
       setRoleFilter(ROLES.STUDENT);
+      if (urlScope === 'all') setStatusFilter('teacher_all');
+      else if (urlScope === 'paused' || urlScope === 'archived' || urlScope === 'active') setStatusFilter(urlScope);
       setPage(1);
       return;
     }
@@ -177,13 +191,43 @@ export default function UserManagement() {
     fetchUsers();
   }, [fetchUsers]);
 
+  const teacherBuckets = useMemo(() => {
+    if (!isTeacher) {
+      return {
+        teacherGroups: [],
+        active: new Set(),
+        paused: new Set(),
+        archived: new Set(),
+        all: new Set(),
+        activeCount: 0,
+        pausedCount: 0,
+        archivedCount: 0,
+        allCount: 0,
+        metaByStudent: new Map(),
+      };
+    }
+    return getTeacherStudentBuckets(currentUserId, profile || user);
+  }, [isTeacher, currentUserId, profile, user, users]);
+
   const userStats = useMemo(() => {
     let all = scopeUsers(localStore.getUsers ? localStore.getUsers() : []);
     if (currentUserRole === 'admin') {
       all = all.filter((u) => u.role !== 'owner');
     } else if (currentUserRole === 'teacher') {
-      const teacherStudentIds = getTeacherStudentIds(currentUserId, profile || user);
+      const teacherStudentIds = teacherBuckets.all;
       all = all.filter((u) => u.role === 'student' && teacherStudentIds.has(String(u.id)));
+      return {
+        total: teacherBuckets.allCount,
+        students: teacherBuckets.activeCount,
+        paused: teacherBuckets.pausedCount,
+        archived: teacherBuckets.archivedCount,
+        itog: teacherBuckets.allCount,
+        teachers: 0,
+        admins: 0,
+        owners: 0,
+        active: teacherBuckets.activeCount,
+        inactive: teacherBuckets.pausedCount + teacherBuckets.archivedCount,
+      };
     }
     const total = all.length;
     const students = all.filter((u) => u.role === 'student').length;
@@ -192,31 +236,14 @@ export default function UserManagement() {
     const owners = all.filter((u) => u.role === 'owner').length;
     const active = all.filter((u) => u.is_active !== false).length;
     const inactive = all.filter((u) => u.is_active === false).length;
-    return { total, students, teachers, admins, owners, active, inactive };
-  }, [currentUserRole, currentUserId, profile, user, users]);
+    return { total, students, paused: 0, archived: 0, itog: total, teachers, admins, owners, active, inactive };
+  }, [currentUserRole, teacherBuckets, users]);
 
   const myTeacherGroups = useMemo(() => {
     if (!isTeacher) return [];
-    const groups = localStore.getGroups ? localStore.getGroups() : [];
-    const normTeacherId = localStore.normalizeUserId ? localStore.normalizeUserId(currentUserId) : currentUserId;
-    const teacherUser = profile || user;
-    const teacherName = (teacherUser?.fullName || `${teacherUser?.first_name || ''} ${teacherUser?.last_name || ''}`).trim().toLowerCase();
-    const teacherPhoneClean = (teacherUser?.phone || '').replace(/\D/g, '').slice(-9);
-
-    const list = groups.filter((g) => {
-      const gTeacherId = localStore.normalizeUserId ? localStore.normalizeUserId(g.teacherId || g.teacher_id) : (g.teacherId || g.teacher_id);
-      const gTeacherName = (g.teacherName || g.teacher_name || '').toLowerCase();
-      const gTeacherPhone = (g.teacherPhone || g.teacher_phone || '').replace(/\D/g, '').slice(-9);
-
-      if (gTeacherId && (gTeacherId === normTeacherId || gTeacherId === currentUserId || (teacherUser && gTeacherId === teacherUser.id))) return true;
-      if (teacherUser?.group_ids && teacherUser.group_ids.includes(g.id)) return true;
-      if (teacherPhoneClean && gTeacherPhone && teacherPhoneClean === gTeacherPhone) return true;
-      if (teacherName && gTeacherName && (gTeacherName.includes(teacherName) || teacherName.includes(gTeacherName))) return true;
-      return false;
-    });
-
+    const list = teacherBuckets.teacherGroups.filter((g) => g.status !== 'archived');
     return scopeGroups(list);
-  }, [isTeacher, currentUserId, profile, user]);
+  }, [isTeacher, teacherBuckets]);
 
   // Subjects the teacher actually teaches, read from their groups.
   const myTeacherSubjects = useMemo(
@@ -298,6 +325,17 @@ export default function UserManagement() {
     loadGroupsData();
   }, [loadGroupsData]);
 
+  const getTeacherStudentMeta = useCallback(
+    (student) => {
+      if (!isTeacher || !student) return null;
+      const normId = localStore.normalizeUserId ? localStore.normalizeUserId(student.id) : String(student.id);
+      const meta = teacherBuckets.metaByStudent.get(normId) || { activeGroups: [], pausedEntries: [], archivedEntries: [] };
+      const status = meta.activeGroups.length > 0 ? 'active' : meta.pausedEntries.length > 0 ? 'paused' : 'archived';
+      return { ...meta, status };
+    },
+    [isTeacher, teacherBuckets]
+  );
+
   const getStudentGroups = useCallback((user) => {
     if (!user || user.role !== ROLES.STUDENT) return [];
     const gids = [];
@@ -314,7 +352,7 @@ export default function UserManagement() {
 
       const memberships = localStore.getMemberships ? localStore.getMemberships() : [];
       memberships
-        .filter((m) => localStore.normalizeUserId(m.student_id) === normId && m.is_active !== false)
+        .filter((m) => localStore.normalizeUserId(m.student_id) === normId && m.is_active !== false && m.status !== 'paused' && m.status !== 'inactive')
         .forEach((m) => {
           if (m.group_id && !gids.includes(m.group_id)) gids.push(m.group_id);
         });
@@ -326,10 +364,16 @@ export default function UserManagement() {
       });
     } catch (_) {}
 
-    return gids
+    const allResolved = gids
       .map((gid) => groupsMap[gid] || localStore.getGroups?.()?.find((g) => g.id === gid))
       .filter(Boolean);
-  }, [groupsMap]);
+
+    if (isTeacher) {
+      const myGroupIdSet = new Set(teacherBuckets.teacherGroups.map((g) => g.id));
+      return allResolved.filter((g) => myGroupIdSet.has(g.id));
+    }
+    return allResolved;
+  }, [groupsMap, isTeacher, teacherBuckets.teacherGroups]);
 
   // Weekly timetable rows, read once per group refresh, for the lesson-days hover card.
   const allSchedules = useMemo(() => (localStore.getSchedules ? localStore.getSchedules() : []), [groupsMap]);
@@ -354,16 +398,7 @@ export default function UserManagement() {
   const getTeacherGroups = useCallback((user) => {
     if (!user) return [];
     const allG = Object.values(groupsMap).length > 0 ? Object.values(groupsMap) : (localStore.getGroups ? localStore.getGroups() : []);
-    const userId = String(user.id || '');
-    const userName = String(user.fullName || user.full_name || `${user.first_name || ''} ${user.last_name || ''}`).toLowerCase();
-    return allG.filter((g) => {
-      const tid = String(g.teacher_id || g.teacherId || g.primaryTeacher?.id || '');
-      const tName = String(g.teacher_name || g.teacherName || g.primaryTeacher?.fullName || '').toLowerCase();
-      return (
-        (tid && tid === userId) ||
-        (tName && userName && (tName.includes(userName) || userName.includes(tName)))
-      );
-    });
+    return allG.filter((g) => isTeacherOfGroup(g, user));
   }, [groupsMap]);
 
   // Realtime cross-role sync: auto-refresh silently when another user/role adds or modifies users
@@ -407,11 +442,76 @@ export default function UserManagement() {
     navigate(`/${currentUserRole}/passwords?q=${encodeURIComponent(q)}`);
   };
 
+  const executeTeacherGroupAction = async (action, student, groupId, groupName) => {
+    const sName = student.fullName || student.full_name || student.username || 'O‘quvchi';
+    if (action === 'pause') {
+      const ok = await confirmDelete({
+        title: 'O‘quvchini o‘z guruhingizda vaqtincha to‘xtatish',
+        itemName: `${sName} (${groupName})`,
+        description: `Ushbu o‘quvchi faqat sizning «${groupName}» guruhingizda vaqtincha to‘xtatiladi ("To‘xtatilgan" bo‘limiga o‘tadi). Uning tizimga kirishi hamda boshqa fanlardagi darslari SAQLANIB QOLADI.`,
+        confirmButtonText: 'Ha, to‘xtatilsin',
+      });
+      if (!ok) return;
+      await pauseStudent(groupId, student.id);
+      toast.success(`"${sName}" ${groupName} guruhida vaqtincha to‘xtatildi.`);
+    } else if (action === 'archive') {
+      const ok = await confirmDelete({
+        title: 'O‘quvchini o‘z guruhingizdan chiqarish (Arxivga o‘tkazish)',
+        itemName: `${sName} (${groupName})`,
+        description: `Diqqat: «${sName}» faqat sizning «${groupName}» guruhingizdan chiqarilib «Arxiv» ga o‘tkaziladi. Uning umumiy akkaunti hamda boshqa fanlardagi darslari va to‘lovlari O‘CHIRILMAYDI!`,
+        confirmButtonText: 'Ha, guruhdan chiqarilsin',
+      });
+      if (!ok) return;
+      await removeStudent(groupId, student.id);
+      toast.success(`"${sName}" guruhingizdan chiqarildi va Arxivga saqlandi.`);
+    } else if (action === 'restore') {
+      await enrollStudent(groupId, student.id);
+      toast.success(`✓ "${sName}" «${groupName}» guruhiga qayta tiklandi!`);
+    }
+    await fetchUsers();
+    await loadGroupsData();
+  };
+
+  const handleTeacherStudentAction = async (student, action) => {
+    try {
+      const meta = getTeacherStudentMeta(student);
+      let candidates = [];
+      if (action === 'pause') {
+        candidates = (meta?.activeGroups || []).map((g) => ({ id: g.id, name: g.name }));
+      } else if (action === 'archive') {
+        const activeList = (meta?.activeGroups || []).map((g) => ({ id: g.id, name: g.name }));
+        const pausedList = (meta?.pausedEntries || []).map((p) => ({ id: p.group_id, name: p.group_name }));
+        const map = new Map();
+        [...activeList, ...pausedList].forEach((x) => { if (x.id && !map.has(x.id)) map.set(x.id, x); });
+        candidates = Array.from(map.values());
+      } else if (action === 'restore') {
+        const restorable = [...(meta?.pausedEntries || []), ...(meta?.archivedEntries || [])];
+        const map = new Map();
+        restorable.forEach((x) => { if (x.group_id && !map.has(x.group_id)) map.set(x.group_id, { id: x.group_id, name: x.group_name }); });
+        candidates = Array.from(map.values());
+        if (candidates.length === 0 && myTeacherGroups.length === 1) {
+          candidates = [{ id: myTeacherGroups[0].id, name: myTeacherGroups[0].name }];
+        }
+      }
+      if (candidates.length === 0) {
+        toast.info('Bu o‘quvchi uchun mos guruh topilmadi.');
+        return;
+      }
+      if (candidates.length === 1) {
+        await executeTeacherGroupAction(action, student, candidates[0].id, candidates[0].name);
+      } else {
+        setTeacherActionPicker({ action, student, groups: candidates });
+      }
+    } catch (err) {
+      toast.error(err.message || 'Amalni bajarishda xatolik yuz berdi');
+    }
+  };
+
   /**
    * Strict Hierarchical Delete Permissions:
    * - Owner: Can delete Admin, Teacher, Student (cannot delete other Owner or self).
    * - Admin: Can delete Teacher, Student (cannot delete other Admin, Owner, or self).
-   * - Teacher: Can ONLY delete Student (cannot delete other Teacher, Admin, Owner, or self).
+   * - Teacher: NEVER deletes global LMS accounts (uses safe group-only Pause / Archive instead so multi-subject students keep their other courses).
    */
   const canDeleteUser = (row) => {
     if (!row || !profile) return false;
@@ -436,11 +536,7 @@ export default function UserManagement() {
       );
     }
 
-    // Teacher can ONLY delete Student
-    if (myRole === ROLES.TEACHER || myRole === 'teacher') {
-      return theirRole === ROLES.STUDENT || theirRole === 'student';
-    }
-
+    // Teachers only pause or remove students from their own groups (never wipe global user records).
     return false;
   };
 
@@ -569,6 +665,7 @@ export default function UserManagement() {
       render: (row) => {
         if (row.role === ROLES.STUDENT) {
           const studentGroups = getStudentGroups(row);
+          const teacherMeta = isTeacher ? getTeacherStudentMeta(row) : null;
           if (studentGroups.length > 0) {
             return (
               <div className="flex items-center gap-1 flex-wrap max-w-[220px]">
@@ -618,6 +715,23 @@ export default function UserManagement() {
                   </button>
                 )}
               </div>
+            );
+          }
+          if (isTeacher && teacherMeta && (teacherMeta.pausedEntries.length > 0 || teacherMeta.archivedEntries.length > 0)) {
+            const entry = teacherMeta.pausedEntries[0] || teacherMeta.archivedEntries[0];
+            const isPaused = teacherMeta.pausedEntries.length > 0;
+            return (
+              <span
+                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold border max-w-[190px] truncate ${
+                  isPaused
+                    ? 'bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-500/30'
+                    : 'bg-gray-500/10 text-gray-600 dark:text-gray-300 border-gray-300 dark:border-gray-700'
+                }`}
+                title={entry?.group_name}
+              >
+                {isPaused ? <PauseCircle className="w-3 h-3 shrink-0" /> : <Archive className="w-3 h-3 shrink-0" />}
+                <span className="truncate">{entry?.group_name || (isPaused ? 'To‘xtatilgan' : 'Arxiv')}</span>
+              </span>
             );
           }
           return (
@@ -760,24 +874,52 @@ export default function UserManagement() {
     {
       header: t('common.status', 'Status'),
       key: 'status',
-      className: 'whitespace-nowrap w-[80px]',
-      cellClassName: 'whitespace-nowrap w-[80px]',
-      render: (row) => (
-        <span
-          className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold transition-all ${
-            row.is_active
-              ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 ring-1 ring-emerald-500/20'
-              : 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30 ring-1 ring-rose-500/20'
-          }`}
-        >
+      className: 'whitespace-nowrap w-[95px]',
+      cellClassName: 'whitespace-nowrap w-[95px]',
+      render: (row) => {
+        if (isTeacher) {
+          const tMeta = getTeacherStudentMeta(row);
+          const tStatus = tMeta?.status || 'active';
+          if (tStatus === 'paused') {
+            return (
+              <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
+                <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+                To‘xtatilgan
+              </span>
+            );
+          }
+          if (tStatus === 'archived') {
+            return (
+              <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold bg-gray-500/15 text-gray-700 dark:text-gray-300 border border-gray-500/30">
+                <span className="w-1.5 h-1.5 rounded-full bg-gray-500" />
+                Arxiv
+              </span>
+            );
+          }
+          return (
+            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              Faol
+            </span>
+          );
+        }
+        return (
           <span
-            className={`w-1.5 h-1.5 rounded-full ${
-              row.is_active ? 'bg-emerald-500 animate-pulse' : 'bg-rose-500'
+            className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold transition-all ${
+              row.is_active
+                ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 ring-1 ring-emerald-500/20'
+                : 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30 ring-1 ring-rose-500/20'
             }`}
-          />
-          {row.is_active ? t('common.active', 'Faol') : t('common.inactive', 'Nofaol')}
-        </span>
-      ),
+          >
+            <span
+              className={`w-1.5 h-1.5 rounded-full ${
+                row.is_active ? 'bg-emerald-500 animate-pulse' : 'bg-rose-500'
+              }`}
+            />
+            {row.is_active ? t('common.active', 'Faol') : t('common.inactive', 'Nofaol')}
+          </span>
+        );
+      },
     },
     {
       header: t('common.date', 'Joined'),
@@ -825,35 +967,81 @@ export default function UserManagement() {
           >
             <KeyRound className="w-3.5 h-3.5" />
           </Button>
-          {row.role !== ROLES.OWNER && (
-            <Button
-              variant="ghost"
-              size="sm"
-              className={`!p-1 h-7 w-7 rounded-lg ${
-                row.is_active
-                  ? 'text-rose-600 dark:text-rose-400 hover:bg-rose-500/15'
-                  : 'text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/15'
-              }`}
-              title={row.is_active ? t('users.suspend', 'Bloklash') : t('users.activate', 'Faollashtirish')}
-              onClick={() => handleToggleStatus(row)}
-            >
-              {row.is_active ? (
-                <XCircle className="w-3.5 h-3.5" />
-              ) : (
-                <CheckCircle className="w-3.5 h-3.5" />
+          {isTeacher ? (
+            (() => {
+              const tMeta = getTeacherStudentMeta(row);
+              const tStatus = tMeta?.status || 'active';
+              return (
+                <>
+                  {tStatus !== 'active' && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="!p-1 h-7 w-7 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/15 rounded-lg"
+                      title="Guruhga qayta tiklash"
+                      onClick={() => handleTeacherStudentAction(row, 'restore')}
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" />
+                    </Button>
+                  )}
+                  {tStatus === 'active' && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="!p-1 h-7 w-7 text-amber-600 dark:text-amber-400 hover:bg-amber-500/15 rounded-lg"
+                      title="Guruhda vaqtincha to‘xtatish (boshqa fanlar saqlanadi)"
+                      onClick={() => handleTeacherStudentAction(row, 'pause')}
+                    >
+                      <PauseCircle className="w-3.5 h-3.5" />
+                    </Button>
+                  )}
+                  {tStatus !== 'archived' && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="!p-1 h-7 w-7 text-rose-600 dark:text-rose-400 hover:bg-rose-500/15 rounded-lg"
+                      title="Guruhdan chiqarish (Arxivga o‘tkazish, akkaunt o‘chirilmaydi)"
+                      onClick={() => handleTeacherStudentAction(row, 'archive')}
+                    >
+                      <Archive className="w-3.5 h-3.5" />
+                    </Button>
+                  )}
+                </>
+              );
+            })()
+          ) : (
+            <>
+              {row.role !== ROLES.OWNER && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className={`!p-1 h-7 w-7 rounded-lg ${
+                    row.is_active
+                      ? 'text-rose-600 dark:text-rose-400 hover:bg-rose-500/15'
+                      : 'text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/15'
+                  }`}
+                  title={row.is_active ? t('users.suspend', 'Bloklash') : t('users.activate', 'Faollashtirish')}
+                  onClick={() => handleToggleStatus(row)}
+                >
+                  {row.is_active ? (
+                    <XCircle className="w-3.5 h-3.5" />
+                  ) : (
+                    <CheckCircle className="w-3.5 h-3.5" />
+                  )}
+                </Button>
               )}
-            </Button>
-          )}
-          {canDeleteUser(row) && (
-            <Button
-              variant="ghost"
-              size="sm"
-              className="!p-1 h-7 w-7 text-rose-600 dark:text-rose-400 hover:bg-rose-500/15 rounded-lg"
-              title={t('common.delete', 'O‘chirish')}
-              onClick={() => handleDeleteUser(row)}
-            >
-              <Trash2 className="w-3.5 h-3.5" />
-            </Button>
+              {canDeleteUser(row) && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="!p-1 h-7 w-7 text-rose-600 dark:text-rose-400 hover:bg-rose-500/15 rounded-lg"
+                  title={t('common.delete', 'O‘chirish')}
+                  onClick={() => handleDeleteUser(row)}
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </Button>
+              )}
+            </>
           )}
         </div>
       ),
@@ -1015,9 +1203,11 @@ export default function UserManagement() {
                   </span>
                   <span className="text-[11px] sm:text-xs font-semibold text-emerald-600 dark:text-emerald-400">nafar o‘quvchi</span>
                 </div>
-                <div className="mt-1 text-[10px] sm:text-[11px] text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5 truncate">
+            <div className="mt-1 text-[10px] sm:text-[11px] text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5 truncate">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
-                  <span className="truncate">{userStats.active} faol ta’lim oluvchi</span>
+                  <span className="truncate">
+                    Umumiy (Itog): {userStats.itog} • To‘xtatilgan: {userStats.paused} • Arxiv: {userStats.archived}
+                  </span>
                 </div>
               </div>
 
@@ -1327,22 +1517,52 @@ export default function UserManagement() {
           )}
 
           {/* Status Filter */}
-          <Select
-            value={statusFilter}
-            size="md"
-            onChange={(e) => {
-              setStatusFilter(e.target.value);
-              setPage(1);
-            }}
-            placeholder={t('users.allStatuses', 'Barcha holatlar')}
-            headerTitle={t('common.status', 'Akkaunt holati')}
-            icon={CheckCircle}
-            options={[
-              { value: 'all', label: t('users.allStatuses', 'Barcha holatlar') },
-              { value: 'active', label: t('common.active', 'Faol akkauntlar'), color: '#10b981', subtitle: 'Kirish huquqiga ega' },
-              { value: 'inactive', label: t('common.inactive', 'Nofaol / Bloklangan'), color: '#ef4444', subtitle: 'Kirish cheklangan' },
-            ]}
-          />
+          {isTeacher ? (
+            <div className="flex flex-wrap items-center gap-1.5 justify-start lg:justify-end">
+              {[
+                { key: 'active', label: `Faol (${userStats.students})`, activeCls: 'bg-emerald-600 text-white border-emerald-600' },
+                { key: 'paused', label: `To‘xtatilgan (${userStats.paused})`, activeCls: 'bg-amber-500 text-white border-amber-500' },
+                { key: 'archived', label: `Arxiv (${userStats.archived})`, activeCls: 'bg-gray-700 text-white border-gray-700' },
+                { key: 'teacher_all', label: `Umumiy Itog (${userStats.itog})`, activeCls: 'bg-indigo-600 text-white border-indigo-600' },
+              ].map((tab) => {
+                const isSelected = statusFilter === tab.key || (tab.key === 'teacher_all' && statusFilter === 'all');
+                return (
+                  <button
+                    key={tab.key}
+                    type="button"
+                    onClick={() => {
+                      setStatusFilter(tab.key);
+                      setPage(1);
+                    }}
+                    className={`px-2.5 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                      isSelected
+                        ? `${tab.activeCls} shadow-xs`
+                        : 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
+            <Select
+              value={statusFilter}
+              size="md"
+              onChange={(e) => {
+                setStatusFilter(e.target.value);
+                setPage(1);
+              }}
+              placeholder={t('users.allStatuses', 'Barcha holatlar')}
+              headerTitle={t('common.status', 'Akkaunt holati')}
+              icon={CheckCircle}
+              options={[
+                { value: 'all', label: t('users.allStatuses', 'Barcha holatlar') },
+                { value: 'active', label: t('common.active', 'Faol akkauntlar'), color: '#10b981', subtitle: 'Kirish huquqiga ega' },
+                { value: 'inactive', label: t('common.inactive', 'Nofaol / Bloklangan'), color: '#ef4444', subtitle: 'Kirish cheklangan' },
+              ]}
+            />
+          )}
         </div>
 
         {/* Population & Result Summary Bar */}
@@ -1454,16 +1674,34 @@ export default function UserManagement() {
                         </div>
                       </div>
 
-                      <span
-                        className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold shrink-0 ${
-                          row.is_active
-                            ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 ring-1 ring-emerald-500/20'
-                            : 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30 ring-1 ring-rose-500/20'
-                        }`}
-                      >
-                        <span className={`w-1.5 h-1.5 rounded-full ${row.is_active ? 'bg-emerald-500 animate-pulse' : 'bg-rose-500'}`} />
-                        {row.is_active ? t('common.active', 'Faol') : t('common.inactive', 'Nofaol')}
-                      </span>
+                      {isTeacher ? (
+                        (() => {
+                          const tStatus = getTeacherStudentMeta(row)?.status || 'active';
+                          const cfg =
+                            tStatus === 'paused'
+                              ? { cls: 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30', dot: 'bg-amber-500', label: 'To‘xtatilgan' }
+                              : tStatus === 'archived'
+                              ? { cls: 'bg-gray-500/15 text-gray-700 dark:text-gray-300 border-gray-500/30', dot: 'bg-gray-500', label: 'Arxiv' }
+                              : { cls: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30', dot: 'bg-emerald-500 animate-pulse', label: 'Faol' };
+                          return (
+                            <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold shrink-0 border ${cfg.cls}`}>
+                              <span className={`w-1.5 h-1.5 rounded-full ${cfg.dot}`} />
+                              {cfg.label}
+                            </span>
+                          );
+                        })()
+                      ) : (
+                        <span
+                          className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold shrink-0 ${
+                            row.is_active
+                              ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 ring-1 ring-emerald-500/20'
+                              : 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30 ring-1 ring-rose-500/20'
+                          }`}
+                        >
+                          <span className={`w-1.5 h-1.5 rounded-full ${row.is_active ? 'bg-emerald-500 animate-pulse' : 'bg-rose-500'}`} />
+                          {row.is_active ? t('common.active', 'Faol') : t('common.inactive', 'Nofaol')}
+                        </span>
+                      )}
                     </div>
 
                     {/* Phones Row (Compact 1-row layout with parents popover) */}
@@ -1578,44 +1816,99 @@ export default function UserManagement() {
                         </Button>
                       </div>
 
-                      <div className={`grid ${canDeleteUser(row) ? 'grid-cols-3' : 'grid-cols-2'} gap-1.5 sm:gap-2`}>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          icon={KeyRound}
-                          className="w-full justify-center text-[11px] sm:text-xs px-1 sm:px-2 py-2 h-9 font-semibold text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/50 rounded-xl cursor-pointer min-w-0"
-                          title={t('users.resetPassword', 'Parolni tiklash')}
-                          onClick={() => handleResetPassword(row)}
-                        >
-                          <span className="truncate">{t('users.resetPasswordShort', 'Parol')}</span>
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          icon={row.is_active ? XCircle : CheckCircle}
-                          className={`w-full justify-center text-[11px] sm:text-xs px-1 sm:px-2 py-2 h-9 font-semibold rounded-xl border cursor-pointer min-w-0 ${
-                            row.is_active
-                              ? 'text-rose-600 dark:text-rose-400 border-rose-200/80 dark:border-rose-900/50 hover:bg-rose-50 dark:hover:bg-rose-950/40'
-                              : 'text-emerald-600 dark:text-emerald-400 border-emerald-200/80 dark:border-emerald-900/50 hover:bg-emerald-50 dark:hover:bg-emerald-950/40'
-                          }`}
-                          title={row.is_active ? t('users.suspend', 'Bloklash') : t('users.activate', 'Faollashtirish')}
-                          onClick={() => handleToggleStatus(row)}
-                        >
-                          <span className="truncate">{row.is_active ? t('users.suspend', 'Bloklash') : t('users.activate', 'Faol')}</span>
-                        </Button>
-                        {canDeleteUser(row) && (
+                      {isTeacher ? (
+                        <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
                           <Button
                             variant="ghost"
                             size="sm"
-                            icon={Trash2}
-                            className="w-full justify-center text-[11px] sm:text-xs px-1 sm:px-2 py-2 h-9 font-semibold rounded-xl text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 border border-rose-200/80 dark:border-rose-900/50 cursor-pointer min-w-0"
-                            title={t('common.delete', 'O‘chirish')}
-                            onClick={() => handleDeleteUser(row)}
+                            icon={KeyRound}
+                            className="w-full justify-center text-[11px] sm:text-xs px-1 sm:px-2 py-2 h-9 font-semibold text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/50 rounded-xl cursor-pointer min-w-0"
+                            title={t('users.resetPassword', 'Parolni tiklash')}
+                            onClick={() => handleResetPassword(row)}
                           >
-                            <span className="truncate">{t('common.delete', 'O‘chirish')}</span>
+                            <span className="truncate">{t('users.resetPasswordShort', 'Parol')}</span>
                           </Button>
-                        )}
-                      </div>
+                          {(() => {
+                            const tStatus = getTeacherStudentMeta(row)?.status || 'active';
+                            return (
+                              <>
+                                {tStatus !== 'active' && (
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    icon={RotateCcw}
+                                    className="w-full justify-center text-[11px] sm:text-xs px-1 sm:px-2 py-2 h-9 font-semibold rounded-xl text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/50 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 cursor-pointer min-w-0"
+                                    onClick={() => handleTeacherStudentAction(row, 'restore')}
+                                  >
+                                    <span className="truncate">Tiklash</span>
+                                  </Button>
+                                )}
+                                {tStatus === 'active' && (
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    icon={PauseCircle}
+                                    className="w-full justify-center text-[11px] sm:text-xs px-1 sm:px-2 py-2 h-9 font-semibold rounded-xl text-amber-700 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/50 hover:bg-amber-50 dark:hover:bg-amber-950/40 cursor-pointer min-w-0"
+                                    onClick={() => handleTeacherStudentAction(row, 'pause')}
+                                  >
+                                    <span className="truncate">To‘xtatish</span>
+                                  </Button>
+                                )}
+                                {tStatus !== 'archived' && (
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    icon={Archive}
+                                    className="w-full justify-center text-[11px] sm:text-xs px-1 sm:px-2 py-2 h-9 font-semibold rounded-xl text-rose-600 dark:text-rose-400 border border-rose-200/80 dark:border-rose-900/50 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer min-w-0"
+                                    onClick={() => handleTeacherStudentAction(row, 'archive')}
+                                  >
+                                    <span className="truncate">Arxivga</span>
+                                  </Button>
+                                )}
+                              </>
+                            );
+                          })()}
+                        </div>
+                      ) : (
+                        <div className={`grid ${canDeleteUser(row) ? 'grid-cols-3' : 'grid-cols-2'} gap-1.5 sm:gap-2`}>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            icon={KeyRound}
+                            className="w-full justify-center text-[11px] sm:text-xs px-1 sm:px-2 py-2 h-9 font-semibold text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/50 rounded-xl cursor-pointer min-w-0"
+                            title={t('users.resetPassword', 'Parolni tiklash')}
+                            onClick={() => handleResetPassword(row)}
+                          >
+                            <span className="truncate">{t('users.resetPasswordShort', 'Parol')}</span>
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            icon={row.is_active ? XCircle : CheckCircle}
+                            className={`w-full justify-center text-[11px] sm:text-xs px-1 sm:px-2 py-2 h-9 font-semibold rounded-xl border cursor-pointer min-w-0 ${
+                              row.is_active
+                                ? 'text-rose-600 dark:text-rose-400 border-rose-200/80 dark:border-rose-900/50 hover:bg-rose-50 dark:hover:bg-rose-950/40'
+                                : 'text-emerald-600 dark:text-emerald-400 border-emerald-200/80 dark:border-emerald-900/50 hover:bg-emerald-50 dark:hover:bg-emerald-950/40'
+                            }`}
+                            title={row.is_active ? t('users.suspend', 'Bloklash') : t('users.activate', 'Faollashtirish')}
+                            onClick={() => handleToggleStatus(row)}
+                          >
+                            <span className="truncate">{row.is_active ? t('users.suspend', 'Bloklash') : t('users.activate', 'Faol')}</span>
+                          </Button>
+                          {canDeleteUser(row) && (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              icon={Trash2}
+                              className="w-full justify-center text-[11px] sm:text-xs px-1 sm:px-2 py-2 h-9 font-semibold rounded-xl text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 border border-rose-200/80 dark:border-rose-900/50 cursor-pointer min-w-0"
+                              title={t('common.delete', 'O‘chirish')}
+                              onClick={() => handleDeleteUser(row)}
+                            >
+                              <span className="truncate">{t('common.delete', 'O‘chirish')}</span>
+                            </Button>
+                          )}
+                        </div>
+                      )}
                     </div>
                   </div>
                 );
@@ -2011,6 +2304,40 @@ export default function UserManagement() {
           </div>
         </Modal>
       )}
+      {/* Teacher Multi-Group Picker Modal when student is in 2+ groups of the same teacher */}
+      <Modal
+        isOpen={Boolean(teacherActionPicker)}
+        onClose={() => setTeacherActionPicker(null)}
+        title={
+          teacherActionPicker?.action === 'pause'
+            ? 'Qaysi guruhda vaqtincha to‘xtatamiz?'
+            : teacherActionPicker?.action === 'restore'
+            ? 'Qaysi guruhga qayta tiklaymiz?'
+            : 'Qaysi guruhdan chiqarib arxivlaymiz?'
+        }
+        subtitle={`${teacherActionPicker?.student?.fullName || 'O‘quvchi'} bir nechta guruhingizga yozilgan`}
+        size="sm"
+      >
+        {teacherActionPicker && (
+          <div className="space-y-2.5">
+            {teacherActionPicker.groups.map((grp) => (
+              <button
+                key={grp.id}
+                type="button"
+                onClick={async () => {
+                  const { action, student } = teacherActionPicker;
+                  setTeacherActionPicker(null);
+                  await executeTeacherGroupAction(action, student, grp.id, grp.name);
+                }}
+                className="w-full p-3 rounded-xl border border-gray-200 dark:border-gray-700 hover:border-emerald-400 dark:hover:border-emerald-600 bg-white dark:bg-gray-800/80 text-left flex items-center justify-between transition-all cursor-pointer"
+              >
+                <span className="font-bold text-sm text-gray-900 dark:text-white">{grp.name}</span>
+                <ArrowRight className="w-4 h-4 text-emerald-600" />
+              </button>
+            ))}
+          </div>
+        )}
+      </Modal>
     </div>
   );
 }

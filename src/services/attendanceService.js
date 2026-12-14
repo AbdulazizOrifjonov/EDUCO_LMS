@@ -146,7 +146,8 @@ export async function getLessons({ date, groupId, teacherId }) {
       continue;
     }
     const ctx = resolveLessonContext(gid, lessonDate);
-    if (teacherId && teacherId !== 'all' && ctx.group && !groupTeacherIds(ctx.group).includes(String(teacherId))) continue;
+    const teacherObj = teacherId && teacherId !== 'all' ? (findUserById(teacherId) || { id: teacherId }) : null;
+    if (teacherObj && ctx.group && !isTeacherOfGroup(ctx.group, teacherObj)) continue;
     lessons.set(record.lesson_id, {
       id: record.lesson_id,
       group_id: gid,

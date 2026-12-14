@@ -1,4 +1,5 @@
 import { localStore } from './localStore';
+import { isTeacherOfGroup } from '../utils/attendanceRules';
 
 export const isTeacherUser = (user) => ['teacher', 'mentor'].includes(String(user?.role || '').toLowerCase());
 
@@ -13,7 +14,7 @@ export function teacherCourseIds(teacher) {
     });
   }
   localStore.getGroups().forEach((g) => {
-    if ((g.teacher_id || g.teacherId) === teacher?.id && (g.course_id || g.courseId)) ids.add(g.course_id || g.courseId);
+    if (isTeacherOfGroup(g, teacher) && (g.course_id || g.courseId)) ids.add(g.course_id || g.courseId);
   });
   return ids;
 }

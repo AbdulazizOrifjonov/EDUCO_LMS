@@ -38,6 +38,9 @@ export default function TeacherDashboard() {
   const [teacherData, setTeacherData] = useState({
     myGroupsCount: 0,
     totalStudentsCount: 0,
+    pausedStudentsCount: 0,
+    archivedStudentsCount: 0,
+    overallTotalStudentsCount: 0,
     pendingHomework: 0,
     myGroups: [],
   });
@@ -153,7 +156,7 @@ export default function TeacherDashboard() {
         ]}
       />
 
-      <div className="stagger grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3">
+      <div className="stagger grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <StatCard
           label={t('dashboard.assignedGroups', 'Biriktirilgan guruhlar')}
           value={Number(teacherData.myGroupsCount) || 0}
@@ -162,10 +165,19 @@ export default function TeacherDashboard() {
           onClick={() => navigate('/teacher/groups')}
         />
         <StatCard
-          label={t('dashboard.enrolledStudents', 'Qabul qilingan talabalar')}
+          label={t('dashboard.enrolledStudents', 'Faol o‘quvchilar')}
           value={Number(teacherData.totalStudentsCount) || 0}
           icon={Users}
+          tone="emerald"
+          onClick={() => navigate('/teacher/students')}
+        />
+        <StatCard
+          label={t('dashboard.yearlyTotalStudents', 'Umumiy yakun (Yillik Itog)')}
+          value={Number(teacherData.overallTotalStudentsCount ?? teacherData.totalStudentsCount) || 0}
+          hint={`${Number(teacherData.totalStudentsCount) || 0} faol • ${Number(teacherData.pausedStudentsCount) || 0} to‘xtatilgan • ${Number(teacherData.archivedStudentsCount) || 0} arxiv`}
+          icon={Award}
           tone="violet"
+          onClick={() => navigate('/teacher/students?scope=all')}
         />
         <StatCard
           label={t('dashboard.todayLessons', 'Bugungi darslar')}
@@ -173,7 +185,6 @@ export default function TeacherDashboard() {
           icon={Clock}
           tone="amber"
           onClick={() => navigate('/teacher/schedule')}
-          className="col-span-2 md:col-span-1"
         />
       </div>
 

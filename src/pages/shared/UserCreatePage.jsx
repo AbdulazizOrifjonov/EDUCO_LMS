@@ -53,6 +53,7 @@ import { ROLES } from '@/lib/constants';
 import { localStore } from '@/lib/localStore';
 import { formatUzPhone, cleanUzPhone } from '@/utils/phoneFormat';
 import { parseSchedule, hasScheduleConflict, getScheduleConflictDetails } from '@/utils/scheduleConflict';
+import { isTeacherOfGroup } from '@/utils/attendanceRules';
 
 const userSchema = z.object({
   firstName: z.string().min(2, 'Ism kamida 2 ta harfdan iborat bo‘lishi kerak'),
@@ -305,25 +306,7 @@ export default function UserCreatePage() {
       const res = await getGroups({ status: 'all', limit: 200 });
       let list = res.groups || [];
       if (isTeacher) {
-        // Teacher sees their assigned groups
-        const teacherId = profile?.id;
-        const teacherName = (profile?.fullName || `${profile?.first_name || ''} ${profile?.last_name || ''}`).trim().toLowerCase();
-        const teacherPhoneClean = (profile?.phone || '').replace(/\D/g, '').slice(-9);
-
-        const filtered = list.filter((g) => {
-          const gTeacherId = g.teacher_id || g.teacherId;
-          const gTeacherName = (g.teacherName || g.teacher_name || '').toLowerCase();
-          const gTeacherPhone = (g.teacherPhone || g.teacher_phone || '').replace(/\D/g, '').slice(-9);
-
-          if (gTeacherId && (gTeacherId === teacherId || gTeacherId === profile?.id)) return true;
-          if (teacherPhoneClean && gTeacherPhone && teacherPhoneClean === gTeacherPhone) return true;
-          if (teacherName && gTeacherName && (gTeacherName.includes(teacherName) || teacherName.includes(gTeacherName))) return true;
-          return false;
-        });
-
-        if (filtered.length > 0) {
-          list = filtered;
-        }
+        list = list.filter((g) => isTeacherOfGroup(g, profile));
       }
       setGroupsList(list);
 

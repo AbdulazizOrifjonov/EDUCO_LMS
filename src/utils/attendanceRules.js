@@ -39,6 +39,31 @@ export function countStatuses(records = []) {
 
 const norm = (v) => String(v || '').trim().toLowerCase();
 
+const normalizeNameStr = (v) =>
+  String(v || '')
+    .toLowerCase()
+    .replace(/[‘’`ʻʼ']/g, "'")
+    .replace(/\s+/g, ' ')
+    .trim();
+
+/**
+ * Compares two person names regardless of word order ("First Last" vs "Last First")
+ * or middle/patronymic words, without matching unrelated people who only share one first name.
+ */
+export function samePersonName(a, b) {
+  const na = normalizeNameStr(a);
+  const nb = normalizeNameStr(b);
+  if (!na || !nb) return false;
+  if (na === nb) return true;
+
+  const ta = na.split(' ').filter((w) => w.length >= 2);
+  const tb = nb.split(' ').filter((w) => w.length >= 2);
+  if (ta.length < 2 || tb.length < 2) return false;
+
+  const [shorter, longer] = ta.length <= tb.length ? [ta, new Set(tb)] : [tb, new Set(ta)];
+  return shorter.every((tok) => longer.has(tok));
+}
+
 export function groupTeacherIds(group) {
   if (!group) return [];
   const ids = [group.teacher_id, group.teacherId, group.primaryTeacher?.id];
@@ -50,19 +75,45 @@ export function groupTeacherIds(group) {
 }
 
 /**
- * Same matching the group list uses for a teacher's own groups:
- * by id first, then by the teacher's full name stored on the group.
+ * Matches a teacher user to a group cleanly:
+ * by teacher id, phone number (last 9 digits), or full name (word-order insensitive).
+ * Only checks `teacher.group_ids` when the group has no conflicting teacher assignment.
  */
 export function isTeacherOfGroup(group, teacher) {
   if (!group || !teacher) return false;
-  if (groupTeacherIds(group).includes(String(teacher.id))) return true;
-  const teacherName = norm(teacher.fullName || `${teacher.first_name || ''} ${teacher.last_name || ''}`);
-  const groupTeacherName = norm(group.teacher_name || group.teacherName || group.primaryTeacher?.fullName);
-  return Boolean(
-    teacherName &&
-      groupTeacherName &&
-      (groupTeacherName === teacherName || groupTeacherName.includes(teacherName) || teacherName.includes(groupTeacherName))
-  );
+  const teacherIds = groupTeacherIds(group);
+  if (teacher.id !== undefined && teacher.id !== null && teacherIds.includes(String(teacher.id))) {
+    return true;
+  }
+
+  const gPhone = String(group.teacherPhone || group.teacher_phone || group.primaryTeacher?.phone || '').replace(/\D/g, '').slice(-9);
+  const tPhone = String(teacher.phone || '').replace(/\D/g, '').slice(-9);
+  if (gPhone.length >= 7 && tPhone.length >= 7 && gPhone === tPhone) return true;
+
+  const teacherName =
+    teacher.fullName ||
+    teacher.full_name ||
+    teacher.name ||
+    `${teacher.first_name || ''} ${teacher.last_name || ''}`.trim();
+  const groupTeacherName =
+    group.teacher_name ||
+    group.teacherName ||
+    group.primaryTeacher?.fullName ||
+    group.primaryTeacher?.full_name ||
+    '';
+
+  if (samePersonName(groupTeacherName, teacherName)) return true;
+
+  if (
+    Array.isArray(teacher.group_ids) &&
+    teacher.group_ids.includes(group.id) &&
+    teacherIds.length === 0 &&
+    !normalizeNameStr(groupTeacherName)
+  ) {
+    return true;
+  }
+
+  return false;
 }
 
 /** 0 = Sunday … 6 = Saturday for a `YYYY-MM-DD` string, independent of the device time zone. */

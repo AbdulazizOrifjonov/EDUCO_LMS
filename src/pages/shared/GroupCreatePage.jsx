@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo, useRef } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -61,6 +61,7 @@ import { fileToCompressedDataUrl } from '@/services/settingsService';
 import { ROLES } from '@/lib/constants';
 import { formatUzPhone, cleanUzPhone } from '@/utils/phoneFormat';
 import { findScheduleConflicts, describeScheduleConflict, toDayNumbers } from '@/utils/scheduleConflict';
+import { isTeacherOfGroup, samePersonName } from '@/utils/attendanceRules';
 import { accessibleBranches, branchForNewRecords, groupBranchId, scopeUsers } from '@/lib/branches';
 
 const groupSchema = z.object({
@@ -142,6 +143,9 @@ export default function GroupCreatePage() {
   const [selectedDays, setSelectedDays] = useState([1, 3, 5]); // Default: Toq kunlar (D/CH/J)
   const [startTime, setStartTime] = useState('09:00');
   const [endTime, setEndTime] = useState('10:30');
+  const [groupType, setGroupType] = useState('group'); // 'group' | 'individual'
+  const prevGroupCapRef = useRef(20);
+  const lastAutoCourseIdRef = useRef('');
 
   // Enrolled Students state
   const [allStudents, setAllStudents] = useState([]);
@@ -445,15 +449,17 @@ export default function GroupCreatePage() {
     }
   }, [searchParams, selectedCourse, courses, selectedCourseId, isEditing, setValue]);
 
-  // Auto pre-fill group monthly price from course fee when a course is selected
+  // Auto pre-fill group monthly price ONLY when user selects a different course in create mode,
+  // never snapping back when the user clears or types a custom fee (e.g. for Individual lessons).
   useEffect(() => {
-    if (!isEditing && selectedCourseId && courses.length > 0) {
-      const matched = courses.find((c) => c.id === selectedCourseId);
-      if (matched && (!watch('monthlyPrice') || Number(watch('monthlyPrice')) === 0)) {
-        setValue('monthlyPrice', matched.monthly_fee || 0, { shouldValidate: true });
-      }
+    if (isEditing || !selectedCourseId || courses.length === 0) return;
+    if (lastAutoCourseIdRef.current === selectedCourseId) return;
+    const matched = courses.find((c) => c.id === selectedCourseId);
+    if (matched) {
+      lastAutoCourseIdRef.current = selectedCourseId;
+      setValue('monthlyPrice', matched.monthly_fee ?? matched.price ?? 0, { shouldValidate: true });
     }
-  }, [selectedCourseId, courses, isEditing, setValue, watch]);
+  }, [selectedCourseId, courses, isEditing, setValue]);
 
   // A teacher opens groups only in their own subject(s): the courses on their profile, or
   // failing that the courses of groups they already teach.
@@ -463,7 +469,7 @@ export default function GroupCreatePage() {
     if (profile?.course_id) myCourseIds.add(profile.course_id);
     const mySubject = String(profile?.subject || profile?.specialty || '').trim().toLowerCase();
     allGroups
-      .filter((g) => (g.teacher_id || g.teacherId) === profile?.id)
+      .filter((g) => isTeacherOfGroup(g, profile))
       .forEach((g) => g.course_id && myCourseIds.add(g.course_id));
     return courses.filter(
       (c) => myCourseIds.has(c.id) || (mySubject && String(c.name || '').trim().toLowerCase() === mySubject)
@@ -503,13 +509,12 @@ export default function GroupCreatePage() {
   useEffect(() => {
     if (isTeacher && teachers.length > 0 && !watch('teacherId')) {
       const myId = profile?.id;
-      const myName = teacherFullName.trim().toLowerCase();
       const matched = teachers.find(
         (t) =>
           t.id === myId ||
           t.username === profile?.username ||
-          (myName && `${t.first_name || ''} ${t.last_name || ''}`.toLowerCase().includes(myName)) ||
-          (t.phone && profile?.phone && t.phone.replace(/\D/g, '') === profile?.phone.replace(/\D/g, ''))
+          samePersonName(teacherFullName, `${t.first_name || ''} ${t.last_name || ''}` || t.fullName) ||
+          (t.phone && profile?.phone && t.phone.replace(/\D/g, '').slice(-9) === profile?.phone.replace(/\D/g, '').slice(-9))
       );
       if (matched) {
         setValue('teacherId', matched.id);
@@ -531,12 +536,16 @@ export default function GroupCreatePage() {
             if (grp.avatar_url || grp.image_url) {
               setAvatarUrl(grp.avatar_url || grp.image_url);
             }
+            const loadedCap = Number(grp.capacity) || 20;
+            const loadedIsIndividual = Boolean(grp.is_individual || grp.group_type === 'individual' || loadedCap === 1);
+            setGroupType(loadedIsIndividual ? 'individual' : 'group');
+            if (loadedCap > 1) prevGroupCapRef.current = loadedCap;
             reset({
               name: grp.name || '',
               courseId: grp.course_id || grp.courseId || '',
-              teacherId: grp.primaryTeacher?.id || grp.teacher_id || grp.teacherId || grp.teachers?.[0]?.id || '',
+              teacherId: grp.teachers?.[0]?.id || grp.primaryTeacher?.id || grp.teacher_id || grp.teacherId || '',
               room: grp.room || '',
-              capacity: grp.capacity || 20,
+              capacity: loadedIsIndividual ? 1 : loadedCap,
               monthlyPrice: grp.monthly_price !== undefined ? grp.monthly_price : (grp.monthlyPrice || 0),
               status: grp.status || 'active',
               startDate: grp.start_date ? grp.start_date.split('T')[0] : '',
@@ -697,6 +706,7 @@ export default function GroupCreatePage() {
         ? (teacherFullName || profile?.fullName || profile?.name)
         : (teacherUser ? `${teacherUser.first_name || ''} ${teacherUser.last_name || ''}`.trim() || teacherUser.fullName : null);
 
+      const effectiveCap = groupType === 'individual' ? 1 : (Number(data.capacity) || 20);
       const payload = {
         name: data.name,
         courseId: data.courseId,
@@ -704,7 +714,10 @@ export default function GroupCreatePage() {
         teacher_id: actualTeacherId,
         teacher_name: actualTeacherName,
         room: data.room || null,
-        capacity: Number(data.capacity) || 20,
+        capacity: effectiveCap,
+        group_type: groupType,
+        groupType,
+        is_individual: groupType === 'individual',
         monthly_price: Number(data.monthlyPrice) || 0,
         monthlyPrice: Number(data.monthlyPrice) || 0,
         status: data.status,
@@ -1745,40 +1758,94 @@ export default function GroupCreatePage() {
           )}
         </Card>
 
-        {/* Section 4: Pricing & Capacity */}
+        {/* Section 4: Format (Group vs Individual), Pricing & Capacity */}
         <Card className="p-6 space-y-5">
-          <div className="flex items-center gap-2 border-b border-gray-100 dark:border-gray-800 pb-3">
-            <DollarSign className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-            <h2 className="text-base font-bold text-gray-900 dark:text-white">
-              4. Oylik to‘lov va Talabalar sig‘imi
-            </h2>
+          <div className="flex items-center justify-between flex-wrap gap-2 border-b border-gray-100 dark:border-gray-800 pb-3">
+            <div className="flex items-center gap-2">
+              <DollarSign className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+              <h2 className="text-base font-bold text-gray-900 dark:text-white">
+                4. O‘quv shakli, Oylik to‘lov va Talabalar sig‘imi
+              </h2>
+            </div>
+            <div className="inline-flex rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-100/80 dark:bg-gray-800 p-1 gap-1">
+              <button
+                type="button"
+                onClick={() => {
+                  setGroupType('group');
+                  const restoredCap = prevGroupCapRef.current > 1 ? prevGroupCapRef.current : 20;
+                  setValue('capacity', restoredCap, { shouldValidate: true });
+                }}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+                  groupType === 'group'
+                    ? 'bg-white dark:bg-gray-900 text-emerald-700 dark:text-emerald-300 shadow-xs'
+                    : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
+                }`}
+              >
+                <Users className="w-3.5 h-3.5" />
+                <span>Guruhli dars</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const curCap = Number(watch('capacity'));
+                  if (curCap > 1) prevGroupCapRef.current = curCap;
+                  setGroupType('individual');
+                  setValue('capacity', 1, { shouldValidate: true });
+                }}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+                  groupType === 'individual'
+                    ? 'bg-emerald-600 text-white shadow-xs'
+                    : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
+                }`}
+              >
+                <User className="w-3.5 h-3.5" />
+                <span>Individual (1 kishilik)</span>
+              </button>
+            </div>
           </div>
+
+          {groupType === 'individual' && (
+            <div className="p-3 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60 text-xs text-emerald-900 dark:text-emerald-200 flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+              <span>
+                <strong>Individual rejim faol (1 nafar o‘quvchi):</strong> Quyida yakka tartibdagi kelishilgan oylik to‘lov summasini (masalan: 1 500 000 so‘m) erkin kiriting.
+              </span>
+            </div>
+          )}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
             {/* Monthly Price */}
             <div className="space-y-1.5">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
                 <label className="text-[13px] font-medium text-gray-700 dark:text-gray-300 flex items-center gap-1.5">
                   <DollarSign className="w-3.5 h-3.5 text-emerald-600" />
-                  <span>Oylik to‘lov summasi (so‘m)</span>
+                  <span>{groupType === 'individual' ? 'Individual oylik to‘lov (so‘m)' : 'Oylik to‘lov summasi (so‘m)'}</span>
                   <span className="text-brand-red">*</span>
                 </label>
                 {selectedCourse && (
-                  <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-md border border-emerald-500/20">
-                    Kurs narxi: {Number(selectedCourse.monthly_fee || 0).toLocaleString()} so‘m
-                  </span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setValue('monthlyPrice', selectedCourse.monthly_fee ?? selectedCourse.price ?? 0, { shouldValidate: true })
+                    }
+                    className="text-[11px] text-emerald-700 dark:text-emerald-400 font-semibold bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 px-2 py-0.5 rounded-md border border-emerald-500/25 transition-colors cursor-pointer"
+                    title="Kursning standart narxini qo‘llash"
+                  >
+                    Kurs narxi: {Number(selectedCourse.monthly_fee || selectedCourse.price || 0).toLocaleString()} so‘m
+                  </button>
                 )}
               </div>
               <Input
                 type="number"
                 step="1000"
+                min={0}
                 icon={DollarSign}
-                placeholder="Masalan: 500000"
+                placeholder={groupType === 'individual' ? 'Masalan: 1500000' : 'Masalan: 500000'}
                 error={errors.monthlyPrice?.message}
                 {...register('monthlyPrice')}
               />
               <p className="text-[11px] text-gray-500 dark:text-gray-400">
-                Guruhning rasmiy oylik to‘lovi. Chegirmali o‘qiydigan talabalarning chegirmasi guruh ichidagi talabalar ro‘yxatida alohida boshqariladi.
+                Istalgan summani yozishingiz mumkin — tizim uni kurs narxiga majburan qaytarmaydi.
               </p>
             </div>
 
@@ -1792,12 +1859,24 @@ export default function GroupCreatePage() {
                 icon={Hash}
                 min={1}
                 max={100}
-                placeholder="20"
+                disabled={groupType === 'individual'}
+                placeholder={groupType === 'individual' ? '1' : '20'}
                 error={errors.capacity?.message}
-                {...register('capacity')}
+                {...register('capacity', {
+                  onChange: (e) => {
+                    const v = Number(e.target.value);
+                    if (v === 1) setGroupType('individual');
+                    else if (v > 1) {
+                      prevGroupCapRef.current = v;
+                      setGroupType('group');
+                    }
+                  },
+                })}
               />
               <p className="text-[11px] text-gray-500 dark:text-gray-400">
-                Guruhga qabul qilinadigan maksimal o‘quvchilar soni.
+                {groupType === 'individual'
+                  ? 'Individual guruh uchun sig‘im avtomatik ravishda 1 nafar etib belgilandi.'
+                  : 'Guruhga qabul qilinadigan maksimal o‘quvchilar soni.'}
               </p>
             </div>
           </div>

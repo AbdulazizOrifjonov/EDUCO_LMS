@@ -9,6 +9,8 @@ import {
   scopeSchedules,
   scopeUsers,
 } from '@/lib/branches';
+import { getTeacherStudentBuckets } from '@/services/userService';
+import { isTeacherOfGroup } from '@/utils/attendanceRules';
 
 const isPlaceholder = !import.meta.env.VITE_SUPABASE_URL || import.meta.env.VITE_SUPABASE_URL.includes('placeholder');
 
@@ -117,151 +119,157 @@ export const dashboardService = {
    * Fetch statistics and assigned groups for a specific teacher.
    */
   async getTeacherStats(teacherId) {
-    try {
-      if (!teacherId) return { myGroupsCount: 0, totalStudentsCount: 0, pendingHomework: 0, myGroups: [] };
+    if (!teacherId) return { myGroupsCount: 0, totalStudentsCount: 0, pausedStudentsCount: 0, archivedStudentsCount: 0, overallTotalStudentsCount: 0, pendingHomework: 0, myGroups: [] };
 
-      // 1. Get groups assigned to this teacher
-      const { data: teacherGroups, error: tgError } = await supabase
-        .from('group_teachers')
-        .select(`
-          group_id,
-          is_primary,
-          groups (
-            id,
-            name,
-            room,
-            capacity,
-            status,
-            course_id,
-            courses (
+    if (!isPlaceholder) {
+      try {
+        // 1. Get groups assigned to this teacher
+        const { data: teacherGroups, error: tgError } = await supabase
+          .from('group_teachers')
+          .select(`
+            group_id,
+            is_primary,
+            groups (
               id,
               name,
-              color
+              room,
+              capacity,
+              status,
+              course_id,
+              courses (
+                id,
+                name,
+                color
+              )
             )
-          )
-        `)
-        .eq('teacher_id', teacherId);
+          `)
+          .eq('teacher_id', teacherId);
 
-      if (tgError) throw tgError;
+        if (!tgError && teacherGroups && teacherGroups.length > 0) {
+          const groupIds = teacherGroups.map((tg) => tg.group_id).filter(Boolean);
 
-      const groupIds = (teacherGroups || []).map((tg) => tg.group_id).filter(Boolean);
+          // 2. Count active, paused, archived, and overall total (Itog) students in teacher's groups
+          let totalStudentsCount = 0;
+          let pausedStudentsCount = 0;
+          let archivedStudentsCount = 0;
+          let overallTotalStudentsCount = 0;
+          let groupMemberships = [];
+          if (groupIds.length > 0) {
+            const { data: memberships, error: memError } = await supabase
+              .from('group_memberships')
+              .select('id, group_id, student_id, is_active, status, left_reason')
+              .in('group_id', groupIds);
 
-      // 2. Count active students in teacher's groups
-      let totalStudentsCount = 0;
-      let groupMemberships = [];
-      if (groupIds.length > 0) {
-        const { data: memberships, error: memError } = await supabase
-          .from('group_memberships')
-          .select('id, group_id, student_id')
-          .in('group_id', groupIds)
-          .eq('is_active', true);
+            if (!memError && memberships) {
+              groupMemberships = memberships.filter((m) => m.is_active !== false && m.status !== 'paused' && m.status !== 'inactive');
+              const activeSet = new Set(groupMemberships.map((m) => m.student_id));
+              const pausedSet = new Set(
+                memberships.filter((m) => (m.status === 'paused' || m.left_reason === 'paused') && !activeSet.has(m.student_id)).map((m) => m.student_id)
+              );
+              const archivedSet = new Set(
+                memberships
+                  .filter((m) => m.is_active === false && m.status !== 'paused' && m.left_reason !== 'paused' && m.left_reason !== 'resumed' && !activeSet.has(m.student_id) && !pausedSet.has(m.student_id))
+                  .map((m) => m.student_id)
+              );
+              totalStudentsCount = activeSet.size;
+              pausedStudentsCount = pausedSet.size;
+              archivedStudentsCount = archivedSet.size;
+              overallTotalStudentsCount = new Set(memberships.map((m) => m.student_id)).size;
+            }
+          }
 
-        if (!memError && memberships) {
-          groupMemberships = memberships;
-          // Count unique students
-          const uniqueStudents = new Set(memberships.map((m) => m.student_id));
-          totalStudentsCount = uniqueStudents.size;
+          // 3. Count pending homework submissions to grade
+          let pendingHomework = 0;
+          if (groupIds.length > 0) {
+            const { data: homeworkList } = await supabase
+              .from('homework')
+              .select('id')
+              .in('group_id', groupIds);
+
+            const hwIds = (homeworkList || []).map((h) => h.id);
+            if (hwIds.length > 0) {
+              const { count } = await supabase
+                .from('homework_submissions')
+                .select('*', { count: 'exact', head: true })
+                .in('homework_id', hwIds)
+                .eq('status', 'submitted');
+
+              pendingHomework = count ?? 0;
+            }
+          }
+
+          // Map group details with student count per group
+          const enrichedGroups = teacherGroups.map((tg) => {
+            const g = tg.groups;
+            const studentCount = groupMemberships.filter((m) => m.group_id === tg.group_id).length;
+            return {
+              id: tg.group_id,
+              name: g?.name || 'Unnamed Group',
+              room: g?.room || 'TBD',
+              capacity: g?.capacity || 20,
+              status: g?.status || 'active',
+              courseName: g?.courses?.name || 'General',
+              courseColor: g?.courses?.color || '#064e3b',
+              isPrimary: tg.is_primary,
+              studentCount,
+            };
+          });
+
+          return {
+            myGroupsCount: enrichedGroups.length,
+            totalStudentsCount,
+            pausedStudentsCount,
+            archivedStudentsCount,
+            overallTotalStudentsCount: overallTotalStudentsCount || totalStudentsCount,
+            pendingHomework,
+            myGroups: enrichedGroups,
+          };
         }
+      } catch (error) {
+        console.warn('Error fetching teacher stats from Supabase, fallback to localStore:', error);
       }
-
-      // 3. Count pending homework submissions to grade
-      let pendingHomework = 0;
-      if (groupIds.length > 0) {
-        const { data: homeworkList } = await supabase
-          .from('homework')
-          .select('id')
-          .in('group_id', groupIds);
-
-        const hwIds = (homeworkList || []).map((h) => h.id);
-        if (hwIds.length > 0) {
-          const { count } = await supabase
-            .from('homework_submissions')
-            .select('*', { count: 'exact', head: true })
-            .in('homework_id', hwIds)
-            .eq('status', 'submitted');
-
-          pendingHomework = count ?? 0;
-        }
-      }
-
-      // Map group details with student count per group
-      const enrichedGroups = (teacherGroups || []).map((tg) => {
-        const g = tg.groups;
-        const studentCount = groupMemberships.filter((m) => m.group_id === tg.group_id).length;
-        return {
-          id: tg.group_id,
-          name: g?.name || 'Unnamed Group',
-          room: g?.room || 'TBD',
-          capacity: g?.capacity || 20,
-          status: g?.status || 'active',
-          courseName: g?.courses?.name || 'General',
-          courseColor: g?.courses?.color || '#064e3b',
-          isPrimary: tg.is_primary,
-          studentCount,
-        };
-      });
-
-      return {
-        myGroupsCount: enrichedGroups.length,
-        totalStudentsCount,
-        pendingHomework,
-        myGroups: enrichedGroups,
-      };
-    } catch (error) {
-      console.warn('Error fetching teacher stats from Supabase, fallback to localStore:', error);
-      const groups = scopeGroups(localStore.getGroups());
-      const users = localStore.getUsers();
-      const courses = localStore.getCourses();
-      const memberships = localStore.getMemberships ? localStore.getMemberships() : [];
-      const normalizedTeacherId = localStore.normalizeUserId(teacherId);
-      const teacherObj = users.find((u) => u.id === normalizedTeacherId || u.id === teacherId);
-      const teacherName = (teacherObj?.fullName || `${teacherObj?.first_name || ''} ${teacherObj?.last_name || ''}`).trim().toLowerCase();
-
-      const myGroups = groups.filter((g) => {
-        const gTeacherId = g.teacherId || g.teacher_id;
-        const gTeacherName = (g.teacherName || g.teacher_name || '').toLowerCase();
-        return (
-          gTeacherId === normalizedTeacherId ||
-          gTeacherId === teacherId ||
-          (teacherName && gTeacherName && (gTeacherName.includes(teacherName) || teacherName.includes(gTeacherName))) ||
-          (teacherObj?.specialty && g.name?.toLowerCase().includes(teacherObj.specialty.toLowerCase()))
-        );
-      });
-
-      const myGroupIds = new Set(myGroups.map((g) => g.id));
-      const myStudents = new Set();
-      myGroups.forEach((g) => {
-        (g.student_ids || []).forEach((sId) => myStudents.add(sId));
-      });
-      memberships.forEach((m) => {
-        if (myGroupIds.has(m.group_id) && m.is_active !== false) {
-          myStudents.add(m.student_id);
-        }
-      });
-
-      const enrichedGroups = myGroups.map((g) => {
-        const c = courses.find((x) => x.id === (g.courseId || g.course_id));
-        const count = (g.student_ids || []).length || memberships.filter((m) => m.group_id === g.id && m.is_active !== false).length;
-        return {
-          id: g.id,
-          name: g.name,
-          room: g.room || 'Xona 101',
-          capacity: g.capacity || 25,
-          status: g.status || 'active',
-          courseName: c?.name || g.courseName || 'Kurs',
-          courseColor: c?.color || '#3b82f6',
-          isPrimary: true,
-          studentCount: count,
-        };
-      });
-
-      return {
-        myGroupsCount: enrichedGroups.length,
-        totalStudentsCount: myStudents.size,
-        pendingHomework: 0,
-        myGroups: enrichedGroups,
-      };
     }
+
+    const groups = scopeGroups(localStore.getGroups());
+    const users = localStore.getUsers();
+    const courses = localStore.getCourses();
+    const memberships = localStore.getMemberships ? localStore.getMemberships() : [];
+    const normalizedTeacherId = localStore.normalizeUserId(teacherId);
+    const teacherObj = users.find((u) => u.id === normalizedTeacherId || u.id === teacherId) || { id: teacherId };
+
+    const myGroups = groups.filter((g) => isTeacherOfGroup(g, teacherObj));
+    const activeTeacherGroups = myGroups.filter((g) => g.status !== 'archived');
+    const buckets = getTeacherStudentBuckets(teacherId, teacherObj);
+
+    const enrichedGroups = activeTeacherGroups.map((g) => {
+      const c = courses.find((x) => x.id === (g.courseId || g.course_id));
+      const activeMemCount = memberships.filter(
+        (m) => m.group_id === g.id && m.is_active !== false && m.status !== 'paused' && m.status !== 'inactive'
+      ).length;
+      const count = Array.isArray(g.student_ids) ? g.student_ids.length : activeMemCount;
+      return {
+        id: g.id,
+        name: g.name,
+        room: g.room || 'Xona 101',
+        capacity: g.capacity || 25,
+        isIndividual: Boolean(g.is_individual || g.group_type === 'individual' || Number(g.capacity) === 1),
+        status: g.status || 'active',
+        courseName: c?.name || g.courseName || g.course_name || 'Kurs',
+        courseColor: c?.color || '#3b82f6',
+        isPrimary: true,
+        studentCount: count,
+      };
+    });
+
+    return {
+      myGroupsCount: enrichedGroups.length,
+      totalStudentsCount: buckets.activeCount,
+      pausedStudentsCount: buckets.pausedCount,
+      archivedStudentsCount: buckets.archivedCount,
+      overallTotalStudentsCount: buckets.allCount,
+      pendingHomework: 0,
+      myGroups: enrichedGroups,
+    };
   },
 
   /**
@@ -698,20 +706,9 @@ export const dashboardService = {
     } else if (role === 'teacher') {
       const u = localStore.getUsers
         ? localStore.getUsers().find((x) => x.id === normalizedUserId || x.id === userId)
-        : null;
-      const uName = (u?.fullName || `${u?.first_name || ''} ${u?.last_name || ''}`)
-        .trim()
-        .toLowerCase();
+        : { id: userId };
       allowedGroupIds = groups
-        .filter((g) => {
-          const matchId = g.teacher_id === normalizedUserId || g.teacher_id === userId;
-          const matchName =
-            uName &&
-            g.teacher_name &&
-            (g.teacher_name.toLowerCase().includes(uName) ||
-              uName.includes(g.teacher_name.toLowerCase()));
-          return matchId || matchName;
-        })
+        .filter((g) => isTeacherOfGroup(g, u || { id: userId }))
         .map((g) => g.id);
     } else {
       allowedGroupIds = groups.map((g) => g.id);
@@ -920,35 +917,44 @@ export const dashboardService = {
    * Fetch recent grades given by teacher
    */
   async getTeacherRecentGrades(teacherId, limit = 5) {
-    try {
-      const { data, error } = await supabase
-        .from('grades')
-        .select(`
-          id,
-          grade_value,
-          feedback,
-          created_at,
-          student:student_id (
-            first_name,
-            last_name
-          ),
-          lesson:lesson_id (
-            title,
-            groups (
-              name
+    if (!isPlaceholder) {
+      try {
+        const { data, error } = await supabase
+          .from('grades')
+          .select(`
+            id,
+            grade_value,
+            feedback,
+            created_at,
+            student:student_id (
+              first_name,
+              last_name
+            ),
+            lesson:lesson_id (
+              title,
+              groups (
+                name
+              )
             )
-          )
-        `)
-        .eq('graded_by', teacherId)
-        .order('created_at', { ascending: false })
-        .limit(limit);
+          `)
+          .eq('graded_by', teacherId)
+          .order('created_at', { ascending: false })
+          .limit(limit);
 
-      if (error) throw error;
-      return data || [];
-    } catch (error) {
-      console.error('Error fetching teacher recent grades:', error);
-      return [];
+        if (!error && data) return data;
+      } catch (error) {
+        console.warn('Error fetching teacher recent grades:', error);
+      }
     }
+    const groups = localStore.getGroups ? localStore.getGroups() : [];
+    const users = localStore.getUsers ? localStore.getUsers() : [];
+    const teacherObj = users.find((u) => u.id === teacherId) || { id: teacherId };
+    const teacherGids = new Set(groups.filter((g) => isTeacherOfGroup(g, teacherObj)).map((g) => g.id));
+    const grades = localStore.getItem ? localStore.getItem('educo_db_grades', []) : [];
+    return grades
+      .filter((gr) => teacherGids.has(gr.group_id) || gr.teacher_id === teacherId)
+      .sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0))
+      .slice(0, limit);
   },
 
   /**
@@ -1021,17 +1027,9 @@ export const dashboardService = {
 
     let allowedGroupIds = [];
     if (role === 'teacher') {
-      const u = localStore.getUsers ? localStore.getUsers().find((x) => x.id === normalizedUserId || x.id === userId) : null;
-      const uName = (u?.fullName || `${u?.first_name || ''} ${u?.last_name || ''}`).trim().toLowerCase();
+      const u = localStore.getUsers ? localStore.getUsers().find((x) => x.id === normalizedUserId || x.id === userId) : { id: userId };
       allowedGroupIds = groups
-        .filter((g) => {
-          const matchId = g.teacher_id === normalizedUserId || g.teacher_id === userId;
-          const matchName =
-            uName &&
-            g.teacher_name &&
-            (g.teacher_name.toLowerCase().includes(uName) || uName.includes(g.teacher_name.toLowerCase()));
-          return matchId || matchName;
-        })
+        .filter((g) => isTeacherOfGroup(g, u || { id: userId }))
         .map((g) => g.id);
     } else if (role === 'student') {
       const memberships = localStore.getMemberships ? localStore.getMemberships() : localStore.getItem('educo_db_memberships', []);

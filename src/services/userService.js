@@ -3,18 +3,22 @@ import { localStore } from '@/lib/localStore';
 import { enrollStudent } from '@/services/groupService';
 import { cleanUzPhone } from '@/utils/phoneFormat';
 import { branchForNewRecords, getActiveBranchId, scopeUsers } from '@/lib/branches';
+import { isTeacherOfGroup } from '@/utils/attendanceRules';
 
 const isPlaceholder = !import.meta.env.VITE_SUPABASE_URL || import.meta.env.VITE_SUPABASE_URL.includes('placeholder');
 
+const normUserKey = (id) => (localStore.normalizeUserId ? localStore.normalizeUserId(id) : String(id || ''));
+
 /**
- * Helper to get the set of student IDs enrolled in groups taught by a specific teacher
+ * Classifies all students linked to a teacher's groups into active, paused, archived,
+ * and combined (all / Itog) sets using unified teacher-group matching.
  */
-export function getTeacherStudentIds(teacherId, teacherUser = null) {
+export function getTeacherStudentBuckets(teacherId, teacherUser = null) {
   const groups = localStore.getGroups ? localStore.getGroups() : [];
   const memberships = localStore.getMemberships ? localStore.getMemberships() : [];
   const users = localStore.getUsers ? localStore.getUsers() : [];
 
-  const normTeacherId = localStore.normalizeUserId ? localStore.normalizeUserId(teacherId) : teacherId;
+  const normTeacherId = normUserKey(teacherId);
   const teacher =
     teacherUser ||
     users.find(
@@ -22,58 +26,157 @@ export function getTeacherStudentIds(teacherId, teacherUser = null) {
         u.id === normTeacherId ||
         u.id === teacherId ||
         (teacherId && (u.phone || '').replace(/\D/g, '').slice(-9) === String(teacherId).replace(/\D/g, '').slice(-9))
-    );
+    ) ||
+    (teacherId ? { id: teacherId } : null);
 
-  const teacherName = (teacher?.fullName || `${teacher?.first_name || ''} ${teacher?.last_name || ''}`).trim().toLowerCase();
-  const teacherPhoneClean = (teacher?.phone || '').replace(/\D/g, '').slice(-9);
-
-  // Find all groups belonging to this teacher
-  const teacherGroups = groups.filter((g) => {
-    const gTeacherId = localStore.normalizeUserId ? localStore.normalizeUserId(g.teacherId || g.teacher_id) : (g.teacherId || g.teacher_id);
-    const gTeacherName = (g.teacherName || g.teacher_name || '').toLowerCase();
-    const gTeacherPhone = (g.teacherPhone || g.teacher_phone || '').replace(/\D/g, '').slice(-9);
-
-    if (gTeacherId && (gTeacherId === normTeacherId || gTeacherId === teacherId || (teacher && gTeacherId === teacher.id))) {
-      return true;
-    }
-    if (teacher?.group_ids && teacher.group_ids.includes(g.id)) {
-      return true;
-    }
-    if (teacherPhoneClean && gTeacherPhone && teacherPhoneClean === gTeacherPhone) {
-      return true;
-    }
-    if (teacherName && gTeacherName && (gTeacherName.includes(teacherName) || teacherName.includes(gTeacherName))) {
-      return true;
-    }
-    return false;
-  });
-
+  const teacherGroups = teacher ? groups.filter((g) => isTeacherOfGroup(g, teacher)) : [];
   const teacherGroupIds = new Set(teacherGroups.map((g) => g.id));
-  const studentIds = new Set();
+  const groupById = new Map(teacherGroups.map((g) => [g.id, g]));
 
-  // 1. From group.student_ids
-  teacherGroups.forEach((g) => {
-    (g.student_ids || []).forEach((sId) => studentIds.add(String(sId)));
-  });
-
-  // 2. From group memberships
+  // Track latest explicit membership per (studentNormId, groupId)
+  const latestMemByPair = new Map();
   memberships.forEach((m) => {
-    if (teacherGroupIds.has(m.group_id) && m.is_active !== false) {
-      if (m.student_id) studentIds.add(String(m.student_id));
-      if (m.user_id) studentIds.add(String(m.user_id));
+    if (!teacherGroupIds.has(m.group_id)) return;
+    const rawSid = m.student_id || m.user_id;
+    if (!rawSid) return;
+    const key = `${normUserKey(rawSid)}::${m.group_id}`;
+    const prev = latestMemByPair.get(key);
+    const prevTs = new Date(prev?.updated_at || prev?.left_at || prev?.paused_at || prev?.enrolled_at || 0).getTime();
+    const currTs = new Date(m.updated_at || m.left_at || m.paused_at || m.enrolled_at || 0).getTime();
+    if (!prev || currTs >= prevTs) {
+      latestMemByPair.set(key, { ...m, _rawSid: String(rawSid) });
     }
   });
 
-  // 3. From student.group_ids or student.group_id
-  users.filter((u) => u.role === 'student').forEach((s) => {
-    const sGids = s.group_ids || (s.group_id ? [s.group_id] : []);
-    if (sGids.some((gid) => teacherGroupIds.has(gid))) {
-      studentIds.add(String(s.id));
+  const active = new Set();
+  const pausedRaw = new Set();
+  const archivedRaw = new Set();
+  const allByYear = new Map();
+  const metaByStudent = new Map();
+
+  const ensureMeta = (sidNorm) => {
+    if (!metaByStudent.has(sidNorm)) {
+      metaByStudent.set(sidNorm, { activeGroups: [], pausedEntries: [], archivedEntries: [], allGroupIds: new Set() });
+    }
+    return metaByStudent.get(sidNorm);
+  };
+
+  // 1. Active from group.student_ids (canonical group roster)
+  teacherGroups.forEach((g) => {
+    (g.student_ids || []).forEach((sId) => {
+      const k = normUserKey(sId);
+      active.add(k);
+      active.add(String(sId));
+      const meta = ensureMeta(k);
+      meta.allGroupIds.add(g.id);
+      if (!meta.activeGroups.some((x) => x.id === g.id)) meta.activeGroups.push(g);
+    });
+  });
+
+  // 2. Latest membership states per (student, group)
+  latestMemByPair.forEach((m) => {
+    const k = normUserKey(m._rawSid);
+    const grp = groupById.get(m.group_id);
+    const meta = ensureMeta(k);
+    meta.allGroupIds.add(m.group_id);
+
+    const ts = m.enrolled_at || m.joined_at || m.created_at || m.paused_at || m.left_at || null;
+    if (ts) {
+      const y = new Date(ts).getFullYear();
+      if (!Number.isNaN(y)) {
+        if (!allByYear.has(y)) allByYear.set(y, new Set());
+        allByYear.get(y).add(k);
+      }
+    }
+
+    const isAct = m.is_active !== false && m.status !== 'paused' && m.status !== 'inactive';
+    if (isAct) {
+      active.add(k);
+      active.add(m._rawSid);
+      if (grp && !meta.activeGroups.some((x) => x.id === grp.id)) meta.activeGroups.push(grp);
+    } else if (m.status === 'paused' || m.left_reason === 'paused') {
+      pausedRaw.add(k);
+      pausedRaw.add(m._rawSid);
+      meta.pausedEntries.push({
+        group_id: m.group_id,
+        group_name: grp?.name || m.group_name || m.group_id,
+        paused_at: m.paused_at || m.updated_at || null,
+        pause_reason: m.pause_reason || '',
+      });
+    } else if (m.left_reason !== 'resumed') {
+      archivedRaw.add(k);
+      archivedRaw.add(m._rawSid);
+      meta.archivedEntries.push({
+        group_id: m.group_id,
+        group_name: grp?.name || m.group_name || m.group_id,
+        left_at: m.left_at || m.updated_at || null,
+        left_reason: m.left_reason || 'removed',
+      });
     }
   });
 
+  // 3. Student user group_ids fallback (only if not explicitly paused/removed in that group)
+  users
+    .filter((u) => u.role === 'student')
+    .forEach((s) => {
+      const k = normUserKey(s.id);
+      const sGids = s.group_ids || (s.group_id ? [s.group_id] : []);
+      sGids.forEach((gid) => {
+        if (!teacherGroupIds.has(gid)) return;
+        const latest = latestMemByPair.get(`${k}::${gid}`);
+        if (latest && (latest.is_active === false || latest.status === 'paused' || latest.status === 'inactive')) return;
+        active.add(k);
+        active.add(String(s.id));
+        const grp = groupById.get(gid);
+        const meta = ensureMeta(k);
+        meta.allGroupIds.add(gid);
+        if (grp && !meta.activeGroups.some((x) => x.id === grp.id)) meta.activeGroups.push(grp);
+      });
+    });
 
-  return studentIds;
+  // Match student records by both exact id and normalized id
+  const toMatchingIdSet = (normKeys) => {
+    const out = new Set();
+    users.forEach((u) => {
+      const k = normUserKey(u.id);
+      if (normKeys.has(k) || normKeys.has(String(u.id))) {
+        out.add(String(u.id));
+        out.add(k);
+      }
+    });
+    normKeys.forEach((v) => out.add(v));
+    return out;
+  };
+
+  const activeNorms = new Set([...users.filter((u) => active.has(String(u.id)) || active.has(normUserKey(u.id))).map((u) => normUserKey(u.id)), ...[...active].map(normUserKey)]);
+  const pausedOnlyNorms = new Set([...pausedRaw].map(normUserKey).filter((k) => !activeNorms.has(k)));
+  const archivedOnlyNorms = new Set([...archivedRaw].map(normUserKey).filter((k) => !activeNorms.has(k) && !pausedOnlyNorms.has(k)));
+  const allNorms = new Set([...activeNorms, ...pausedOnlyNorms, ...archivedOnlyNorms]);
+
+  return {
+    teacherGroups,
+    active: toMatchingIdSet(activeNorms),
+    paused: toMatchingIdSet(pausedOnlyNorms),
+    archived: toMatchingIdSet(archivedOnlyNorms),
+    all: toMatchingIdSet(allNorms),
+    activeCount: activeNorms.size,
+    pausedCount: pausedOnlyNorms.size,
+    archivedCount: archivedOnlyNorms.size,
+    allCount: allNorms.size,
+    allByYear,
+    metaByStudent,
+  };
+}
+
+/**
+ * Helper to get the set of student IDs enrolled in groups taught by a specific teacher
+ */
+export function getTeacherStudentIds(teacherId, teacherUser = null, statusScope = 'active') {
+  const buckets = getTeacherStudentBuckets(teacherId, teacherUser);
+  if (statusScope === 'paused') return buckets.paused;
+  if (statusScope === 'archived') return buckets.archived;
+  if (statusScope === 'all' || statusScope === 'teacher_all') return buckets.all;
+  return buckets.active;
 }
 
 /**
@@ -139,7 +242,8 @@ export async function getUsers({
         if (currentUserRole === 'admin') {
           users = users.filter((u) => u.role !== 'owner');
         } else if (currentUserRole === 'teacher') {
-          const teacherStudentIds = getTeacherStudentIds(currentUserId, currentUser);
+          const teacherScope = ['paused', 'archived', 'teacher_all'].includes(status) ? status : 'active';
+          const teacherStudentIds = getTeacherStudentIds(currentUserId, currentUser, teacherScope);
           users = users.filter((u) => u.role === 'student' && teacherStudentIds.has(String(u.id)));
         }
 
@@ -163,17 +267,19 @@ export async function getUsers({
   // Local fallback: only people of the branch the user is working in.
   let list = scopeUsers(localStore.getUsers(), branchId);
 
-  if (status === 'active') {
-    list = list.filter((u) => u.is_active);
-  } else if (status === 'inactive') {
-    list = list.filter((u) => !u.is_active);
-  }
-
   if (currentUserRole === 'admin') {
     list = list.filter((u) => u.role !== 'owner');
   } else if (currentUserRole === 'teacher') {
-    const teacherStudentIds = getTeacherStudentIds(currentUserId, currentUser);
+    // For teachers, status filters per-group membership state ('active' | 'paused' | 'archived' | 'teacher_all')
+    const teacherScope = ['paused', 'archived', 'teacher_all'].includes(status) ? status : status === 'inactive' ? 'paused' : 'active';
+    const teacherStudentIds = getTeacherStudentIds(currentUserId, currentUser, teacherScope);
     list = list.filter((u) => u.role === 'student' && teacherStudentIds.has(String(u.id)));
+  } else {
+    if (status === 'active') {
+      list = list.filter((u) => u.is_active);
+    } else if (status === 'inactive') {
+      list = list.filter((u) => !u.is_active);
+    }
   }
 
   if (role && role !== 'all') {

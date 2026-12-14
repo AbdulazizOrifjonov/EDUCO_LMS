@@ -43,6 +43,7 @@ import { getTeachers } from '@/services/userService';
 import { useSearch } from '@/context/SearchContext';
 import { useTwoStepConfirm } from '@/context/ConfirmContext';
 import { localStore } from '@/lib/localStore';
+import { isTeacherOfGroup } from '@/utils/attendanceRules';
 
 const getSubjectColor = (groupName, courseName, existingColor) => {
   if (existingColor && existingColor !== '#123D78' && existingColor !== '#064e3b' && existingColor !== '#000000') {
@@ -148,23 +149,7 @@ export default function GroupManagement() {
 
       let fetchedGroups = data.groups || [];
       if (isTeacher) {
-        const myName = teacherFullName.trim().toLowerCase();
-        const myId = profile?.id;
-        const normMyId = localStore?.normalizeUserId ? localStore.normalizeUserId(myId) : myId;
-        const myPhone = (profile?.phone || '').replace(/\D/g, '');
-
-        fetchedGroups = fetchedGroups.filter((g) => {
-          const gTid = g.teacher_id || g.teacherId;
-          const matchId = (myId && (gTid === myId || (localStore?.normalizeUserId && localStore.normalizeUserId(gTid) === normMyId) || g.primaryTeacher?.id === myId));
-          const matchGt = Array.isArray(g.group_teachers) && g.group_teachers.some(t => {
-            const tid = t.teacher_id || t.id || t.profiles?.id;
-            return tid === myId || (localStore?.normalizeUserId && localStore.normalizeUserId(tid) === normMyId);
-          });
-          const gName = (g.teacher_name || g.teacherName || g.primaryTeacher?.fullName || '').trim().toLowerCase();
-          const matchName = myName && gName && (gName.includes(myName) || myName.includes(gName));
-          const matchPhone = myPhone && g.teacherPhone && g.teacherPhone.replace(/\D/g, '') === myPhone;
-          return matchId || matchGt || matchName || matchPhone;
-        });
+        fetchedGroups = fetchedGroups.filter((g) => isTeacherOfGroup(g, profile));
       }
 
       setGroups(fetchedGroups);
@@ -752,9 +737,16 @@ export default function GroupManagement() {
                             </div>
                           </div>
 
-                          <Badge variant={getStatusBadgeVariant(group.status)} size="sm" className="shrink-0 text-[10px] font-bold px-1.5 py-0.5">
-                            {t(`groups.${group.status}`, t(`common.${group.status}`, group.status))}
-                          </Badge>
+                          <div className="flex items-center gap-1 shrink-0">
+                            {(group.is_individual || group.group_type === 'individual' || Number(group.capacity) === 1) && (
+                              <span className="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-indigo-50 text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
+                                Individual
+                              </span>
+                            )}
+                            <Badge variant={getStatusBadgeVariant(group.status)} size="sm" className="text-[10px] font-bold px-1.5 py-0.5">
+                              {t(`groups.${group.status}`, t(`common.${group.status}`, group.status))}
+                            </Badge>
+                          </div>
                         </div>
 
                         {/* Info details: Ustoz, Dars vaqti, O'quvchilar soni */}
