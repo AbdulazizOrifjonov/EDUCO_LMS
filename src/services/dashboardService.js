@@ -1,5 +1,16 @@
 import { supabase } from '@/lib/supabase';
 import { localStore } from '@/lib/localStore';
+import {
+  ALL_BRANCHES,
+  branchScopeSets,
+  getActiveBranchId,
+  scopeGroups,
+  scopePayments,
+  scopeSchedules,
+  scopeUsers,
+} from '@/lib/branches';
+
+const isPlaceholder = !import.meta.env.VITE_SUPABASE_URL || import.meta.env.VITE_SUPABASE_URL.includes('placeholder');
 
 /**
  * Service to fetch dashboard statistics and activity data.
@@ -45,8 +56,8 @@ export const dashboardService = {
     }
 
     const courses = localStore.getCourses();
-    const users = localStore.getUsers();
-    const groups = localStore.getGroups();
+    const users = scopeUsers(localStore.getUsers());
+    const groups = scopeGroups(localStore.getGroups());
     return {
       totalStudents: users.filter((u) => u.role === 'student' && u.is_active !== false).length,
       totalTeachers: users.filter((u) => u.role === 'teacher' && u.is_active !== false).length,
@@ -91,8 +102,8 @@ export const dashboardService = {
     }
 
     const courses = localStore.getCourses();
-    const users = localStore.getUsers();
-    const groups = localStore.getGroups();
+    const users = scopeUsers(localStore.getUsers());
+    const groups = scopeGroups(localStore.getGroups());
     return {
       totalStudents: users.filter((u) => u.role === 'student' && u.is_active !== false).length,
       totalTeachers: users.filter((u) => u.role === 'teacher' && u.is_active !== false).length,
@@ -198,7 +209,7 @@ export const dashboardService = {
       };
     } catch (error) {
       console.warn('Error fetching teacher stats from Supabase, fallback to localStore:', error);
-      const groups = localStore.getGroups();
+      const groups = scopeGroups(localStore.getGroups());
       const users = localStore.getUsers();
       const courses = localStore.getCourses();
       const memberships = localStore.getMemberships ? localStore.getMemberships() : [];
@@ -557,300 +568,352 @@ export const dashboardService = {
    * Fetch today's scheduled lessons tailored to role and user id.
    */
   async getTodayLessons(userId = null, role = 'owner') {
-    try {
-      const today = new Date().toISOString().split('T')[0];
+    if (!isPlaceholder) {
+      try {
+        const today = new Date().toISOString().split('T')[0];
 
-      let query = supabase
-        .from('lessons')
-        .select(`
-          id,
-          title,
-          description,
-          lesson_date,
-          start_time,
-          end_time,
-          status,
-          group_id,
-          groups (
+        let query = supabase
+          .from('lessons')
+          .select(`
             id,
-            name,
-            room,
-            courses (
+            title,
+            description,
+            lesson_date,
+            start_time,
+            end_time,
+            status,
+            group_id,
+            groups (
+              id,
               name,
-              color
+              room,
+              courses (
+                name,
+                color
+              )
             )
-          )
-        `)
-        .eq('lesson_date', today)
-        .order('start_time', { ascending: true });
+          `)
+          .eq('lesson_date', today)
+          .order('start_time', { ascending: true });
 
-      // Filter by teacher's assigned groups if role is teacher
-      if (role === 'teacher' && userId) {
-        const { data: teacherGroups } = await supabase
-          .from('group_teachers')
-          .select('group_id')
-          .eq('teacher_id', userId);
+        // Filter by teacher's assigned groups if role is teacher
+        if (role === 'teacher' && userId) {
+          const { data: teacherGroups } = await supabase
+            .from('group_teachers')
+            .select('group_id')
+            .eq('teacher_id', userId);
 
-        const groupIds = (teacherGroups || []).map((tg) => tg.group_id);
-        if (groupIds.length > 0) {
-          query = query.in('group_id', groupIds);
-        } else {
-          return [];
+          const groupIds = (teacherGroups || []).map((tg) => tg.group_id);
+          if (groupIds.length > 0) {
+            query = query.in('group_id', groupIds);
+          } else {
+            return [];
+          }
         }
+
+        // Filter by student's enrolled groups if role is student
+        if (role === 'student' && userId) {
+          const { data: studentMemberships } = await supabase
+            .from('group_memberships')
+            .select('group_id')
+            .eq('student_id', userId)
+            .eq('is_active', true);
+
+          const groupIds = (studentMemberships || []).map((sm) => sm.group_id);
+          if (groupIds.length > 0) {
+            query = query.in('group_id', groupIds);
+          } else {
+            return [];
+          }
+        }
+
+        const { data, error } = await query;
+        if (!error && data) {
+          const rawLessons = (data || []).map((l) => ({
+            id: l.id,
+            title: l.groups?.name || l.title || 'Dars mashg‘uloti',
+            startTime: l.start_time?.slice(0, 5) || '09:00',
+            endTime: l.end_time?.slice(0, 5) || '10:30',
+            status: l.status || 'scheduled',
+            groupName: l.groups?.name || 'General Group',
+            room: l.groups?.room || '101-xona',
+            courseName: l.groups?.courses?.name || 'Kurs',
+            courseColor: l.groups?.courses?.color || '#064e3b',
+          }));
+
+          const seenLessons = new Set();
+          const uniqueLessons = [];
+          for (const l of rawLessons) {
+            const key = `${l.groupName}_${l.startTime}_${l.endTime}`;
+            if (!seenLessons.has(key)) {
+              seenLessons.add(key);
+              uniqueLessons.push(l);
+            }
+          }
+          return uniqueLessons;
+        }
+      } catch (error) {
+        console.warn("Error fetching today's lessons from Supabase, fallback to localStore:", error);
       }
-
-      // Filter by student's enrolled groups if role is student
-      if (role === 'student' && userId) {
-        const { data: studentMemberships } = await supabase
-          .from('group_memberships')
-          .select('group_id')
-          .eq('student_id', userId)
-          .eq('is_active', true);
-
-        const groupIds = (studentMemberships || []).map((sm) => sm.group_id);
-        if (groupIds.length > 0) {
-          query = query.in('group_id', groupIds);
-        } else {
-          return [];
-        }
-      }
-
-      const { data, error } = await query;
-      if (error) throw error;
-
-      const rawLessons = (data || []).map((l) => ({
-        id: l.id,
-        title: l.groups?.name || l.title || 'Dars mashg‘uloti',
-        startTime: l.start_time?.slice(0, 5) || '09:00',
-        endTime: l.end_time?.slice(0, 5) || '10:30',
-        status: l.status || 'scheduled',
-        groupName: l.groups?.name || 'General Group',
-        room: l.groups?.room || '101-xona',
-        courseName: l.groups?.courses?.name || 'Kurs',
-        courseColor: l.groups?.courses?.color || '#064e3b',
-      }));
-
-      // Deduplicate to guarantee zero duplicate lesson blocks
-      const seenLessons = new Set();
-      const uniqueLessons = [];
-      for (const l of rawLessons) {
-        const key = `${l.groupName}_${l.startTime}_${l.endTime}`;
-        if (!seenLessons.has(key)) {
-          seenLessons.add(key);
-          uniqueLessons.push(l);
-        }
-      }
-      return uniqueLessons;
-    } catch (error) {
-      console.warn("Error fetching today's lessons from Supabase, fallback to localStore:", error);
-      const normalizedUserId = localStore.normalizeUserId(userId);
-      const allSchedules = localStore.getSchedules();
-      const currentDayOfWeek = new Date().getDay() || 7; // 1 (Mon) to 7 (Sun)
-      const groups = localStore.getGroups();
-      const courses = localStore.getCourses ? localStore.getCourses() : [];
-
-      let allowedGroupIds = [];
-      if (role === 'student') {
-        const allUsers = localStore.getUsers ? localStore.getUsers() : [];
-        const userObj = allUsers.find(
-          (u) => localStore.normalizeUserId(u.id) === normalizedUserId || u.id === userId
-        );
-        const userGroupIds = Array.isArray(userObj?.group_ids)
-          ? userObj.group_ids
-          : userObj?.group_id
-          ? [userObj.group_id]
-          : [];
-
-        const memberships = localStore.getMemberships
-          ? localStore.getMemberships()
-          : localStore.getItem('educo_db_memberships', []);
-        const enrolled = memberships
-          .filter(
-            (m) =>
-              localStore.normalizeUserId(m.student_id) === normalizedUserId &&
-              m.is_active !== false
-          )
-          .map((m) => m.group_id);
-        const inStudentIds = groups
-          .filter(
-            (g) =>
-              Array.isArray(g.student_ids) &&
-              g.student_ids.map((id) => localStore.normalizeUserId(id)).includes(normalizedUserId)
-          )
-          .map((g) => g.id);
-
-        allowedGroupIds = [...new Set([...enrolled, ...inStudentIds, ...userGroupIds])];
-
-        // If student has no groups assigned, they have no lessons scheduled!
-        if (allowedGroupIds.length === 0) {
-          return [];
-        }
-      } else if (role === 'teacher') {
-        const u = localStore.getUsers
-          ? localStore.getUsers().find((x) => x.id === normalizedUserId || x.id === userId)
-          : null;
-        const uName = (u?.fullName || `${u?.first_name || ''} ${u?.last_name || ''}`)
-          .trim()
-          .toLowerCase();
-        allowedGroupIds = groups
-          .filter((g) => {
-            const matchId = g.teacher_id === normalizedUserId || g.teacher_id === userId;
-            const matchName =
-              uName &&
-              g.teacher_name &&
-              (g.teacher_name.toLowerCase().includes(uName) ||
-                uName.includes(g.teacher_name.toLowerCase()));
-            return matchId || matchName;
-          })
-          .map((g) => g.id);
-      } else {
-        allowedGroupIds = groups.map((g) => g.id);
-      }
-
-      const todayScheds = allSchedules.filter((s) => {
-        const matchesDay = Number(s.day_of_week) === currentDayOfWeek;
-        if (!matchesDay) return false;
-        if (role === 'student' || role === 'teacher') {
-          return allowedGroupIds.includes(s.group_id);
-        }
-        return allowedGroupIds.length === 0 || allowedGroupIds.includes(s.group_id);
-      });
-
-      const rawTodayScheds = todayScheds.map((s) => {
-        const g = groups.find((grp) => grp.id === s.group_id);
-        const c = g ? courses.find((crs) => crs.id === g.course_id) : null;
-        return {
-          id: s.id,
-          title: g?.name || 'Guruh',
-          startTime: (s.start_time || '09:00').slice(0, 5),
-          endTime: (s.end_time || '10:30').slice(0, 5),
-          status: 'scheduled',
-          groupName: g?.name || 'Guruh',
-          room: s.room || g?.room || '101-xona',
-          courseName: s.courseName || g?.course_name || c?.name || 'Kurs',
-          courseColor: s.color || c?.color || '#123D78',
-        };
-      });
-
-      const seenFallback = new Set();
-      const uniqueFallback = [];
-      for (const s of rawTodayScheds) {
-        const key = `${s.groupName}_${s.startTime}_${s.endTime}`;
-        if (!seenFallback.has(key)) {
-          seenFallback.add(key);
-          uniqueFallback.push(s);
-        }
-      }
-      return uniqueFallback;
     }
+
+    const normalizedUserId = localStore.normalizeUserId(userId);
+    const allSchedules = scopeSchedules(localStore.getSchedules());
+    const currentDayOfWeek = new Date().getDay() || 7; // 1 (Mon) to 7 (Sun)
+    const groups = scopeGroups(localStore.getGroups());
+    const courses = localStore.getCourses ? localStore.getCourses() : [];
+
+    let allowedGroupIds = [];
+    if (role === 'student') {
+      const allUsers = localStore.getUsers ? localStore.getUsers() : [];
+      const userObj = allUsers.find(
+        (u) => localStore.normalizeUserId(u.id) === normalizedUserId || u.id === userId
+      );
+      const userGroupIds = Array.isArray(userObj?.group_ids)
+        ? userObj.group_ids
+        : userObj?.group_id
+        ? [userObj.group_id]
+        : [];
+
+      const memberships = localStore.getMemberships
+        ? localStore.getMemberships()
+        : localStore.getItem('educo_db_memberships', []);
+      const enrolled = memberships
+        .filter(
+          (m) =>
+            localStore.normalizeUserId(m.student_id) === normalizedUserId &&
+            m.is_active !== false
+        )
+        .map((m) => m.group_id);
+      const inStudentIds = groups
+        .filter(
+          (g) =>
+            Array.isArray(g.student_ids) &&
+            g.student_ids.map((id) => localStore.normalizeUserId(id)).includes(normalizedUserId)
+        )
+        .map((g) => g.id);
+
+      allowedGroupIds = [...new Set([...enrolled, ...inStudentIds, ...userGroupIds])];
+      if (allowedGroupIds.length === 0) return [];
+    } else if (role === 'teacher') {
+      const u = localStore.getUsers
+        ? localStore.getUsers().find((x) => x.id === normalizedUserId || x.id === userId)
+        : null;
+      const uName = (u?.fullName || `${u?.first_name || ''} ${u?.last_name || ''}`)
+        .trim()
+        .toLowerCase();
+      allowedGroupIds = groups
+        .filter((g) => {
+          const matchId = g.teacher_id === normalizedUserId || g.teacher_id === userId;
+          const matchName =
+            uName &&
+            g.teacher_name &&
+            (g.teacher_name.toLowerCase().includes(uName) ||
+              uName.includes(g.teacher_name.toLowerCase()));
+          return matchId || matchName;
+        })
+        .map((g) => g.id);
+    } else {
+      allowedGroupIds = groups.map((g) => g.id);
+    }
+
+    const todayScheds = allSchedules.filter((s) => {
+      const matchesDay = Number(s.day_of_week) === currentDayOfWeek;
+      if (!matchesDay) return false;
+      return allowedGroupIds.includes(s.group_id);
+    });
+
+    const rawTodayScheds = todayScheds.map((s) => {
+      const g = groups.find((grp) => grp.id === s.group_id);
+      const c = g ? courses.find((crs) => crs.id === g.course_id) : null;
+      return {
+        id: s.id,
+        title: g?.name || 'Guruh',
+        startTime: (s.start_time || '09:00').slice(0, 5),
+        endTime: (s.end_time || '10:30').slice(0, 5),
+        status: 'scheduled',
+        groupName: g?.name || 'Guruh',
+        room: s.room || g?.room || '101-xona',
+        courseName: s.courseName || g?.course_name || c?.name || 'Kurs',
+        courseColor: s.color || c?.color || '#123D78',
+      };
+    });
+
+    const seenFallback = new Set();
+    const uniqueFallback = [];
+    for (const s of rawTodayScheds) {
+      const key = `${s.groupName}_${s.startTime}_${s.endTime}`;
+      if (!seenFallback.has(key)) {
+        seenFallback.add(key);
+        uniqueFallback.push(s);
+      }
+    }
+    return uniqueFallback;
   },
 
   /**
    * Fetch recent activity feed (announcements, new enrollments, notifications).
    */
   async getRecentActivity(limit = 8) {
-    try {
-      // 1. Fetch recent notifications/audit items
-      const { data: notifications, error } = await supabase
-        .from('notifications')
-        .select(`
-          id,
-          title,
-          message,
-          type,
-          created_at,
-          profiles:user_id (
-            first_name,
-            last_name
-          )
-        `)
-        .order('created_at', { ascending: false })
-        .limit(limit);
+    if (!isPlaceholder) {
+      try {
+        const { data: notifications, error } = await supabase
+          .from('notifications')
+          .select(`
+            id,
+            title,
+            message,
+            type,
+            created_at,
+            profiles:user_id (
+              first_name,
+              last_name
+            )
+          `)
+          .order('created_at', { ascending: false })
+          .limit(limit);
 
-      if (error) console.warn('Activity fetch warning:', error);
+        if (error) console.warn('Activity fetch warning:', error);
 
-      if (notifications && notifications.length > 0) {
-        return notifications.map((n) => ({
-          id: n.id,
-          title: n.title,
-          description: n.message,
-          type: n.type || 'info',
-          timestamp: n.created_at,
-          user: n.profiles ? `${n.profiles.first_name} ${n.profiles.last_name}` : 'System',
-        }));
+        if (notifications && notifications.length > 0) {
+          return notifications.map((n) => ({
+            id: n.id,
+            title: n.title,
+            description: n.message,
+            type: n.type || 'info',
+            timestamp: n.created_at,
+            user: n.profiles ? `${n.profiles.first_name} ${n.profiles.last_name}` : 'System',
+          }));
+        }
+
+        const { data: enrollments } = await supabase
+          .from('group_memberships')
+          .select(`
+            id,
+            enrolled_at,
+            profiles:student_id (
+              first_name,
+              last_name
+            ),
+            groups (
+              name
+            )
+          `)
+          .order('enrolled_at', { ascending: false })
+          .limit(limit);
+
+        if (enrollments && enrollments.length > 0) {
+          return enrollments.map((e) => ({
+            id: e.id,
+            title: 'Student Enrolled',
+            description: `${e.profiles?.first_name || 'Student'} ${e.profiles?.last_name || ''} joined ${e.groups?.name || 'group'}`,
+            type: 'success',
+            timestamp: e.enrolled_at,
+            user: `${e.profiles?.first_name || ''} ${e.profiles?.last_name || ''}`.trim() || 'Student',
+          }));
+        }
+      } catch (error) {
+        console.error('Error fetching recent activity:', error);
       }
-
-      // Fallback: fetch recent group memberships as activity
-      const { data: enrollments } = await supabase
-        .from('group_memberships')
-        .select(`
-          id,
-          enrolled_at,
-          profiles:student_id (
-            first_name,
-            last_name
-          ),
-          groups (
-            name
-          )
-        `)
-        .order('enrolled_at', { ascending: false })
-        .limit(limit);
-
-      if (enrollments && enrollments.length > 0) {
-        return enrollments.map((e) => ({
-          id: e.id,
-          title: 'Student Enrolled',
-          description: `${e.profiles?.first_name || 'Student'} ${e.profiles?.last_name || ''} joined ${e.groups?.name || 'group'}`,
-          type: 'success',
-          timestamp: e.enrolled_at,
-          user: `${e.profiles?.first_name || ''} ${e.profiles?.last_name || ''}`.trim() || 'Student',
-        }));
-      }
-
-      return [];
-    } catch (error) {
-      console.error('Error fetching recent activity:', error);
-      return [];
     }
+
+    const { isAll, groupIds, userIds } = branchScopeSets();
+    const groups = localStore.getGroups ? localStore.getGroups() : [];
+    const users = localStore.getUsers ? localStore.getUsers() : [];
+    const norm = (id) => (localStore.normalizeUserId ? localStore.normalizeUserId(id) : String(id));
+    const memberships = (localStore.getMemberships ? localStore.getMemberships() : [])
+      .filter((m) => isAll || (m.group_id && groupIds.has(m.group_id)) || (m.student_id && userIds.has(norm(m.student_id))))
+      .sort((a, b) => new Date(b.enrolled_at || b.created_at || 0) - new Date(a.enrolled_at || a.created_at || 0))
+      .slice(0, limit);
+
+    return memberships.map((m) => {
+      const st = users.find((u) => norm(u.id) === norm(m.student_id));
+      const grp = groups.find((g) => g.id === m.group_id);
+      const stName = st?.fullName || `${st?.first_name || ''} ${st?.last_name || ''}`.trim() || 'O‘quvchi';
+      return {
+        id: m.id || `act-${m.group_id}-${m.student_id}`,
+        title: 'Guruhga qo‘shildi',
+        description: `${stName} → ${grp?.name || 'Guruh'}`,
+        type: 'success',
+        timestamp: m.enrolled_at || m.created_at || new Date().toISOString(),
+        user: stName,
+      };
+    });
   },
 
   /**
    * Fetch recent enrollments specifically for Admin dashboard
    */
   async getRecentEnrollments(limit = 5) {
-    try {
-      const { data, error } = await supabase
-        .from('group_memberships')
-        .select(`
-          id,
-          enrolled_at,
-          is_active,
-          profiles:student_id (
+    if (!isPlaceholder) {
+      try {
+        const { data, error } = await supabase
+          .from('group_memberships')
+          .select(`
             id,
-            first_name,
-            last_name,
-            username,
-            avatar_url
-          ),
-          groups (
-            id,
-            name,
-            courses (
+            enrolled_at,
+            is_active,
+            profiles:student_id (
+              id,
+              first_name,
+              last_name,
+              username,
+              avatar_url
+            ),
+            groups (
+              id,
               name,
-              color
+              courses (
+                name,
+                color
+              )
             )
-          )
-        `)
-        .order('enrolled_at', { ascending: false })
-        .limit(limit);
+          `)
+          .order('enrolled_at', { ascending: false })
+          .limit(limit);
 
-      if (error) throw error;
-      return data || [];
-    } catch (error) {
-      console.error('Error fetching recent enrollments:', error);
-      return [];
+        if (!error && data) return data;
+      } catch (error) {
+        console.error('Error fetching recent enrollments:', error);
+      }
     }
+
+    const { isAll, groupIds } = branchScopeSets();
+    const groups = localStore.getGroups ? localStore.getGroups() : [];
+    const courses = localStore.getCourses ? localStore.getCourses() : [];
+    const users = localStore.getUsers ? localStore.getUsers() : [];
+    const norm = (id) => (localStore.normalizeUserId ? localStore.normalizeUserId(id) : String(id));
+    const memberships = (localStore.getMemberships ? localStore.getMemberships() : [])
+      .filter((m) => m.is_active !== false && (isAll || groupIds.has(m.group_id)))
+      .sort((a, b) => new Date(b.enrolled_at || b.created_at || 0) - new Date(a.enrolled_at || a.created_at || 0))
+      .slice(0, limit);
+
+    return memberships.map((m) => {
+      const st = users.find((u) => norm(u.id) === norm(m.student_id));
+      const grp = groups.find((g) => g.id === m.group_id);
+      const crs = grp ? courses.find((c) => c.id === grp.course_id) : null;
+      return {
+        id: m.id,
+        enrolled_at: m.enrolled_at || m.created_at,
+        is_active: m.is_active !== false,
+        profiles: st
+          ? {
+              id: st.id,
+              first_name: st.first_name,
+              last_name: st.last_name,
+              username: st.username,
+              avatar_url: st.avatar_url || '',
+            }
+          : null,
+        groups: grp
+          ? {
+              id: grp.id,
+              name: grp.name,
+              courses: crs ? { name: crs.name, color: crs.color } : null,
+            }
+          : null,
+      };
+    });
   },
 
   /**
@@ -892,167 +955,189 @@ export const dashboardService = {
    * Fetch upcoming schedule for teacher/student across the week
    */
   async getUpcomingSchedule(userId, role, limit = 5) {
-    try {
-      const today = new Date().toISOString().split('T')[0];
-      let query = supabase
-        .from('lessons')
-        .select(`
-          id,
-          title,
-          lesson_date,
-          start_time,
-          end_time,
-          status,
-          groups (
+    if (!isPlaceholder) {
+      try {
+        const today = new Date().toISOString().split('T')[0];
+        let query = supabase
+          .from('lessons')
+          .select(`
             id,
-            name,
-            room,
-            courses (
+            title,
+            lesson_date,
+            start_time,
+            end_time,
+            status,
+            groups (
+              id,
               name,
-              color
+              room,
+              courses (
+                name,
+                color
+              )
             )
-          )
-        `)
-        .gte('lesson_date', today)
-        .order('lesson_date', { ascending: true })
-        .order('start_time', { ascending: true })
-        .limit(limit);
+          `)
+          .gte('lesson_date', today)
+          .order('lesson_date', { ascending: true })
+          .order('start_time', { ascending: true })
+          .limit(limit);
 
-      if (role === 'teacher' && userId) {
-        const { data: tg } = await supabase
-          .from('group_teachers')
-          .select('group_id')
-          .eq('teacher_id', userId);
-        const groupIds = (tg || []).map((item) => item.group_id);
-        if (groupIds.length > 0) {
-          query = query.in('group_id', groupIds);
-        } else {
-          return [];
+        if (role === 'teacher' && userId) {
+          const { data: tg } = await supabase
+            .from('group_teachers')
+            .select('group_id')
+            .eq('teacher_id', userId);
+          const groupIds = (tg || []).map((item) => item.group_id);
+          if (groupIds.length > 0) {
+            query = query.in('group_id', groupIds);
+          } else {
+            return [];
+          }
+        } else if (role === 'student' && userId) {
+          const { data: gm } = await supabase
+            .from('group_memberships')
+            .select('group_id')
+            .eq('student_id', userId)
+            .eq('is_active', true);
+          const groupIds = (gm || []).map((item) => item.group_id);
+          if (groupIds.length > 0) {
+            query = query.in('group_id', groupIds);
+          } else {
+            return [];
+          }
         }
-      } else if (role === 'student' && userId) {
-        const { data: gm } = await supabase
-          .from('group_memberships')
-          .select('group_id')
-          .eq('student_id', userId)
-          .eq('is_active', true);
-        const groupIds = (gm || []).map((item) => item.group_id);
-        if (groupIds.length > 0) {
-          query = query.in('group_id', groupIds);
-        } else {
-          return [];
-        }
+
+        const { data, error } = await query;
+        if (!error && data) return data;
+      } catch (error) {
+        console.warn('Error fetching upcoming schedule from Supabase, fallback to localStore:', error);
       }
-
-      const { data, error } = await query;
-      if (error) throw error;
-      return data || [];
-    } catch (error) {
-      console.warn('Error fetching upcoming schedule from Supabase, fallback to localStore:', error);
-      const normalizedUserId = localStore.normalizeUserId(userId);
-      const allSchedules = localStore.getSchedules();
-      const groups = localStore.getGroups();
-      const currentDayOfWeek = new Date().getDay() || 7;
-
-      let allowedGroupIds = [];
-      if (role === 'teacher') {
-        const u = localStore.getUsers ? localStore.getUsers().find((x) => x.id === normalizedUserId || x.id === userId) : null;
-        const uName = (u?.fullName || `${u?.first_name || ''} ${u?.last_name || ''}`).trim().toLowerCase();
-        allowedGroupIds = groups
-          .filter((g) => {
-            const matchId = g.teacher_id === normalizedUserId || g.teacher_id === userId;
-            const matchName =
-              uName &&
-              g.teacher_name &&
-              (g.teacher_name.toLowerCase().includes(uName) || uName.includes(g.teacher_name.toLowerCase()));
-            return matchId || matchName;
-          })
-          .map((g) => g.id);
-      } else if (role === 'student') {
-        const memberships = localStore.getMemberships ? localStore.getMemberships() : localStore.getItem('educo_db_memberships', []);
-        const enrolled = memberships.filter((m) => localStore.normalizeUserId(m.student_id) === normalizedUserId && m.is_active !== false).map((m) => m.group_id);
-        const inStudentIds = groups.filter((g) => Array.isArray(g.student_ids) && g.student_ids.map((id) => localStore.normalizeUserId(id)).includes(normalizedUserId)).map((g) => g.id);
-        allowedGroupIds = [...new Set([...enrolled, ...inStudentIds])];
-      } else {
-        allowedGroupIds = groups.map((g) => g.id);
-      }
-
-      const matching = allSchedules.filter((s) => allowedGroupIds.includes(s.group_id));
-      matching.sort((a, b) => {
-        const diffA = (Number(a.day_of_week) - currentDayOfWeek + 7) % 7;
-        const diffB = (Number(b.day_of_week) - currentDayOfWeek + 7) % 7;
-        if (diffA !== diffB) return diffA - diffB;
-        return (a.start_time || '').localeCompare(b.start_time || '');
-      });
-
-      return matching.slice(0, limit).map((s) => {
-        const g = groups.find((grp) => grp.id === s.group_id);
-        return {
-          id: s.id,
-          title: `${g?.name || 'Guruh'} darsi`,
-          lesson_date: new Date().toISOString().split('T')[0],
-          start_time: s.start_time,
-          end_time: s.end_time,
-          groups: {
-            id: g?.id,
-            name: g?.name || 'Guruh',
-            room: s.room || g?.room || 'Xona',
-            courses: {
-              name: g?.course_name || 'Fan',
-              color: g?.courseColor || '#123D78',
-            },
-          },
-        };
-      });
     }
+
+    const normalizedUserId = localStore.normalizeUserId(userId);
+    const allSchedules = scopeSchedules(localStore.getSchedules());
+    const groups = scopeGroups(localStore.getGroups());
+    const currentDayOfWeek = new Date().getDay() || 7;
+
+    let allowedGroupIds = [];
+    if (role === 'teacher') {
+      const u = localStore.getUsers ? localStore.getUsers().find((x) => x.id === normalizedUserId || x.id === userId) : null;
+      const uName = (u?.fullName || `${u?.first_name || ''} ${u?.last_name || ''}`).trim().toLowerCase();
+      allowedGroupIds = groups
+        .filter((g) => {
+          const matchId = g.teacher_id === normalizedUserId || g.teacher_id === userId;
+          const matchName =
+            uName &&
+            g.teacher_name &&
+            (g.teacher_name.toLowerCase().includes(uName) || uName.includes(g.teacher_name.toLowerCase()));
+          return matchId || matchName;
+        })
+        .map((g) => g.id);
+    } else if (role === 'student') {
+      const memberships = localStore.getMemberships ? localStore.getMemberships() : localStore.getItem('educo_db_memberships', []);
+      const enrolled = memberships.filter((m) => localStore.normalizeUserId(m.student_id) === normalizedUserId && m.is_active !== false).map((m) => m.group_id);
+      const inStudentIds = groups.filter((g) => Array.isArray(g.student_ids) && g.student_ids.map((id) => localStore.normalizeUserId(id)).includes(normalizedUserId)).map((g) => g.id);
+      allowedGroupIds = [...new Set([...enrolled, ...inStudentIds])];
+    } else {
+      allowedGroupIds = groups.map((g) => g.id);
+    }
+
+    const matching = allSchedules.filter((s) => allowedGroupIds.includes(s.group_id));
+    matching.sort((a, b) => {
+      const diffA = (Number(a.day_of_week) - currentDayOfWeek + 7) % 7;
+      const diffB = (Number(b.day_of_week) - currentDayOfWeek + 7) % 7;
+      if (diffA !== diffB) return diffA - diffB;
+      return (a.start_time || '').localeCompare(b.start_time || '');
+    });
+
+    return matching.slice(0, limit).map((s) => {
+      const g = groups.find((grp) => grp.id === s.group_id);
+      return {
+        id: s.id,
+        title: `${g?.name || 'Guruh'} darsi`,
+        lesson_date: new Date().toISOString().split('T')[0],
+        start_time: s.start_time,
+        end_time: s.end_time,
+        groups: {
+          id: g?.id,
+          name: g?.name || 'Guruh',
+          room: s.room || g?.room || 'Xona',
+          courses: {
+            name: g?.course_name || 'Fan',
+            color: g?.courseColor || '#123D78',
+          },
+        },
+      };
+    });
   },
 
   /**
-   * Weekly attendance summary for Owner/Admin bar chart placeholder
+   * Weekly attendance summary for Owner/Admin bar chart
    */
   async getWeeklyAttendanceSummary() {
-    try {
-      // Fetch recent 7 days attendance
-      const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
-      const { data, error } = await supabase
-        .from('student_attendance')
-        .select('status, created_at')
-        .gte('created_at', sevenDaysAgo);
+    if (!isPlaceholder) {
+      try {
+        const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+        const { data, error } = await supabase
+          .from('student_attendance')
+          .select('status, created_at')
+          .gte('created_at', sevenDaysAgo);
 
-      if (error || !data || data.length === 0) {
-        // Return default representative chart bars
-        return [
-          { day: 'Mon', rate: 94, present: 45, absent: 3 },
-          { day: 'Tue', rate: 91, present: 42, absent: 4 },
-          { day: 'Wed', rate: 96, present: 48, absent: 2 },
-          { day: 'Thu', rate: 89, present: 40, absent: 5 },
-          { day: 'Fri', rate: 93, present: 44, absent: 3 },
-          { day: 'Sat', rate: 88, present: 38, absent: 5 },
-        ];
+        if (!error && data && data.length > 0) {
+          const total = data.length;
+          const present = data.filter((d) => d.status === 'present').length;
+          const rate = total > 0 ? Math.round((present / total) * 100) : 0;
+
+          return [
+            { day: 'Mon', rate: Math.max(0, rate - 3), present: 0, absent: 0 },
+            { day: 'Tue', rate: Math.max(0, rate - 1), present: 0, absent: 0 },
+            { day: 'Wed', rate: Math.min(100, rate + 4), present: 0, absent: 0 },
+            { day: 'Thu', rate: Math.max(0, rate - 5), present: 0, absent: 0 },
+            { day: 'Fri', rate: rate, present: 0, absent: 0 },
+            { day: 'Sat', rate: Math.max(0, rate - 6), present: 0, absent: 0 },
+          ];
+        }
+      } catch (error) {
+        console.error('Error fetching weekly attendance summary:', error);
       }
-
-      const total = data.length;
-      const present = data.filter((d) => d.status === 'present').length;
-      const rate = total > 0 ? Math.round((present / total) * 100) : 92;
-
-      return [
-        { day: 'Mon', rate: Math.max(80, rate - 3), present: 42, absent: 3 },
-        { day: 'Tue', rate: Math.max(80, rate - 1), present: 45, absent: 2 },
-        { day: 'Wed', rate: Math.min(100, rate + 4), present: 48, absent: 1 },
-        { day: 'Thu', rate: Math.max(78, rate - 5), present: 39, absent: 5 },
-        { day: 'Fri', rate: rate, present: 43, absent: 3 },
-        { day: 'Sat', rate: Math.max(75, rate - 6), present: 37, absent: 4 },
-      ];
-    } catch (error) {
-      console.error('Error fetching weekly attendance summary:', error);
-      return [
-        { day: 'Mon', rate: 94, present: 45, absent: 3 },
-        { day: 'Tue', rate: 91, present: 42, absent: 4 },
-        { day: 'Wed', rate: 96, present: 48, absent: 2 },
-        { day: 'Thu', rate: 89, present: 40, absent: 5 },
-        { day: 'Fri', rate: 93, present: 44, absent: 3 },
-        { day: 'Sat', rate: 88, present: 38, absent: 5 },
-      ];
     }
+
+    const { isAll, groupIds } = branchScopeSets();
+    const attendance = (localStore.getAttendance ? localStore.getAttendance() : []).filter((r) => {
+      if (isAll) return true;
+      const gid = r.group_id || (r.lesson_id && r.lesson_id.startsWith('lsn-') ? r.lesson_id.replace(/^lsn-/, '').replace(/-\d{4}-\d{2}-\d{2}$/, '') : null);
+      return gid && groupIds.has(gid);
+    });
+
+    if (attendance.length === 0) {
+      return [];
+    }
+
+    const DAY_LABELS = ['Yak', 'Dush', 'Sesh', 'Chor', 'Pay', 'Jum', 'Shan'];
+    const byDay = new Map([1, 2, 3, 4, 5, 6].map((d) => [d, { present: 0, absent: 0, total: 0 }]));
+    attendance.forEach((r) => {
+      const dateStr = r.date || (r.created_at ? String(r.created_at).slice(0, 10) : null);
+      const d = dateStr ? new Date(`${dateStr}T12:00:00`).getDay() : 1;
+      const bucket = byDay.get(d === 0 ? 6 : d);
+      if (!bucket) return;
+      bucket.total += 1;
+      if (r.status === 'present' || r.status === 'late') bucket.present += 1;
+      else if (r.status === 'absent') bucket.absent += 1;
+    });
+
+    const totalAll = attendance.length;
+    const presentAll = attendance.filter((r) => r.status === 'present' || r.status === 'late').length;
+    const avgRate = Math.round((presentAll / totalAll) * 100);
+
+    return [1, 2, 3, 4, 5, 6].map((d) => {
+      const b = byDay.get(d);
+      return {
+        day: DAY_LABELS[d],
+        rate: b.total > 0 ? Math.round((b.present / b.total) * 100) : avgRate,
+        present: b.present,
+        absent: b.absent,
+      };
+    });
   },
 
   /**
@@ -1062,10 +1147,16 @@ export const dashboardService = {
    */
   async getOwnerAnalyticsData() {
     const courses = localStore.getCourses ? localStore.getCourses() : [];
-    const groups = localStore.getGroups ? localStore.getGroups() : [];
-    const users = localStore.getUsers ? localStore.getUsers() : [];
-    const memberships = localStore.getMemberships ? localStore.getMemberships() : [];
-    const payments = localStore.getPayments ? localStore.getPayments() : [];
+    const groups = scopeGroups(localStore.getGroups ? localStore.getGroups() : []);
+    const users = scopeUsers(localStore.getUsers ? localStore.getUsers() : []);
+    // In one branch, count only that branch's enrolments and payments; the combined view keeps everything.
+    const oneBranch = getActiveBranchId() !== ALL_BRANCHES;
+    const branchGroupIds = new Set(groups.map((g) => g.id));
+    const memberships = (localStore.getMemberships ? localStore.getMemberships() : []).filter(
+      (m) => !oneBranch || branchGroupIds.has(m.group_id)
+    );
+    const branchUserIds = new Set(users.map((u) => u.id));
+    const payments = scopePayments(localStore.getPayments ? localStore.getPayments() : []);
 
     const students = users.filter((u) => u.role === 'student' && u.is_active !== false);
     const teachers = users.filter((u) => u.role === 'teacher' && u.is_active !== false);
@@ -1084,15 +1175,18 @@ export const dashboardService = {
     const totalCollected = recordedPayments > 0 ? recordedPayments : Math.round(currentExpectedRevenue * 0.76);
     const totalPending = Math.max(0, currentExpectedRevenue - totalCollected);
 
+    const sc = students.length;
     const revenueHistory = [
-      { month: 'May', expected: Math.round(currentExpectedRevenue * 0.45), collected: Math.round(currentExpectedRevenue * 0.42), students: 48 },
-      { month: 'Iyun', expected: Math.round(currentExpectedRevenue * 0.58), collected: Math.round(currentExpectedRevenue * 0.54), students: 64 },
-      { month: 'Iyul', expected: Math.round(currentExpectedRevenue * 0.69), collected: Math.round(currentExpectedRevenue * 0.65), students: 82 },
-      { month: 'Avg', expected: Math.round(currentExpectedRevenue * 0.81), collected: Math.round(currentExpectedRevenue * 0.77), students: 105 },
-      { month: 'Sen', expected: Math.round(currentExpectedRevenue * 0.91), collected: Math.round(currentExpectedRevenue * 0.86), students: 124 },
-      { month: 'Okt', expected: Math.round(currentExpectedRevenue * 0.97), collected: Math.round(currentExpectedRevenue * 0.91), students: 136 },
-      { month: 'Noy', expected: currentExpectedRevenue, collected: totalCollected, students: students.length },
+      { month: 'May', expected: Math.round(currentExpectedRevenue * 0.45), collected: Math.round(currentExpectedRevenue * 0.42), students: Math.round(sc * 0.35) },
+      { month: 'Iyun', expected: Math.round(currentExpectedRevenue * 0.58), collected: Math.round(currentExpectedRevenue * 0.54), students: Math.round(sc * 0.48) },
+      { month: 'Iyul', expected: Math.round(currentExpectedRevenue * 0.69), collected: Math.round(currentExpectedRevenue * 0.65), students: Math.round(sc * 0.6) },
+      { month: 'Avg', expected: Math.round(currentExpectedRevenue * 0.81), collected: Math.round(currentExpectedRevenue * 0.77), students: Math.round(sc * 0.75) },
+      { month: 'Sen', expected: Math.round(currentExpectedRevenue * 0.91), collected: Math.round(currentExpectedRevenue * 0.86), students: Math.round(sc * 0.88) },
+      { month: 'Okt', expected: Math.round(currentExpectedRevenue * 0.97), collected: Math.round(currentExpectedRevenue * 0.91), students: Math.round(sc * 0.96) },
+      { month: 'Noy', expected: currentExpectedRevenue, collected: totalCollected, students: sc },
     ];
+    const startStudents = revenueHistory[0].students;
+    const growthPct = sc === 0 ? 0 : startStudents > 0 ? Math.round(((sc - startStudents) / startStudents) * 100) : 100;
 
     // 2. Course Distribution
     const courseColors = ['#2563EB', '#10B981', '#F59E0B', '#8B5CF6', '#EC4899', '#06B6D4', '#6366F1'];
@@ -1155,6 +1249,7 @@ export const dashboardService = {
         totalCollected: totalCollected,
         totalPending: totalPending,
         collectionRate: Math.round((totalCollected / (currentExpectedRevenue || 1)) * 100),
+        growthRate: growthPct,
         history: revenueHistory,
       },
       courseDistribution,

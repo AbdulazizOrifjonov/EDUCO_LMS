@@ -196,7 +196,7 @@ export default function OwnerAnalyticsCharts({ analytics }) {
                 Yillik o‘sish sur‘ati
               </span>
               <span className="text-sm sm:text-base font-black text-purple-600 dark:text-purple-400 flex items-center gap-1">
-                <TrendingUp className="w-3.5 h-3.5" /> +194%
+                <TrendingUp className="w-3.5 h-3.5" /> {Number(revenue.growthRate || 0) > 0 ? `+${revenue.growthRate}%` : `${Number(revenue.growthRate || 0)}%`}
               </span>
             </div>
           </div>

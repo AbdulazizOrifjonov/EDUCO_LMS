@@ -1,13 +1,59 @@
 import { supabase } from '@/lib/supabase';
 import { localStore } from '@/lib/localStore';
 import { fileToCompressedDataUrl } from '@/services/settingsService';
+import { useAuthStore } from '@/hooks/useAuth';
+import { isTeacherOfGroup } from '@/utils/attendanceRules';
+import { teacherCourseIds } from '@/lib/teacherSubjects';
+import {
+  ALL_BRANCHES,
+  groupBranchId,
+  branchForNewRecords,
+  canAccessBranch,
+  ensureUserInBranch,
+  getActiveBranchId,
+  scopeGroups,
+} from '@/lib/branches';
 
 const isPlaceholder = !import.meta.env.VITE_SUPABASE_URL || import.meta.env.VITE_SUPABASE_URL.includes('placeholder');
 
+/* ------------------------------------------------------------------------------------------ */
+/* Who may change a group                                                                     */
+/* ------------------------------------------------------------------------------------------ */
+
+function currentActor() {
+  try {
+    return useAuthStore.getState().profile || null;
+  } catch {
+    return null;
+  }
+}
+
+const roleOf = (user) => String(user?.role || '').toLowerCase();
+const isTeacherRole = (user) => ['teacher', 'mentor'].includes(roleOf(user));
+
 /**
- * Get all groups with filters
+ * Refuses group changes the signed-in user may not make: students change nothing, teachers
+ * only their own groups, and staff only groups in branches open to them. Without a signed-in
+ * user (scripts, tests) nothing is checked.
+ */
+function assertCanManageGroup(group) {
+  const actor = currentActor();
+  if (!actor || !group) return;
+  if (roleOf(actor) === 'student') throw new Error("O‘quvchi guruhlarni o‘zgartira olmaydi.");
+  if (isTeacherRole(actor) && !isTeacherOfGroup(group, actor)) {
+    throw new Error('Siz faqat o‘zingizning guruhlaringizni boshqara olasiz.');
+  }
+  if (!canAccessBranch(actor, groupBranchId(group))) {
+    throw new Error('Bu guruh sizga ochiq bo‘lmagan filialda.');
+  }
+}
+
+/**
+ * Get all groups with filters. `branchId` defaults to the branch the user is working in;
+ * pass ALL_BRANCHES to list every branch.
  */
 export async function getGroups({
+  branchId = getActiveBranchId(),
   search = '',
   courseId = 'all',
   teacherId = 'all',
@@ -130,8 +176,8 @@ export async function getGroups({
     }
   }
 
-  // Local fallback
-  let list = localStore.getGroups();
+  // Local fallback: only groups of the branch the user is working in.
+  let list = branchId === ALL_BRANCHES ? localStore.getGroups() : scopeGroups(localStore.getGroups(), branchId);
 
   if (status && status !== 'all') {
     list = list.filter((g) => g.status === status);
@@ -331,7 +377,24 @@ export async function createGroup({
   schedule,
   studentIds,
   student_ids,
+  teacher_name,
+  branch_id,
+  branchId,
 }) {
+  const actor = currentActor();
+  if (actor && roleOf(actor) === 'student') throw new Error("O‘quvchi guruh ocha olmaydi.");
+  // A teacher always opens the group for themself, and only in their own subject.
+  if (actor && isTeacherRole(actor)) {
+    teacherId = actor.id;
+    if (courseId && !teacherCourseIds(actor).has(courseId)) {
+      throw new Error('Siz faqat o‘z faningiz bo‘yicha guruh ocha olasiz.');
+    }
+  }
+  const targetBranchId = branch_id || branchId || branchForNewRecords();
+  if (actor && !canAccessBranch(actor, targetBranchId)) {
+    throw new Error('Bu filialda guruh ochishga ruxsatingiz yo‘q.');
+  }
+
   const allCourses = localStore.getCourses();
   const allUsers = localStore.getUsers();
   const course = allCourses.find((c) => c.id === courseId);
@@ -400,9 +463,10 @@ export async function createGroup({
   const created = localStore.saveGroup({
     name,
     course_id: courseId,
-    course_name: course?.name || 'Standard Course',
+    course_name: course?.name || '',
     teacher_id: teacherId,
-    teacher_name: teacher?.fullName || 'Assigned Teacher',
+    teacher_name: teacher?.fullName || teacher_name || '',
+    branch_id: targetBranchId,
     room: room || '',
     capacity: Number(capacity) || 20,
     status: status || 'active',
@@ -414,6 +478,9 @@ export async function createGroup({
     image_url: groupAvatar,
     schedule: schedule || undefined,
   });
+
+  // The teacher now works in this branch too, so the group shows up in their branch list.
+  if (teacherId) ensureUserInBranch(teacherId, targetBranchId);
 
   if (days && days.length > 0 && startTime && endTime) {
     localStore.saveGroupSchedule({
@@ -447,6 +514,19 @@ export async function createGroup({
  * Update an existing group
  */
 export async function updateGroup(id, payload) {
+  const existing = localStore.getGroups().find((g) => g.id === id);
+  assertCanManageGroup(existing);
+  const actor = currentActor();
+  if (actor && isTeacherRole(actor)) {
+    // A teacher cannot hand their group to someone else or move it to another branch.
+    payload = { ...payload };
+    ['teacherId', 'teacher_id', 'teacher_name', 'teacherName', 'branch_id', 'branchId'].forEach((k) => delete payload[k]);
+  }
+  const nextBranchId = payload.branch_id || payload.branchId;
+  if (nextBranchId && actor && !canAccessBranch(actor, nextBranchId)) {
+    throw new Error('Bu filialga guruh o‘tkazishga ruxsatingiz yo‘q.');
+  }
+
   if (payload.days && payload.days.length > 0 && payload.startTime && payload.endTime) {
     localStore.saveGroupSchedule({
       groupId: id,
@@ -476,6 +556,8 @@ export async function updateGroup(id, payload) {
   }
 
   const updated = localStore.saveGroup({ id, ...payload });
+  const teacherOfUpdated = updated.teacher_id || updated.teacherId;
+  if (teacherOfUpdated) ensureUserInBranch(teacherOfUpdated, groupBranchId(updated));
   try {
     if (typeof window !== 'undefined') {
       window.dispatchEvent(
@@ -593,8 +675,11 @@ function emitSync(detail) {
 export async function enrollStudent(groupId, studentId, options = {}) {
   const groups = localStore.getGroups();
   const target = groups.find((g) => g.id === groupId);
+  assertCanManageGroup(target);
   if (target?.status === 'archived') throw new Error("Arxivlangan guruhga o'quvchi qo'shib bo'lmaydi");
   if (target) setGroupRoster(target, studentId, true);
+  // Studying in a group of a branch makes the student a member of that branch.
+  if (target) ensureUserInBranch(studentId, groupBranchId(target));
 
   const allUsers = localStore.getUsers ? localStore.getUsers() : [];
   const targetUser = allUsers.find((u) => sameStudent(u.id, studentId));
@@ -703,6 +788,7 @@ export async function updateStudentDiscount(groupId, studentId, discountData) {
 export async function removeStudent(groupId, studentId) {
   const groups = localStore.getGroups();
   const target = groups.find((g) => g.id === groupId);
+  assertCanManageGroup(target);
   if (target) setGroupRoster(target, studentId, false);
 
   try {
@@ -741,9 +827,12 @@ export async function transferStudent(fromGroupId, toGroupId, studentId) {
   const toGroup = groups.find((g) => g.id === toGroupId);
   if (!toGroup) throw new Error('Yangi guruh topilmadi');
   if (toGroup.status === 'archived') throw new Error("Arxivlangan guruhga o'tkazib bo'lmaydi");
+  assertCanManageGroup(fromGroup);
+  assertCanManageGroup(toGroup);
 
   if (fromGroup) setGroupRoster(fromGroup, studentId, false);
   setGroupRoster(toGroup, studentId, true);
+  ensureUserInBranch(studentId, groupBranchId(toGroup));
 
   const allUsers = localStore.getUsers ? localStore.getUsers() : [];
   const targetUser = allUsers.find((u) => sameStudent(u.id, studentId));
@@ -1062,6 +1151,11 @@ export async function splitGroup({
  * Delete a group
  */
 export async function deleteGroup(id) {
+  const actor = currentActor();
+  if (actor && (roleOf(actor) === 'student' || isTeacherRole(actor))) {
+    throw new Error('Guruhni faqat rahbar yoki administrator o‘chira oladi.');
+  }
+  assertCanManageGroup(localStore.getGroups().find((g) => g.id === id));
   localStore.deleteGroup(id);
   return { success: true };
 }

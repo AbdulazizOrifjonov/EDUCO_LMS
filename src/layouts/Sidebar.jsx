@@ -23,6 +23,8 @@ import { uploadAvatar } from '@/services/settingsService';
 import ImageCropperModal from '@/components/ui/ImageCropperModal';
 import { localStore } from '@/lib/localStore';
 import { isMentorUser, getRoleLabel } from '@/components/ui/RoleBadge';
+import BranchSwitcher from '@/components/BranchSwitcher';
+import EducoFestiveLogo from '@/components/EducoFestiveLogo';
 
 /* Navigation is grouped into sections by the route segment that follows the role prefix. */
 const SECTION_BY_SEGMENT = {
@@ -38,6 +40,7 @@ const SECTION_BY_SEGMENT = {
   materials: 'academic',
   grades: 'academic',
   users: 'people',
+  branches: 'people',
   students: 'people',
   teachers: 'people',
   passwords: 'people',
@@ -377,10 +380,10 @@ export default function Sidebar({
         onClick={onCloseMobile}
         title={isCompact ? label : undefined}
         aria-current={isActiveRoute ? 'page' : undefined}
-        className={`${itemBase} ${itemState(isActiveRoute)} ${isCompact ? 'h-10 justify-center px-0' : 'h-10 gap-3 px-3'}`}
+        className={`${itemBase} ${itemState(isActiveRoute)} ${isCompact ? 'h-9 justify-center px-0' : 'min-h-[31px] py-1 gap-2 px-2.5 text-[12.5px] leading-snug'}`}
       >
-        <Icon className="h-[18px] w-[18px] shrink-0" strokeWidth={isActiveRoute ? 2.2 : 1.9} />
-        {!isCompact && <span className="flex-1 truncate">{label}</span>}
+        <Icon className="h-[17px] w-[17px] shrink-0" strokeWidth={isActiveRoute ? 2.2 : 1.9} />
+        {!isCompact && <span className="flex-1 min-w-0 break-words">{label}</span>}
         {badgeCount !== undefined && badgeCount !== null && badgeCount > 0 && (
           <span
             className={`flex items-center justify-center rounded-full font-semibold tabular-nums ${
@@ -413,7 +416,7 @@ export default function Sidebar({
         aria-label="Sidebar"
         className={`fixed bottom-0 top-0 z-50 flex w-72 max-w-[85vw] flex-col bg-[#0F2242] text-white transition-[transform,width] duration-300 ease-out-expo dark:border-white/[0.06] dark:bg-[#0A1120] ${
           isRtl ? 'right-0 dark:border-l' : 'left-0 dark:border-r'
-        } ${collapsed ? 'lg:w-20' : 'lg:w-64'} ${mobileOpen ? 'shadow-2xl' : ''} ${
+        } ${collapsed ? 'lg:w-20' : 'lg:w-[288px]'} ${mobileOpen ? 'shadow-2xl' : ''} ${
           mobileOpen ? 'translate-x-0' : isRtl ? 'translate-x-full lg:translate-x-0' : '-translate-x-full lg:translate-x-0'
         }`}
       >
@@ -441,7 +444,7 @@ export default function Sidebar({
                 onClick={onCloseMobile}
                 title="EDUCO LMS"
               >
-                <img src="/educo-logo-white.png" alt="EDUCO" className="h-8 w-auto object-contain" />
+                <EducoFestiveLogo variant="white" imgClassName="h-8 w-auto object-contain" />
                 <span className="mt-2 rounded border border-white/15 px-1 py-px text-[9.5px] font-semibold uppercase tracking-[0.12em] text-white/70">
                   LMS
                 </span>
@@ -469,19 +472,24 @@ export default function Sidebar({
           )}
         </div>
 
+        {/* Branch (filial) the user is working in */}
+        <div className={`shrink-0 pt-1.5 ${isCompact ? 'px-2' : 'px-2.5'}`}>
+          <BranchSwitcher compact={isCompact} role={userRole} onNavigate={onCloseMobile} />
+        </div>
+
         {/* Navigation */}
         <nav
           ref={navRef}
           onScroll={handleNavScroll}
           data-preserve-scroll="true"
-          className="sidebar-scroll flex-1 overflow-y-auto overflow-x-hidden px-3 pb-4 pt-2"
+          className="sidebar-scroll flex-1 overflow-y-auto overflow-x-hidden px-2.5 pb-1.5 pt-1"
         >
           {sections.map((section, sIdx) => (
-            <div key={section.key} className={sIdx === 0 ? '' : 'mt-4'}>
+            <div key={section.key} className={sIdx === 0 ? '' : 'mt-2'}>
               {isCompact ? (
-                sIdx > 0 && <div className="mx-auto mb-3 h-px w-8 bg-white/10" aria-hidden="true" />
+                sIdx > 0 && <div className="mx-auto mb-2 h-px w-8 bg-white/10" aria-hidden="true" />
               ) : (
-                <p className="mb-1.5 px-3 pt-2 text-[10.5px] font-semibold uppercase tracking-[0.09em] text-white/35">
+                <p className="mb-0.5 px-2.5 pt-0.5 text-[10px] font-semibold uppercase tracking-[0.09em] text-white/35">
                   {t(`nav.sections.${section.key}`, SECTION_FALLBACK[section.key] || section.key)}
                 </p>
               )}
@@ -491,7 +499,7 @@ export default function Sidebar({
         </nav>
 
         {/* Footer */}
-        <div className="shrink-0 space-y-2 border-t border-white/[0.07] p-3">
+        <div className="shrink-0 space-y-1 border-t border-white/[0.07] p-2">
           {/* Language & theme — the header hides these below the `sm` breakpoint */}
           <div className={`flex items-center gap-1 sm:hidden ${isCompact ? 'flex-col' : 'justify-between'}`}>
             <div className="relative" ref={langRef}>
@@ -554,8 +562,8 @@ export default function Sidebar({
             rel="noopener noreferrer"
             onClick={onCloseMobile}
             title={t('nav.website', 'Veb-sayt')}
-            className={`group flex h-9 items-center rounded-lg text-[13px] font-medium text-white/65 transition-colors hover:bg-white/[0.06] hover:text-white ${
-              isCompact ? 'justify-center' : 'gap-3 px-3'
+            className={`group flex h-7 items-center rounded-lg text-[13px] font-medium text-white/65 transition-colors hover:bg-white/[0.06] hover:text-white ${
+              isCompact ? 'justify-center' : 'gap-2.5 px-2.5'
             }`}
           >
             <Globe className="h-4 w-4 shrink-0" />
@@ -570,7 +578,7 @@ export default function Sidebar({
           {/* User card */}
           <div
             className={`flex items-center rounded-xl bg-white/[0.05] ring-1 ring-inset ring-white/[0.06] ${
-              isCompact ? 'flex-col gap-1 p-1.5' : 'gap-2.5 p-2'
+              isCompact ? 'flex-col gap-1 p-1.5' : 'gap-2 p-1.5'
             }`}
           >
             <label
@@ -607,7 +615,7 @@ export default function Sidebar({
                 className="min-w-0 flex-1 text-start"
                 title={t('common.profile', 'Profil')}
               >
-                <p className="truncate text-[13px] font-semibold leading-tight text-white">{displayName}</p>
+                <p className="text-[12.5px] font-semibold leading-tight text-white line-clamp-2 break-words">{displayName}</p>
                 <p className="mt-0.5 flex items-center gap-1.5 text-[11px] text-white/55">
                   <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${isUserMentor ? 'bg-amber-400' : 'bg-emerald-400'}`} />
                   <span className="truncate uppercase tracking-wide">{roleBadgeText}</span>

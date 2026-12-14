@@ -24,14 +24,18 @@ import {
   AlertCircle,
   X,
   Filter,
+  TrendingUp,
+  Star,
 } from 'lucide-react';
 import useAuth from '@/hooks/useAuth';
 import Card from '@/components/ui/Card';
+import StatCard from '@/components/ui/StatCard';
 import Button from '@/components/ui/Button';
 import Badge from '@/components/ui/Badge';
 import Table from '@/components/ui/Table';
 import Modal from '@/components/ui/Modal';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
+import { formatDate } from '@/utils/dateLocale';
 import { toast } from '@/components/ui/Toast';
 import { useTwoStepConfirm } from '@/context/ConfirmContext';
 import GradeForm from './GradeForm';
@@ -118,7 +122,7 @@ const QUICK_FEEDBACK_PRESETS = [
 ];
 
 export default function GradesPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { profile } = useAuth();
   const { confirmDelete } = useTwoStepConfirm();
   const isStudent = profile?.role === ROLES.STUDENT;
@@ -674,40 +678,84 @@ export default function GradesPage() {
     );
   };
 
+  // Student academic summary stats
+  const studentStats = useMemo(() => {
+    if (!isStudent || !grades.length) {
+      return { total: 0, average: '0.0', highest: 0, excellentRate: 0 };
+    }
+    const values = grades.map((g) => Number(g.grade_value) || 0).filter((v) => v > 0);
+    const total = grades.length;
+    const sum = values.reduce((acc, v) => acc + v, 0);
+    const average = values.length ? (sum / values.length).toFixed(1) : '0.0';
+    const highest = values.length ? Math.max(...values) : 0;
+    const excellentCount = values.filter((v) => v >= 5).length;
+    const excellentRate = values.length ? Math.round((excellentCount / values.length) * 100) : 0;
+    return { total, average, highest, excellentRate };
+  }, [isStudent, grades]);
+
   // Student view columns (read-only)
   const studentColumns = [
     {
       header: t('schedule.lesson', 'Mavzu / Dars'),
       key: 'lesson',
       render: (row) => (
-        <div>
-          <p className="font-semibold text-sm text-gray-900 dark:text-gray-100">
-            {row.lessons?.title || 'Dars mashg‘uloti'}
-          </p>
-          <p className="text-xs text-gray-500">{row.lessons?.groups?.name}</p>
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-[#123D78] dark:text-blue-400 flex items-center justify-center shrink-0 border border-blue-100 dark:border-blue-900/60">
+            <BookOpen className="w-4 h-4" />
+          </div>
+          <div className="min-w-0">
+            <p className="font-semibold text-sm text-gray-900 dark:text-gray-100 truncate">
+              {row.lessons?.title || 'Dars mashg‘uloti'}
+            </p>
+            {row.lessons?.groups?.name && (
+              <p className="text-xs text-gray-500 dark:text-gray-400 truncate mt-0.5">
+                {row.lessons.groups.name}
+              </p>
+            )}
+          </div>
         </div>
       ),
     },
     {
       header: t('grades.grade', 'Baho (1 - 5)'),
       key: 'grade_value',
-      render: (row) => renderGradeBadge(row.grade_value),
+      render: (row) => {
+        const val = Math.max(0, Math.min(5, Number(row.grade_value) || 0));
+        return (
+          <div className="flex items-center gap-3">
+            {renderGradeBadge(row.grade_value)}
+            <div className="hidden lg:block w-20 h-1.5 rounded-full bg-gray-100 dark:bg-gray-800 overflow-hidden">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-[#123D78] to-emerald-500 transition-all duration-500"
+                style={{ width: `${(val / 5) * 100}%` }}
+              />
+            </div>
+          </div>
+        );
+      },
     },
     {
       header: t('grades.feedback', 'Ustoz izohi'),
       key: 'feedback',
-      render: (row) => (
-        <span className="text-xs text-gray-600 dark:text-gray-300 italic">
-          {row.feedback || t('grades.noFeedback', 'Izoh qoldirilmagan')}
-        </span>
-      ),
+      render: (row) =>
+        row.feedback ? (
+          <span className="inline-flex items-center gap-1.5 text-xs text-gray-700 dark:text-gray-200 bg-gray-50 dark:bg-gray-800/80 px-2.5 py-1 rounded-lg border border-gray-200/70 dark:border-gray-700/70">
+            <MessageSquare className="w-3.5 h-3.5 text-blue-500 shrink-0" />
+            <span>{row.feedback}</span>
+          </span>
+        ) : (
+          <span className="text-xs text-gray-400 dark:text-gray-500 italic">
+            {t('grades.noFeedback', 'Izoh qoldirilmagan')}
+          </span>
+        ),
     },
     {
       header: t('common.date', 'Sana'),
       key: 'created_at',
       render: (row) => (
-        <span className="text-xs text-gray-500">
-          {row.created_at ? new Date(row.created_at).toLocaleDateString() : '—'}
+        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-gray-600 dark:text-gray-400 tabular-nums whitespace-nowrap">
+          <Calendar className="w-3.5 h-3.5 text-gray-400 shrink-0" />
+          {row.created_at ? formatDate(i18n.language, row.created_at) : '—'}
         </span>
       ),
     },
@@ -716,43 +764,117 @@ export default function GradesPage() {
   const activeGroup = groups.find((g) => g.id === selectedGroupId) || groups[0];
 
   return (
-    <div className="space-y-6 animate-fade-in pb-24">
+    <div className={`space-y-6 ${isStudent ? 'animate-slide-up-soft pb-8' : 'animate-fade-in pb-24'}`}>
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-gray-100 flex items-center gap-2">
-            <Award className="w-5 h-5 sm:w-6 sm:h-6 text-brand-navy dark:text-blue-400 shrink-0" />
-            <span>{t('nav.grades', 'O‘quvchilar baholari')}</span>
-          </h1>
-          <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 mt-0.5">
-            {isStudent
-              ? t('grades.studentSubtitle', 'O‘zingizning baholaringiz va ustozlar fikrlarini ko‘ring')
-              : 'Darsda qatnashgan o‘quvchilarni baholang va oxirida umumiy yakunlang'}
-          </p>
-        </div>
+      {isStudent ? (
+        <>
+          {/* Rich Student Academic Hero Banner */}
+          <div className="bg-gradient-to-br from-[#0F2C59] via-[#174182] to-[#2563EB] dark:from-[#0E1E3A] dark:via-[#163260] dark:to-[#1D4ED8] rounded-2xl sm:rounded-3xl p-5 sm:p-7 text-white shadow-lg relative overflow-hidden">
+            <div className="absolute right-4 top-2 w-40 h-40 bg-white/10 rounded-full blur-2xl pointer-events-none" />
+            <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+              <div className="space-y-2 min-w-0">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md text-xs font-semibold text-white/95 border border-white/20">
+                  <Sparkles className="w-3.5 h-3.5 shrink-0" />
+                  <span>Akademik natijalar</span>
+                </div>
+                <h1 className="text-xl sm:text-2xl lg:text-3xl font-black tracking-tight flex items-center gap-2.5">
+                  <Award className="w-6 h-6 sm:w-7 sm:h-7 text-amber-300 shrink-0" />
+                  <span>{t('nav.grades', 'Baholar')}</span>
+                </h1>
+                <p className="text-xs sm:text-sm text-blue-100 max-w-xl">
+                  {t('grades.studentSubtitle', 'O‘zingizning baholaringiz va ustozlar fikrlarini ko‘ring')}
+                </p>
+              </div>
 
-        {/* Top Complete Grading Shortcut */}
-        {!isStudent && displayedStudents.length > 0 && (
-          <div className="flex items-center gap-2">
-            <Button
-              variant="primary"
-              size="md"
-              icon={bulkSaving ? LoadingSpinner : CheckCircle2}
-              onClick={handleCompleteAndSaveAll}
-              disabled={bulkSaving || loading || gradedCount === 0}
-              className="text-xs sm:text-sm font-black shadow-md bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-700 text-white rounded-xl py-2.5 px-4"
-            >
-              {bulkSaving ? (
-                <span>Saqlanmoqda...</span>
-              ) : (
-                <span>
-                  Baholashni yakunlash ({gradedCount}/{displayedStudents.length})
-                </span>
-              )}
-            </Button>
+              <div className="flex items-center gap-3.5 bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-3.5 sm:p-4 shrink-0">
+                <div className="min-w-[4.5rem] h-12 sm:h-14 px-3 rounded-xl sm:rounded-2xl bg-white/15 border border-white/20 flex items-center justify-center font-black text-lg sm:text-xl text-amber-300 shrink-0 shadow-inner tabular-nums">
+                  {studentStats.average}
+                </div>
+                <div className="min-w-0">
+                  <span className="text-[11px] sm:text-xs text-blue-200 block uppercase font-bold tracking-wider">
+                    O‘rtacha ball
+                  </span>
+                  <span className="text-xs sm:text-sm font-bold text-white block mt-0.5">
+                    {studentStats.total > 0
+                      ? `${studentStats.total} ta baho asosida (5.0 dan)`
+                      : 'Baholar kutilmoqda'}
+                  </span>
+                </div>
+              </div>
+            </div>
           </div>
-        )}
-      </div>
+
+          {/* Student KPI Summary Grid */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <StatCard
+              title="Jami baholar"
+              value={studentStats.total}
+              subtitle="Qayd etilgan natijalar"
+              icon={Award}
+              color="navy"
+              loading={loading}
+            />
+            <StatCard
+              title="O‘rtacha ball"
+              value={`${studentStats.average} / 5`}
+              subtitle="Umumiy o‘zlashtirish"
+              icon={TrendingUp}
+              color="blue"
+              loading={loading}
+            />
+            <StatCard
+              title="Eng yuqori ball"
+              value={studentStats.highest ? `${studentStats.highest} / 5` : '—'}
+              subtitle="Maksimal ko‘rsatkich"
+              icon={Star}
+              color="amber"
+              loading={loading}
+            />
+            <StatCard
+              title="A’lo natijalar"
+              value={`${studentStats.excellentRate}%`}
+              subtitle="5 balli baholar ulushi"
+              icon={CheckCircle2}
+              color="green"
+              loading={loading}
+            />
+          </div>
+        </>
+      ) : (
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-gray-100 flex items-center gap-2">
+              <Award className="w-5 h-5 sm:w-6 sm:h-6 text-brand-navy dark:text-blue-400 shrink-0" />
+              <span>{t('nav.grades', 'O‘quvchilar baholari')}</span>
+            </h1>
+            <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 mt-0.5">
+              Darsda qatnashgan o‘quvchilarni baholang va oxirida umumiy yakunlang
+            </p>
+          </div>
+
+          {/* Top Complete Grading Shortcut */}
+          {displayedStudents.length > 0 && (
+            <div className="flex items-center gap-2">
+              <Button
+                variant="primary"
+                size="md"
+                icon={bulkSaving ? LoadingSpinner : CheckCircle2}
+                onClick={handleCompleteAndSaveAll}
+                disabled={bulkSaving || loading || gradedCount === 0}
+                className="text-xs sm:text-sm font-black shadow-md bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-700 text-white rounded-xl py-2.5 px-4"
+              >
+                {bulkSaving ? (
+                  <span>Saqlanmoqda...</span>
+                ) : (
+                  <span>
+                    Baholashni yakunlash ({gradedCount}/{displayedStudents.length})
+                  </span>
+                )}
+              </Button>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Confirmation Banner when redirected from Attendance */}
       {!isStudent && showFromAttendanceBanner && (() => {
@@ -926,7 +1048,16 @@ export default function GradesPage() {
 
       {/* Student View (Read-Only) */}
       {isStudent ? (
-        <Card noPadding>
+        <Card
+          noPadding
+          title="Baholar jurnali"
+          subtitle="Barcha dars mashg‘ulotlari bo‘yicha ballar va ustoz izohlari"
+          headerAction={
+            <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200/70 dark:border-blue-800/70 tabular-nums">
+              {grades.length} ta yozuv
+            </span>
+          }
+        >
           {/* Desktop Student Table */}
           <div className="hidden md:block">
             <Table
@@ -945,36 +1076,54 @@ export default function GradesPage() {
                 <p className="text-xs text-gray-400 mt-2">{t('common.loading', 'Yuklanmoqda...')}</p>
               </div>
             ) : grades.length === 0 ? (
-              <div className="py-12 text-center text-gray-500">
+              <div className="py-12 px-4 text-center text-gray-500">
                 <Award className="w-10 h-10 mx-auto mb-2 text-gray-400" />
                 <p className="text-sm font-semibold">{t('grades.noStudentGrades', 'Hali hech qanday baho mavjud emas.')}</p>
               </div>
             ) : (
-              <div className="p-3 space-y-3">
-                {grades.map((g) => (
-                  <div
-                    key={g.id}
-                    className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-surface-dark-secondary p-4 shadow-sm space-y-2.5"
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <p className="font-bold text-sm text-gray-900 dark:text-gray-100">
-                          {g.lessons?.title || 'Dars mashg‘uloti'}
-                        </p>
-                        <p className="text-xs text-gray-500">{g.lessons?.groups?.name}</p>
+              <div className="p-3 sm:p-4 space-y-3">
+                {grades.map((g) => {
+                  const val = Math.max(0, Math.min(5, Number(g.grade_value) || 0));
+                  return (
+                    <div
+                      key={g.id}
+                      className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-4 shadow-xs space-y-3"
+                    >
+                      <div className="flex items-start justify-between gap-2.5">
+                        <div className="min-w-0">
+                          <p className="font-bold text-sm text-gray-900 dark:text-gray-100 break-words">
+                            {g.lessons?.title || 'Dars mashg‘uloti'}
+                          </p>
+                          {g.lessons?.groups?.name && (
+                            <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                              {g.lessons.groups.name}
+                            </p>
+                          )}
+                        </div>
+                        <div className="shrink-0">{renderGradeBadge(g.grade_value)}</div>
                       </div>
-                      <div className="shrink-0">{renderGradeBadge(g.grade_value)}</div>
+
+                      <div className="w-full h-1.5 rounded-full bg-gray-100 dark:bg-gray-800 overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-gradient-to-r from-[#123D78] to-emerald-500"
+                          style={{ width: `${(val / 5) * 100}%` }}
+                        />
+                      </div>
+
+                      {g.feedback && (
+                        <p className="text-xs text-gray-600 dark:text-gray-300 italic bg-gray-50 dark:bg-gray-800/70 p-2.5 rounded-xl border border-gray-100 dark:border-gray-800 flex items-start gap-2">
+                          <MessageSquare className="w-3.5 h-3.5 text-blue-500 shrink-0 mt-0.5" />
+                          <span>"{g.feedback}"</span>
+                        </p>
+                      )}
+
+                      <div className="flex items-center gap-1.5 text-[11px] font-medium text-gray-500 dark:text-gray-400 tabular-nums">
+                        <Calendar className="w-3.5 h-3.5 text-gray-400 shrink-0" />
+                        <span>{g.created_at ? formatDate(i18n.language, g.created_at) : '—'}</span>
+                      </div>
                     </div>
-                    {g.feedback && (
-                      <p className="text-xs text-gray-600 dark:text-gray-300 italic bg-gray-50 dark:bg-surface-dark-tertiary p-2.5 rounded-xl border border-gray-100 dark:border-gray-800">
-                        "{g.feedback}"
-                      </p>
-                    )}
-                    <p className="text-[11px] text-gray-400">
-                      📅 {g.created_at ? new Date(g.created_at).toLocaleDateString() : '—'}
-                    </p>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>

@@ -193,6 +193,7 @@ export default function LessonForm({
         groupId: selectedGroup,
         teacherId: group?.teacher_id || group?.teacherId,
         room: selectedRoom || group?.room,
+        branchId: group?.branch_id,
         days: targetDays,
         startTime: selectedStart,
         endTime: selectedEnd,

@@ -6,6 +6,7 @@ import ProtectedRoute from '@/components/ProtectedRoute';
 import ToastContainer from '@/components/ui/Toast';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import ScrollToTop from '@/components/ScrollToTop';
+import NewYearSnowfall from '@/components/NewYearSnowfall';
 import { ROLES } from '@/lib/constants';
 import { TwoStepConfirmProvider } from '@/context/ConfirmContext';
 
@@ -28,6 +29,7 @@ const AdminDashboard = React.lazy(() => import('@/pages/admin/AdminDashboard'));
 const TeacherDashboard = React.lazy(() => import('@/pages/teacher/TeacherDashboard'));
 const StudentDashboard = React.lazy(() => import('@/pages/student/StudentDashboard'));
 const UserManagement = React.lazy(() => import('@/pages/shared/UserManagement'));
+const BranchManagement = React.lazy(() => import('@/pages/shared/BranchManagement'));
 const CourseManagement = React.lazy(() => import('@/pages/shared/CourseManagement'));
 const GroupManagement = React.lazy(() => import('@/pages/shared/GroupManagement'));
 const AttendancePage = React.lazy(() => import('@/pages/shared/AttendancePage'));
@@ -160,6 +162,7 @@ export default function App() {
             <Route index element={<Navigate to="dashboard" replace />} />
             <Route path="dashboard" element={<OwnerDashboard />} />
             <Route path="users" element={<UserManagement />} />
+            <Route path="branches" element={<BranchManagement />} />
             <Route path="teachers" element={<UserManagement />} />
             <Route path="students" element={<UserManagement />} />
             <Route path="users/create" element={<UserCreatePage />} />
@@ -216,6 +219,7 @@ export default function App() {
             <Route index element={<Navigate to="dashboard" replace />} />
             <Route path="dashboard" element={<AdminDashboard />} />
             <Route path="users" element={<UserManagement />} />
+            <Route path="branches" element={<BranchManagement />} />
             <Route path="teachers" element={<UserManagement />} />
             <Route path="students" element={<UserManagement />} />
             <Route path="users/create" element={<UserCreatePage />} />
@@ -375,6 +379,9 @@ export default function App() {
 
       {/* Global Toast Notifications Container */}
       <ToastContainer />
+
+      {/* Festive New Year Snowfall Overlay */}
+      <NewYearSnowfall />
     </TwoStepConfirmProvider>
   );
 }

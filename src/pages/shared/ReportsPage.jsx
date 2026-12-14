@@ -15,7 +15,8 @@ import {
   FileSpreadsheet,
   GraduationCap,
 } from 'lucide-react';
-import { supabase } from '@/lib/supabase';
+import { localStore } from '@/lib/localStore';
+import { scopeGroups, scopeUsers } from '@/lib/branches';
 import { Button, Card, Badge, Input, Select, EmptyState, LoadingSpinner, DatePicker } from '@/components/ui';
 import {
   generateAttendanceReport,
@@ -49,25 +50,43 @@ export default function ReportsPage() {
   const [loading, setLoading] = useState(false);
   const [hasGenerated, setHasGenerated] = useState(false);
 
-  // Load dropdown lists on mount
+  // Load branch-scoped dropdown lists and refresh on branch/data sync
   useEffect(() => {
-    async function loadFilterOptions() {
-      try {
-        const [groupsRes, teachersRes, studentsRes] = await Promise.all([
-          supabase.from('groups').select('id, name').order('name'),
-          supabase.from('profiles').select('id, full_name, email').in('role', ['teacher', 'admin']).order('full_name'),
-          supabase.from('profiles').select('id, full_name, email').eq('role', 'student').order('full_name'),
-        ]);
+    function loadFilterOptions() {
+      const scopedGroups = scopeGroups(localStore.getGroups ? localStore.getGroups() : []);
+      const scopedUsers = scopeUsers(localStore.getUsers ? localStore.getUsers() : []);
+      const nameOf = (u) => u.fullName || u.full_name || `${u.first_name || ''} ${u.last_name || ''}`.trim() || u.username;
 
-        if (groupsRes.data) setGroups(groupsRes.data);
-        if (teachersRes.data) setTeachers(teachersRes.data);
-        if (studentsRes.data) setStudents(studentsRes.data);
-      } catch (err) {
-        console.error('Error fetching filter options:', err);
-      }
+      setGroups(scopedGroups.map((g) => ({ id: g.id, name: g.name })).sort((a, b) => a.name.localeCompare(b.name)));
+      setTeachers(
+        scopedUsers
+          .filter((u) => u.role === 'teacher' || u.role === 'mentor')
+          .map((u) => ({ id: u.id, full_name: nameOf(u), email: u.email }))
+          .sort((a, b) => a.full_name.localeCompare(b.full_name))
+      );
+      setStudents(
+        scopedUsers
+          .filter((u) => u.role === 'student')
+          .map((u) => ({ id: u.id, full_name: nameOf(u), email: u.email }))
+          .sort((a, b) => a.full_name.localeCompare(b.full_name))
+      );
     }
 
     loadFilterOptions();
+    const handleBranch = () => {
+      setSelectedGroupId('ALL');
+      setSelectedTeacherId('ALL');
+      setSelectedStudentId('ALL');
+      setReportData([]);
+      setHasGenerated(false);
+      loadFilterOptions();
+    };
+    window.addEventListener('educo-data-sync', loadFilterOptions);
+    window.addEventListener('educo-branch-change', handleBranch);
+    return () => {
+      window.removeEventListener('educo-data-sync', loadFilterOptions);
+      window.removeEventListener('educo-branch-change', handleBranch);
+    };
   }, []);
 
   // Generate Report
@@ -475,7 +494,7 @@ export default function ReportsPage() {
                         <td className="px-6 py-4 font-medium">{row.attendanceRate}</td>
                         <td className="px-6 py-4 font-bold text-brand-navy dark:text-blue-400">{row.averageGrade}</td>
                         <td className="px-6 py-4">
-                          <Badge variant={row.performanceStatus === 'Excellent' ? 'success' : row.performanceStatus === 'Satisfactory' ? 'primary' : 'warning'}>
+                          <Badge variant={row.performanceStatus === 'Excellent' || row.performanceStatus === "A'lo" ? 'success' : row.performanceStatus === 'Satisfactory' || row.performanceStatus === 'Qoniqarli' ? 'primary' : row.performanceStatus === 'Baholanmagan' ? 'secondary' : 'warning'}>
                             {row.performanceStatus}
                           </Badge>
                         </td>

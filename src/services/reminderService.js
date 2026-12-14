@@ -1,15 +1,26 @@
 import { localStore } from '@/lib/localStore';
+import { ALL_BRANCHES, MAIN_BRANCH_ID, branchForNewRecords, getActiveBranchId, scopeGroups } from '@/lib/branches';
 
 /**
  * Service for managing Student Call / Follow-up Reminders
  */
 
+function filterRemindersByBranch(list = [], branchId = getActiveBranchId()) {
+  if (branchId === ALL_BRANCHES) return list;
+  const branchGroupIds = new Set(scopeGroups(localStore.getGroups ? localStore.getGroups() : [], branchId).map((g) => g.id));
+  return list.filter((r) => {
+    if (r.branch_id) return r.branch_id === branchId;
+    if (r.group_id) return branchGroupIds.has(r.group_id);
+    return branchId === MAIN_BRANCH_ID;
+  });
+}
+
 export async function getStudentReminders() {
-  return localStore.getStudentReminders();
+  return filterRemindersByBranch(localStore.getStudentReminders());
 }
 
 export async function getDueReminders() {
-  const list = localStore.getStudentReminders();
+  const list = filterRemindersByBranch(localStore.getStudentReminders());
   const todayStr = new Date().toISOString().split('T')[0];
 
   return list.filter((r) => {
@@ -20,7 +31,10 @@ export async function getDueReminders() {
 }
 
 export async function createStudentReminder(reminderData) {
-  const saved = localStore.saveStudentReminder(reminderData);
+  const saved = localStore.saveStudentReminder({
+    ...reminderData,
+    branch_id: reminderData?.branch_id || branchForNewRecords(),
+  });
   return saved;
 }
 

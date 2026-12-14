@@ -10,6 +10,7 @@ export function TwoStepConfirmProvider({ children }) {
     title: 'O‘chirishni tasdiqlang',
     itemName: '',
     description: 'Ushbu ma‘lumot tizimdan o‘chiriladi.',
+    step2Description: '',
     dangerLevel: 'high',
     confirmButtonText: 'Ha, butunlay o‘chirilsin',
   });
@@ -23,6 +24,7 @@ export function TwoStepConfirmProvider({ children }) {
         title: options.title || 'Ma‘lumotni o‘chirish',
         itemName: options.itemName || options.name || '',
         description: options.description || 'Ushbu ma‘lumot tizimdan butunlay o‘chiriladi.',
+        step2Description: options.step2Description || '',
         dangerLevel: options.dangerLevel || 'high',
         confirmButtonText: options.confirmButtonText || 'Ha, butunlay o‘chirilsin',
       });
@@ -151,8 +153,14 @@ export function TwoStepConfirmProvider({ children }) {
                       Aniq ishonchingiz komilmi?
                     </h3>
                     <div className="p-3.5 rounded-2xl bg-red-50/80 dark:bg-red-950/40 border border-red-200 dark:border-red-800/80 text-xs text-red-900 dark:text-red-200 leading-relaxed text-left">
-                      <strong>DIQQAT:</strong> Ushbu amalni ortga qaytarib bo‘lmaydi! Agar quyidagi qizil tugmani bossangiz, 
-                      {config.itemName ? ` «${config.itemName}»` : ' ushbu ma‘lumot'} tizimdan butunlay o‘chiriladi.
+                      {config.step2Description ? (
+                        config.step2Description
+                      ) : (
+                        <>
+                          <strong>DIQQAT:</strong> Ushbu amalni ortga qaytarib bo‘lmaydi! Agar quyidagi qizil tugmani bossangiz, 
+                          {config.itemName ? ` «${config.itemName}»` : ' ushbu ma‘lumot'} tizimdan butunlay o‘chiriladi.
+                        </>
+                      )}
                     </div>
                   </div>
 

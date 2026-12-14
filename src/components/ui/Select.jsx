@@ -263,9 +263,9 @@ const Select = forwardRef(function Select(
             {label}
             {required && <span className="text-brand-red ml-1">*</span>}
           </span>
-          {parsedOptions.length > 0 && (
+          {parsedOptions.filter((o) => o.value !== 'all' && o.value !== 'ALL').length > 0 && (
             <span className="text-[10px] font-normal text-gray-400 lowercase">
-              ({parsedOptions.length} ta)
+              ({parsedOptions.filter((o) => o.value !== 'all' && o.value !== 'ALL').length} ta)
             </span>
           )}
         </label>

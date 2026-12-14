@@ -130,7 +130,7 @@ export default function StudentGroupPage() {
 
   if (!activeGroup) {
     return (
-      <div className="space-y-6 animate-fade-in p-4 sm:p-6">
+      <div className="space-y-6 animate-slide-up-soft">
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-2xl font-black text-gray-900 dark:text-white flex items-center gap-2">
@@ -170,7 +170,7 @@ export default function StudentGroupPage() {
   const studentGroup = activeGroup;
 
   return (
-    <div className="space-y-6 animate-fade-in p-4 sm:p-6">
+    <div className="space-y-6 animate-slide-up-soft">
       {/* Multi-Group Switcher Tabs (If student is enrolled in 2+ groups) */}
       {enrolledGroups.length > 1 && (
         <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl p-3 sm:p-4 shadow-xs">
@@ -206,27 +206,27 @@ export default function StudentGroupPage() {
       )}
 
       {/* Group Hero Banner */}
-      <div className="bg-gradient-to-r from-[#123D78] via-[#1b4b8a] to-[#2563EB] dark:from-blue-600 dark:via-blue-700 dark:to-blue-700 rounded-3xl p-6 sm:p-8 text-white shadow-lg relative overflow-hidden">
-        <div className="absolute right-0 top-0 -mt-6 -mr-6 w-56 h-56 bg-white/10 rounded-full blur-2xl pointer-events-none" />
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-          <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md text-xs font-semibold text-white/90 border border-white/20">
-              <Sparkles className="w-3.5 h-3.5" />
+      <div className="bg-gradient-to-br from-[#0F2C59] via-[#174182] to-[#2563EB] dark:from-[#0E1E3A] dark:via-[#163260] dark:to-[#1D4ED8] rounded-2xl sm:rounded-3xl p-5 sm:p-7 text-white shadow-lg relative overflow-hidden">
+        <div className="absolute right-4 top-2 w-44 h-44 bg-white/10 rounded-full blur-2xl pointer-events-none" />
+        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+          <div className="space-y-2 min-w-0">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md text-xs font-semibold text-white/95 border border-white/20">
+              <Sparkles className="w-3.5 h-3.5 shrink-0" />
               <span>Faol o‘quv guruhi</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-black tracking-tight">
+            <h1 className="text-xl sm:text-2xl lg:text-3xl font-black tracking-tight break-words">
               {studentGroup.name}
             </h1>
-            <p className="text-sm text-blue-100 dark:text-emerald-100 max-w-xl">
+            <p className="text-xs sm:text-sm text-blue-100 max-w-xl">
               {studentGroup.course_name || 'Kurs mashg‘ulotlari'} • Kod: {studentGroup.code || 'FE24-01'}
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
             <Button
               variant="secondary"
               onClick={() => navigate('/student/chat')}
-              className="bg-white hover:bg-white/90 text-[#123D78] font-bold shadow-md cursor-pointer border-0"
+              className="bg-white hover:bg-white/95 text-[#123D78] font-bold shadow-md cursor-pointer border-0"
               icon={MessageSquare}
             >
               Guruh chati
@@ -243,19 +243,19 @@ export default function StudentGroupPage() {
         </div>
 
         {/* Quick Highlights Bar */}
-        <div className="mt-6 pt-5 border-t border-white/15 grid grid-cols-2 sm:grid-cols-4 gap-4">
-          <div>
+        <div className="mt-5 pt-4 sm:mt-6 sm:pt-5 border-t border-white/15 grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+          <div className="min-w-0">
             <span className="text-[11px] text-blue-200 block uppercase font-medium">Auditoriya</span>
-            <span className="text-sm font-bold flex items-center gap-1.5 mt-0.5">
-              <MapPin className="w-4 h-4 text-sky-300 dark:text-emerald-300" />
-              {studentGroup.room || '101-xona'}
+            <span className="text-xs sm:text-sm font-bold flex items-center gap-1.5 mt-0.5 truncate">
+              <MapPin className="w-4 h-4 text-sky-300 shrink-0" />
+              <span className="truncate">{studentGroup.room || '101-xona'}</span>
             </span>
           </div>
-          <div>
+          <div className="min-w-0">
             <span className="text-[11px] text-blue-200 block uppercase font-medium">Dars vaqti</span>
-            <span className="text-sm font-bold flex items-center gap-1.5 mt-0.5">
-              <Clock className="w-4 h-4 text-amber-300" />
-              {studentGroup.schedule || 'Dush-Chor-Jum, 18:00 - 20:00'}
+            <span className="text-xs sm:text-sm font-bold flex items-center gap-1.5 mt-0.5 truncate">
+              <Clock className="w-4 h-4 text-amber-300 shrink-0" />
+              <span className="truncate">{studentGroup.schedule || 'Dush-Chor-Jum, 18:00 - 20:00'}</span>
             </span>
           </div>
           <div>
@@ -356,7 +356,7 @@ export default function StudentGroupPage() {
                 className="p-3 rounded-2xl bg-gray-50 dark:bg-gray-800/60 hover:bg-blue-50 dark:hover:bg-blue-950/30 border border-gray-200/60 dark:border-gray-700/60 flex items-center justify-between text-left transition-all group cursor-pointer"
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-blue-100 dark:bg-emerald-900/50 text-blue-600 dark:text-blue-300 flex items-center justify-center">
+                  <div className="w-9 h-9 rounded-xl bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-300 flex items-center justify-center">
                     <Award className="w-4 h-4" />
                   </div>
                   <div>
@@ -408,7 +408,7 @@ export default function StudentGroupPage() {
                   Ushbu guruhga biriktirilgan faol o‘quvchilar ({classmates.length} nafar)
                 </p>
               </div>
-              <span className="px-3 py-1 rounded-full bg-blue-50 dark:bg-emerald-950/60 text-blue-700 dark:text-emerald-300 font-bold text-xs border border-blue-200 dark:border-emerald-900/60">
+              <span className="px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 font-bold text-xs border border-blue-200 dark:border-blue-900/60 shrink-0 tabular-nums">
                 {classmates.length} / {studentGroup.capacity || 16} o‘rin
               </span>
             </div>

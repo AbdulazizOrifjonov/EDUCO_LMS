@@ -28,6 +28,7 @@ import LessonForm from './LessonForm';
 import { getGroups } from '@/services/groupService';
 import { getTeachers } from '@/services/userService';
 import { findScheduleConflicts } from '@/utils/scheduleConflict';
+import { scopeSchedules } from '@/lib/branches';
 
 const DAYS = [
   { id: 1, key: 'monday', name: 'Dushanba', short: 'Dush', pattern: 'odd' },
@@ -186,11 +187,15 @@ export default function ScheduleManagement() {
     }
   };
 
+  // Lessons of the active branch (filial). `schedules` keeps every branch, so the lesson form
+  // still sees a teacher's lessons in their other branches when checking for clashes.
+  const branchSchedules = scopeSchedules(schedules);
+
   // Distinct rooms for filtering
-  const distinctRooms = Array.from(new Set(schedules.map((s) => s.room).filter(Boolean)));
+  const distinctRooms = Array.from(new Set(branchSchedules.map((s) => s.room).filter(Boolean)));
 
   // Filtered schedules
-  const filteredSchedules = schedules.filter((s) => {
+  const filteredSchedules = branchSchedules.filter((s) => {
     if (isTeacher) {
       const myId = profile?.id;
       const myNormId = localStore?.normalizeUserId ? localStore.normalizeUserId(myId) : myId;
@@ -241,7 +246,7 @@ export default function ScheduleManagement() {
     filteredSchedules.forEach((a, i) => {
       const others = filteredSchedules.slice(i + 1).filter((b) => b.group_id !== a.group_id);
       findScheduleConflicts(
-        { groupId: a.group_id, teacherId: a.teacher_id, room: a.room, days: [Number(a.day_of_week)], startTime: a.start_time, endTime: a.end_time },
+        { groupId: a.group_id, teacherId: a.teacher_id, room: a.room, branchId: a.branch_id, days: [Number(a.day_of_week)], startTime: a.start_time, endTime: a.end_time },
         others
       ).forEach(({ type, schedule: b }) => {
         const key = [type, ...[a.group_id, b.group_id].sort()].join('|');

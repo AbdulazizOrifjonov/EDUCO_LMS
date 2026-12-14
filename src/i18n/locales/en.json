@@ -134,6 +134,7 @@
     "nav": {
       "dashboard": "Dashboard",
       "users": "Users",
+      "branches": "Branches",
       "passwords": "Passwords",
       "courses": "Courses",
       "groups": "Groups",
@@ -807,7 +808,12 @@
       "selectStudent": "Select a student",
       "paymentAmount": "Payment Amount (UZS)",
       "paymentDate": "Payment Date",
-      "confirmRecord": "Confirm & Record Payment"
+      "confirmRecord": "Confirm & Record Payment",
+      "subjectCourse": "Subject / Course",
+      "subjectQuestion": "Which Subject / Course",
+      "selectSubject": "Select a subject or course",
+      "subjectRequired": "Please select which subject/course this payment is for",
+      "multiSubjectHint": "This student is enrolled in {{count}} subjects — verify which subject this payment applies to"
     },
     "reports": {
       "title": "Reports",

@@ -21,9 +21,10 @@ import {
 import useAuth from '@/hooks/useAuth';
 import { localStore } from '@/lib/localStore';
 import { Button, Card, Badge, Avatar, toast } from '@/components/ui';
+import { formatDate } from '@/utils/dateLocale';
 
 export default function StudentTeacherFeedbackPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { user, profile } = useAuth();
 
   const normalizedUserId = localStore.normalizeUserId(user?.id || profile?.id);
@@ -230,43 +231,51 @@ export default function StudentTeacherFeedbackPage() {
   const currentScoreInfo = getRatingScoreLabel(hoverRating || rating);
 
   return (
-    <div className="max-w-5xl mx-auto space-y-8 pb-16">
+    <div className="space-y-6 sm:space-y-7 pb-8 animate-slide-up-soft">
       {/* 1. Header Banner */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 text-white p-6 sm:p-8 shadow-xl">
-        <div className="absolute right-0 top-0 -mr-16 -mt-16 w-64 h-64 rounded-full bg-white/10 blur-2xl pointer-events-none" />
-        <div className="relative z-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
-          <div className="space-y-2">
+      <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-br from-[#0F2C59] via-[#1E40AF] to-[#4F46E5] dark:from-[#0E1E3A] dark:via-[#1E3A8A] dark:to-[#3730A3] text-white p-5 sm:p-7 shadow-xl">
+        <div className="absolute right-4 top-2 w-44 h-44 rounded-full bg-white/10 blur-2xl pointer-events-none" />
+        <div className="relative z-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
+          <div className="space-y-2 min-w-0">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 text-white text-xs font-semibold backdrop-blur-sm">
-              <Sparkles className="w-3.5 h-3.5 text-yellow-300" />
+              <Sparkles className="w-3.5 h-3.5 text-yellow-300 shrink-0" />
               <span>Taʼlim sifati va talabalar ovozi</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+            <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight">
               O‘qituvchimga Fikr-Mulohaza & Baho
             </h1>
-            <p className="text-white/80 text-sm sm:text-base max-w-2xl leading-relaxed">
+            <p className="text-white/85 text-xs sm:text-sm max-w-2xl leading-relaxed">
               Ustozingiz dars o‘tish sifatini 1 dan 10 gacha baholang, darslarni yanada qiziqarli qilish bo‘yicha takliflaringizni yozib qoldiring. Sizning fikringiz biz uchun juda muhim!
             </p>
           </div>
-          <div className="hidden md:flex flex-col items-center justify-center w-28 h-28 rounded-2xl bg-white/15 backdrop-blur-md border border-white/20 text-center p-2">
-            <HeartHandshake className="w-10 h-10 text-yellow-300 mb-1" />
-            <span className="text-[11px] font-semibold text-white/90">Xolis va ochiq baholash</span>
+          <div className="hidden md:flex flex-col items-center justify-center w-28 h-28 rounded-2xl bg-white/15 backdrop-blur-md border border-white/20 text-center p-2 shrink-0">
+            <HeartHandshake className="w-9 h-9 text-yellow-300 mb-1" />
+            <span className="text-[11px] font-semibold text-white/95 leading-tight">Xolis va ochiq baholash</span>
           </div>
         </div>
       </div>
 
       {/* 2. Ustozni tanlash */}
       <div className="space-y-3">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-base sm:text-lg font-bold text-gray-900 dark:text-gray-100 flex items-center gap-2">
-            <GraduationCap className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+            <GraduationCap className="w-5 h-5 text-blue-600 dark:text-blue-400 shrink-0" />
             <span>1. Baholamoqchi bo‘lgan ustozingizni tanlang:</span>
           </h2>
-          <span className="text-xs text-gray-500 dark:text-gray-400 font-medium">
+          <span className="text-xs text-gray-500 dark:text-gray-400 font-medium tabular-nums">
             Jami: {availableTeachers.length} ta ustoz
           </span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+        <div
+          className={`grid gap-3.5 ${
+            availableTeachers.length === 1
+              ? 'grid-cols-1 sm:max-w-md'
+              : availableTeachers.length === 2
+              ? 'grid-cols-1 sm:grid-cols-2'
+              : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
+          }`}
+        >
           {availableTeachers.map((tc) => {
             const isSelected = tc.id === activeTeacher?.id;
             return (
@@ -307,8 +316,8 @@ export default function StudentTeacherFeedbackPage() {
       </div>
 
       {/* 3. Baholash va Fikr Forma */}
-      <Card className="p-6 sm:p-8 space-y-8 shadow-sm">
-        <form onSubmit={handleSubmit} className="space-y-8">
+      <Card className="p-4 sm:p-6 lg:p-8 space-y-6 sm:space-y-8 shadow-sm">
+        <form onSubmit={handleSubmit} className="space-y-6 sm:space-y-8">
           {/* Active Teacher Banner */}
           {activeTeacher && (
             <div className="flex flex-wrap items-center justify-between gap-4 p-4 rounded-2xl bg-gray-50 dark:bg-surface-dark-tertiary border border-gray-200 dark:border-gray-700/80">
@@ -349,8 +358,8 @@ export default function StudentTeacherFeedbackPage() {
               </span>
             </div>
 
-            {/* 1-10 Button Bar */}
-            <div className="grid grid-cols-5 sm:grid-cols-10 gap-2 sm:gap-2.5">
+            {/* 1-10 Button Bar — 5x2 on mobile & tablet, 10x1 on xl+ */}
+            <div className="grid grid-cols-5 xl:grid-cols-10 gap-2 sm:gap-2.5">
               {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((score) => {
                 const isSelected = rating === score;
                 const isHovered = hoverRating === score;
@@ -400,7 +409,7 @@ export default function StudentTeacherFeedbackPage() {
               <span>3. Dars jarayonidan umumiy mamnunlik darajangiz:</span>
             </label>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
               {[
                 { label: 'Juda aʼlo', emoji: '🤩', desc: 'Darslar doim qiziq va juda tushunarli' },
                 { label: 'Yaxshi', emoji: '😊', desc: 'Umuman olganda darslar yoqmoqda' },
@@ -588,8 +597,8 @@ export default function StudentTeacherFeedbackPage() {
                       Ochiq fikr
                     </span>
                   )}
-                  <span className="text-gray-400 text-[11px] ml-auto">
-                    {new Date(fb.created_at).toLocaleDateString('uz-UZ')}
+                  <span className="text-gray-400 text-[11px] ml-auto tabular-nums">
+                    {formatDate(i18n.language, fb.created_at) || '—'}
                   </span>
                 </div>
 

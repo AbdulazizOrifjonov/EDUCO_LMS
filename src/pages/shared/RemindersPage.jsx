@@ -48,6 +48,7 @@ import {
   deleteStudentReminder,
 } from '@/services/reminderService';
 import { localStore } from '@/lib/localStore';
+import { scopeGroups } from '@/lib/branches';
 import { formatUzPhone } from '@/utils/phoneFormat';
 
 export default function RemindersPage() {
@@ -90,11 +91,11 @@ export default function RemindersPage() {
   // Groups and courses list for select dropdowns
   const groups = useMemo(() => {
     try {
-      return localStore.getGroups ? localStore.getGroups() : [];
+      return scopeGroups(localStore.getGroups ? localStore.getGroups() : []);
     } catch {
       return [];
     }
-  }, []);
+  }, [reminders]);
 
   const loadData = async () => {
     setLoading(true);
@@ -112,12 +113,14 @@ export default function RemindersPage() {
   useEffect(() => {
     loadData();
 
-    // Listen to local storage sync events
+    // Listen to local storage sync and branch change events
     const handleSync = () => loadData();
     window.addEventListener('educo-data-sync', handleSync);
+    window.addEventListener('educo-branch-change', handleSync);
     window.addEventListener('storage', handleSync);
     return () => {
       window.removeEventListener('educo-data-sync', handleSync);
+      window.removeEventListener('educo-branch-change', handleSync);
       window.removeEventListener('storage', handleSync);
     };
   }, []);

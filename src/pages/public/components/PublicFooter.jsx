@@ -13,6 +13,7 @@ import {
   Sparkles,
   Instagram,
 } from 'lucide-react';
+import EducoFestiveLogo from '@/components/EducoFestiveLogo';
 
 export default function PublicFooter({ settings }) {
   const scrollToTop = () => {
@@ -44,10 +45,10 @@ export default function PublicFooter({ settings }) {
           {/* Brand Info with Official Clean EDUCO Logo */}
           <div className="lg:col-span-4 space-y-4">
             <div className="flex items-center gap-3">
-              <img loading="lazy" decoding="async"
-                src="/educo-logo-white.png"
-                alt="EDUCO"
-                className="h-8 sm:h-9 w-auto object-contain"
+              <EducoFestiveLogo
+                variant="white"
+                loading="lazy"
+                imgClassName="h-8 sm:h-9 w-auto object-contain"
               />
             </div>
 

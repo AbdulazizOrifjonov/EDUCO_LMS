@@ -1,3 +1,5 @@
+import { MAIN_BRANCH_ID } from '../lib/constants';
+
 /**
  * Schedule parsing and conflict detection utility for Educo LMS.
  * Supports multi-group student enrollments, timetable clash detection, and free-time matching.
@@ -116,9 +118,10 @@ export const normalizeRoom = (room) =>
 /**
  * Weekly timetable clashes for a planned lesson slot.
  * A slot clashes when it overlaps in time on a shared weekday with a lesson of the
- * same group, the same teacher, or in the same room.
+ * same group, the same teacher (in any branch: one person cannot be in two places), or in the
+ * same room of the same branch ("204-xona" in two branches are two different rooms).
  *
- * @param {{groupId: string, teacherId?: string, room?: string, days: number[], startTime: string, endTime: string}} slot
+ * @param {{groupId: string, teacherId?: string, room?: string, branchId?: string, days: number[], startTime: string, endTime: string}} slot
  * @param {Array} schedules existing `lesson_schedules` rows (rows being replaced must be left out)
  * @returns {Array<{type: 'group'|'teacher'|'room', schedule: object}>}
  */
@@ -127,6 +130,7 @@ export function findScheduleConflicts(slot, schedules = []) {
   const end = toMinutes(slot.endTime);
   if (start === null || end === null || end <= start) return [];
   const roomKey = normalizeRoom(slot.room);
+  const slotBranch = slot.branchId || MAIN_BRANCH_ID;
   const conflicts = [];
   for (const s of schedules) {
     if (!slot.days.includes(Number(s.day_of_week))) continue;
@@ -137,7 +141,7 @@ export function findScheduleConflicts(slot, schedules = []) {
     let type = null;
     if (sGroup && sGroup === slot.groupId) type = 'group';
     else if (slot.teacherId && s.teacher_id && String(s.teacher_id) === String(slot.teacherId)) type = 'teacher';
-    else if (roomKey && normalizeRoom(s.room) === roomKey) type = 'room';
+    else if (roomKey && normalizeRoom(s.room) === roomKey && (s.branch_id || s.groups?.branch_id || MAIN_BRANCH_ID) === slotBranch) type = 'room';
     if (type) conflicts.push({ type, schedule: s });
   }
   return conflicts;

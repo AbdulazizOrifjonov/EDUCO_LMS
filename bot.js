@@ -59,7 +59,9 @@ function saveDb(db) {
     if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
     db._sync_version = (db._sync_version || 0) + 1;
     db._updated_at = Date.now();
-    fs.writeFileSync(DB_PATH, JSON.stringify(db, null, 2), 'utf8');
+    const tmpFile = `${DB_PATH}.tmp-${process.pid}-${Date.now()}`;
+    fs.writeFileSync(tmpFile, JSON.stringify(db, null, 2), 'utf8');
+    fs.renameSync(tmpFile, DB_PATH);
   } catch (e) {
     console.error('[DB Save Error]', e.message);
   }

@@ -9,4 +9,5 @@ dist
 coverage
 .data/bot_sessions.json
 .data/*.backup*
+.data/*.tmp*
 _worker.bundle

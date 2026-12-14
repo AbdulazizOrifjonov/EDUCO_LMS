@@ -1,5 +1,6 @@
 import React from 'react';
 import { Loader2 } from 'lucide-react';
+import EducoFestiveLogo from '@/components/EducoFestiveLogo';
 
 const SIZE_CLASSES = {
   xs: 'w-3 h-3',
@@ -25,8 +26,7 @@ export default function LoadingSpinner({ size = 'md', color = 'primary', classNa
         role="status"
         aria-live="polite"
       >
-        <img src="/educo-logo.png" alt="EDUCO" className="h-9 w-auto animate-fade-in object-contain dark:hidden" />
-        <img src="/educo-logo-white.png" alt="EDUCO" className="hidden h-9 w-auto animate-fade-in object-contain dark:block" />
+        <EducoFestiveLogo variant="auto" imgClassName="h-9 w-auto animate-fade-in object-contain" />
         <div className="relative h-1 w-40 overflow-hidden rounded-full bg-gray-200 dark:bg-white/10">
           <span className="absolute inset-y-0 left-0 w-1/3 animate-loader-bar rounded-full bg-blue-600 dark:bg-blue-400" />
         </div>

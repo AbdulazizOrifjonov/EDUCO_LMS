@@ -5,6 +5,7 @@ import { Globe, Sun, Moon, GraduationCap, Sparkles } from 'lucide-react';
 import useTheme from '@/hooks/useTheme';
 import { SUPPORTED_LANGUAGES } from '@/lib/constants';
 import { LanguageFlag } from '@/components/LanguageSelector';
+import EducoFestiveLogo from '@/components/EducoFestiveLogo';
 
 export default function AuthLayout() {
   const { t, i18n } = useTranslation();
@@ -122,16 +123,7 @@ export default function AuthLayout() {
           {/* Logo Header */}
           <div className="mb-6 flex flex-col items-center text-center">
             <div className="mb-3 flex items-center justify-center">
-              <img
-                src="/educo-logo.png"
-                alt="EDUCO LMS"
-                className="h-12 sm:h-14 w-auto object-contain dark:hidden"
-              />
-              <img
-                src="/educo-logo-white.png"
-                alt="EDUCO LMS"
-                className="h-12 sm:h-14 w-auto object-contain hidden dark:block"
-              />
+              <EducoFestiveLogo variant="auto" imgClassName="h-12 sm:h-14 w-auto object-contain" />
             </div>
 
             <p className="mt-1 text-xs font-medium text-gray-500 dark:text-gray-400">

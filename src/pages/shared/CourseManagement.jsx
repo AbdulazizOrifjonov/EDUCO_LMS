@@ -36,6 +36,9 @@ import {
 import { useSearch } from '@/context/SearchContext';
 import { useTwoStepConfirm } from '@/context/ConfirmContext';
 import { localStore } from '@/lib/localStore';
+import { scopeGroups } from '@/lib/branches';
+import { isTeacherUser, teacherCourseIds } from '@/lib/teacherSubjects';
+import CoursePriceModal from '@/components/courses/CoursePriceModal';
 
 export default function CourseManagement() {
   const { t } = useTranslation();
@@ -44,6 +47,8 @@ export default function CourseManagement() {
   const { confirmDelete } = useTwoStepConfirm();
   const currentUserRole = profile?.role || '';
   const isOwnerOrAdmin = currentUserRole === 'owner' || currentUserRole === 'admin';
+  const isTeacher = isTeacherUser(profile);
+  const [priceCourse, setPriceCourse] = useState(null);
   const { searchQuery, setSearchQuery } = useSearch();
   const [courses, setCourses] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -65,13 +70,16 @@ export default function CourseManagement() {
   const [isDirectionsModalOpen, setIsDirectionsModalOpen] = useState(false);
   const [directions, setDirections] = useState([]);
   const [selectedCourseForView, setSelectedCourseForView] = useState(null);
+  // A teacher may change the price of courses in their own subject.
+  const myCourseIds = useMemo(() => (isTeacher ? teacherCourseIds(profile) : new Set()), [isTeacher, profile, courses]);
+  const canEditPrice = (course) => Boolean(course) && isTeacher && myCourseIds.has(course.id);
 
   const viewCourseGroups = useMemo(() => {
     if (!selectedCourseForView) return [];
-    if (Array.isArray(selectedCourseForView.groups) && selectedCourseForView.groups.length > 0) {
+    if (Array.isArray(selectedCourseForView.groups)) {
       return selectedCourseForView.groups;
     }
-    const allGroups = localStore.getGroups ? localStore.getGroups() : [];
+    const allGroups = scopeGroups(localStore.getGroups ? localStore.getGroups() : []);
     const cId = selectedCourseForView.id;
     const cName = (selectedCourseForView.name || '').trim().toLowerCase();
     return allGroups.filter((g) => {
@@ -116,7 +124,11 @@ export default function CourseManagement() {
   useEffect(() => {
     const handleSync = () => fetchCourses(true);
     window.addEventListener('educo-data-sync', handleSync);
-    return () => window.removeEventListener('educo-data-sync', handleSync);
+    window.addEventListener('educo-branch-change', handleSync);
+    return () => {
+      window.removeEventListener('educo-data-sync', handleSync);
+      window.removeEventListener('educo-branch-change', handleSync);
+    };
   }, [fetchCourses]);
 
   const loadDirections = async () => {
@@ -267,6 +279,19 @@ export default function CourseManagement() {
           >
             <Eye className="w-4 h-4" />
           </Button>
+
+          {canEditPrice(row) && (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="!p-1.5 h-8 w-8 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10 rounded-lg"
+              title="Narxni o‘zgartirish"
+              aria-label={`${row.name}: narxni o‘zgartirish`}
+              onClick={() => setPriceCourse(row)}
+            >
+              <DollarSign className="w-4 h-4" />
+            </Button>
+          )}
 
           {isOwnerOrAdmin && (
             <>
@@ -487,13 +512,13 @@ export default function CourseManagement() {
                       <span className="text-gray-400">{t('nav.groups', 'guruhlar')}</span>
                     </div>
                     <div className="font-semibold text-gray-900 dark:text-gray-100">
-                      ${Number(course.monthly_fee || 0).toFixed(2)} <span className="text-gray-400 font-normal">{t('courses.perMonth', '/oy')}</span>
+                      {Number(course.monthly_fee || 0).toLocaleString()} so‘m <span className="text-gray-400 font-normal">{t('courses.perMonth', '/oy')}</span>
                     </div>
                   </div>
 
                   {/* Action Buttons */}
                   <div className="pt-2.5 border-t border-gray-100 dark:border-gray-800 space-y-2">
-                    <div className={`grid ${isOwnerOrAdmin ? 'grid-cols-2' : 'grid-cols-1'} gap-2`}>
+                    <div className={`grid ${isOwnerOrAdmin || canEditPrice(course) ? 'grid-cols-2' : 'grid-cols-1'} gap-2`}>
                       <Button
                         variant="outline"
                         size="sm"
@@ -503,6 +528,17 @@ export default function CourseManagement() {
                       >
                         {t('common.view', 'Batafsil')}
                       </Button>
+                      {canEditPrice(course) && (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          icon={DollarSign}
+                          className="w-full justify-center text-xs py-2 h-9 font-semibold text-emerald-600 dark:text-emerald-400 border-emerald-300 dark:border-emerald-800 rounded-xl cursor-pointer"
+                          onClick={() => setPriceCourse(course)}
+                        >
+                          Narxni o‘zgartirish
+                        </Button>
+                      )}
                       {isOwnerOrAdmin && (
                         <Button
                           variant="outline"
@@ -758,6 +794,19 @@ export default function CourseManagement() {
 
             {/* Modal Actions */}
             <div className="pt-3 border-t border-gray-100 dark:border-gray-800 flex items-center justify-end gap-2">
+              {canEditPrice(selectedCourseForView) && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  icon={DollarSign}
+                  onClick={() => {
+                    setPriceCourse(selectedCourseForView);
+                    setSelectedCourseForView(null);
+                  }}
+                >
+                  Narxni o‘zgartirish
+                </Button>
+              )}
               {isOwnerOrAdmin && (
                 <>
                   <Button
@@ -793,6 +842,13 @@ export default function CourseManagement() {
           </div>
         )}
       </Modal>
+
+      <CoursePriceModal
+        course={priceCourse}
+        teacherId={isTeacher ? profile?.id : null}
+        onClose={() => setPriceCourse(null)}
+        onSaved={() => fetchCourses(true)}
+      />
     </div>
   );
 }

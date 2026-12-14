@@ -134,6 +134,7 @@
     "nav": {
       "dashboard": "Boshqaruv paneli",
       "users": "Foydalanuvchilar",
+      "branches": "Filiallar",
       "passwords": "Parollar",
       "courses": "Kurslar",
       "groups": "Guruhlar",
@@ -807,7 +808,12 @@
       "selectStudent": "Talabani tanlang",
       "paymentAmount": "To‘lov summasi (so‘m)",
       "paymentDate": "To‘lov sanasi",
-      "confirmRecord": "To‘lovni tasdiqlash va kiritish"
+      "confirmRecord": "To‘lovni tasdiqlash va kiritish",
+      "subjectCourse": "Fan / Kurs",
+      "subjectQuestion": "Qaysi fan (kurs) uchun",
+      "selectSubject": "Fanni (kursni) tanlang",
+      "subjectRequired": "Iltimos, to‘lov qaysi fan uchun ekanini tanlang",
+      "multiSubjectHint": "Bu o‘quvchi {{count}} ta fanda o‘qiydi — to‘lov qaysi biri uchun ekanini tekshiring"
     },
     "reports": {
       "title": "Hisobotlar",

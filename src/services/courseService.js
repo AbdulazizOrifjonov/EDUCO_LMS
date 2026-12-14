@@ -1,5 +1,17 @@
 import { supabase } from '@/lib/supabase';
 import { localStore } from '@/lib/localStore';
+import { useAuthStore } from '@/hooks/useAuth';
+import { isTeacherUser, teacherCourseIds } from '@/lib/teacherSubjects';
+import { ALL_BRANCHES, getActiveBranchId, scopeGroups, scopeUsers } from '@/lib/branches';
+import { updateGroup } from '@/services/groupService';
+
+function currentActor() {
+  try {
+    return useAuthStore.getState().profile || null;
+  } catch {
+    return null;
+  }
+}
 
 const isPlaceholder = !import.meta.env.VITE_SUPABASE_URL || import.meta.env.VITE_SUPABASE_URL.includes('placeholder');
 
@@ -11,6 +23,7 @@ export async function getCourses({
   status = 'all',
   page = 1,
   limit = 20,
+  branchId = getActiveBranchId(),
 } = {}) {
   if (!isPlaceholder) {
     try {
@@ -70,8 +83,45 @@ export async function getCourses({
     }
   }
 
+  const scopedGroups = scopeGroups(localStore.getGroups ? localStore.getGroups() : [], branchId);
+  const scopedTeachers = scopeUsers(localStore.getUsers ? localStore.getUsers() : [], branchId).filter(
+    (u) => u.role === 'teacher' || u.role === 'mentor'
+  );
+  const scopedTeacherIds = new Set(scopedTeachers.map((u) => u.id));
+  const scopedTeacherNames = new Set(
+    scopedTeachers.map((u) => String(u.fullName || `${u.first_name || ''} ${u.last_name || ''}`).trim().toLowerCase()).filter(Boolean)
+  );
+
   // Local fallback
-  let list = localStore.getCourses();
+  let list = localStore.getCourses().map((c) => {
+    const courseGroups = scopedGroups.filter((g) => {
+      const matchesCourse =
+        g.course_id === c.id ||
+        g.courseId === c.id ||
+        (g.course_name && c.name && g.course_name.toLowerCase() === c.name.toLowerCase()) ||
+        (g.name && c.name && g.name.toLowerCase().startsWith(c.name.toLowerCase())) ||
+        (g.direction && c.name && g.direction.toLowerCase() === c.name.toLowerCase());
+      const isActive = g.status === 'active' || g.is_active === true || (!g.status && g.status !== 'archived');
+      return matchesCourse && isActive;
+    });
+
+    const teachers =
+      branchId === ALL_BRANCHES
+        ? c.teachers || []
+        : (c.teachers || []).filter((t) => {
+            const tId = t?.id;
+            const tName = String(t?.name || t?.fullName || '').trim().toLowerCase();
+            return (tId && scopedTeacherIds.has(tId)) || (tName && scopedTeacherNames.has(tName)) || courseGroups.some((g) => g.teacher_id === tId);
+          });
+
+    return {
+      ...c,
+      groups: courseGroups,
+      groupsCount: courseGroups.length,
+      activeGroupsCount: courseGroups.length,
+      teachers,
+    };
+  });
   if (status === 'active') {
     list = list.filter((c) => c.is_active);
   } else if (status === 'archived' || status === 'inactive') {
@@ -140,7 +190,7 @@ export async function getCourseById(id) {
   }
   if (!course) throw new Error('Course not found');
 
-  const allGroups = localStore.getGroups();
+  const allGroups = scopeGroups(localStore.getGroups(), getActiveBranchId());
   const matchedGroups = allGroups.filter((g) => {
     return (
       g.course_id === course.id ||
@@ -217,6 +267,20 @@ export async function updateCourse(id, {
   color,
   isActive,
 }) {
+  const actor = currentActor();
+  if (actor && String(actor.role || '').toLowerCase() === 'student') {
+    throw new Error('O‘quvchi kursni o‘zgartira olmaydi.');
+  }
+  // A teacher may change only the price, and only of a course in their own subject.
+  if (actor && isTeacherUser(actor)) {
+    if ([name, code, description, color, isActive].some((v) => v !== undefined)) {
+      throw new Error('Ustoz kursning faqat narxini o‘zgartira oladi.');
+    }
+    if (!teacherCourseIds(actor).has(id)) {
+      throw new Error('Siz faqat o‘z faningiz narxini o‘zgartira olasiz.');
+    }
+  }
+
   if (!isPlaceholder) {
     try {
       const payload = {
@@ -245,15 +309,50 @@ export async function updateCourse(id, {
     }
   }
 
-  return localStore.saveCourse({
-    id,
-    name,
-    code,
-    description,
-    monthly_fee: monthlyFee,
-    color,
-    is_active: isActive,
-  });
+  // Only the fields given change; the rest of the stored course is kept as it is.
+  const existing = localStore.getCourses().find((c) => c.id === id) || {};
+  const changes = Object.fromEntries(
+    Object.entries({
+      name,
+      code,
+      description,
+      monthly_fee: monthlyFee,
+      price: monthlyFee,
+      color,
+      is_active: isActive,
+    }).filter(([, v]) => v !== undefined)
+  );
+  return localStore.saveCourse({ ...existing, id, ...changes });
+}
+
+/**
+ * Sets a course's monthly price. With `applyToGroups`, the groups the person runs in that course
+ * get the new price too: a teacher's own groups, or every running group for the owner and admins.
+ * Students on an agreed (custom) price keep it; percentage discounts follow the new price.
+ */
+export async function updateCoursePrice(courseId, monthlyFee, { applyToGroups = false } = {}) {
+  const fee = Math.round(Number(monthlyFee));
+  if (!Number.isFinite(fee) || fee < 0) {
+    throw new Error('Narx 0 yoki undan katta son bo‘lishi kerak.');
+  }
+  const course = await updateCourse(courseId, { monthlyFee: fee });
+
+  const updatedGroups = [];
+  if (applyToGroups) {
+    const actor = currentActor();
+    const groups = localStore.getGroups().filter(
+      (g) =>
+        (g.course_id || g.courseId) === courseId &&
+        g.status !== 'archived' &&
+        (!actor || !isTeacherUser(actor) || (g.teacher_id || g.teacherId) === actor.id)
+    );
+    for (const g of groups) {
+      if (Number(g.monthly_price) === fee) continue;
+      await updateGroup(g.id, { monthly_price: fee });
+      updatedGroups.push(g);
+    }
+  }
+  return { course, updatedGroups };
 }
 
 /**

@@ -1,5 +1,6 @@
 import { supabase } from '@/lib/supabase';
 import { localStore } from '@/lib/localStore';
+import { scopeGroups, scopeSchedules, scopeUsers } from '@/lib/branches';
 import { notifyStudentAttendance } from './telegramBotService';
 import { enqueueAttendanceSms, processQueueBatch } from './smsService';
 import {
@@ -407,9 +408,10 @@ export async function saveAttendanceRecords(lessonId, records = [], recordedBy =
 export async function getTeacherAttendance({ date, teacherId } = {}) {
   const targetDate = date || new Date().toISOString().split('T')[0];
   const allUsers = localStore.getUsers();
-  const allTeachers = allUsers.filter((u) => u.role === 'teacher' && u.is_active !== false);
-  const allGroups = localStore.getGroups().filter((g) => g.status !== 'archived');
-  const allSchedules = localStore.getSchedules();
+  // Teachers, groups and lessons of the active branch (all of them in the combined view).
+  const allTeachers = scopeUsers(allUsers).filter((u) => u.role === 'teacher' && u.is_active !== false);
+  const allGroups = scopeGroups(localStore.getGroups()).filter((g) => g.status !== 'archived');
+  const allSchedules = scopeSchedules(localStore.getSchedules());
   const studentAttendanceList = localStore.getAttendance();
   const teacherAttendanceList = localStore.getTeacherAttendance(targetDate);
 
@@ -729,11 +731,16 @@ function scheduleLabel(groupId) {
  */
 export async function getTeacherAndGroupAttendanceAnalytics() {
   const allUsers = localStore.getUsers();
-  const rawTeachers = allUsers.filter((u) => (u.role === 'teacher' || u.role === 'mentor') && u.is_active !== false);
-  const rawAdmins = allUsers.filter((u) => u.role === 'admin' && u.is_active !== false);
-  const rawStudents = allUsers.filter((u) => u.role === 'student' && u.is_active !== false);
-  const rawGroups = localStore.getGroups().filter((g) => g.status !== 'archived');
-  const studentById = new Map(rawStudents.map((s) => [normId(s.id), s]));
+  // Staff, students and groups of the active branch (all of them in the combined view).
+  const branchUsers = scopeUsers(allUsers);
+  const rawTeachers = branchUsers.filter((u) => (u.role === 'teacher' || u.role === 'mentor') && u.is_active !== false);
+  const rawAdmins = branchUsers.filter((u) => u.role === 'admin' && u.is_active !== false);
+  const rawStudents = branchUsers.filter((u) => u.role === 'student' && u.is_active !== false);
+  const rawGroups = scopeGroups(localStore.getGroups()).filter((g) => g.status !== 'archived');
+  // Rosters are looked up among every student, so a group never loses a member to the filter.
+  const studentById = new Map(
+    allUsers.filter((u) => u.role === 'student' && u.is_active !== false).map((st) => [normId(st.id), st])
+  );
   const teacherAttendance = localStore.getTeacherAttendance ? localStore.getTeacherAttendance() : [];
 
   // attendance rows keyed by group, then by student

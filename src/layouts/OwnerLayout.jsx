@@ -29,6 +29,7 @@ import {
   DollarSign,
   ShieldAlert,
   Star,
+  Building2,
 } from 'lucide-react';
 import DashboardLayout from './DashboardLayout';
 
@@ -50,6 +51,12 @@ const OWNER_NAV_ITEMS = [
     label: 'Users',
     path: '/owner/users',
     icon: Users,
+  },
+  {
+    labelKey: 'nav.branches',
+    label: 'Filiallar',
+    path: '/owner/branches',
+    icon: Building2,
   },
   {
     labelKey: 'nav.passwords',

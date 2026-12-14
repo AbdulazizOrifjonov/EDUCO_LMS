@@ -27,7 +27,9 @@ function syncStoragePlugin() {
       }
       data._sync_version = (data._sync_version || 0) + 1;
       data._updated_at = Date.now();
-      fs.writeFileSync(dbFile, JSON.stringify(data, null, 2), 'utf-8');
+      const tmpFile = `${dbFile}.tmp-${process.pid}-${Date.now()}`;
+      fs.writeFileSync(tmpFile, JSON.stringify(data, null, 2), 'utf-8');
+      fs.renameSync(tmpFile, dbFile);
     } catch (e) {
       console.error('Error saving db:', e);
     }
@@ -120,6 +122,10 @@ function syncStoragePlugin() {
     const msg = `data: ${JSON.stringify(payload)}\n\n`;
     sseClients.forEach((client) => {
       try {
+        if (client.writableEnded || client.destroyed || !client.writable) {
+          sseClients.delete(client);
+          return;
+        }
         if (client.writableLength > MAX_SSE_BACKLOG_BYTES) {
           sseClients.delete(client);
           client.end();
@@ -146,22 +152,40 @@ function syncStoragePlugin() {
           res.flushHeaders();
         }
 
-        res.write(': connected\n\n');
+        let keepAlive = null;
+        const cleanup = () => {
+          if (keepAlive) {
+            clearInterval(keepAlive);
+            keepAlive = null;
+          }
+          sseClients.delete(res);
+        };
+
+        res.on('error', cleanup);
+        res.on('close', cleanup);
+        res.on('finish', cleanup);
+        req.on('close', cleanup);
+
+        if (res.writableEnded || res.destroyed) return;
+        try {
+          res.write(': connected\n\n');
+        } catch (_) {
+          cleanup();
+          return;
+        }
         sseClients.add(res);
 
-        const keepAlive = setInterval(() => {
+        keepAlive = setInterval(() => {
+          if (res.writableEnded || res.destroyed || !res.writable) {
+            cleanup();
+            return;
+          }
           try {
             res.write(': ping\n\n');
           } catch (_) {
-            clearInterval(keepAlive);
-            sseClients.delete(res);
+            cleanup();
           }
         }, 15000);
-
-        req.on('close', () => {
-          clearInterval(keepAlive);
-          sseClients.delete(res);
-        });
       };
       server.middlewares.use('/api/realtime', handleRealtimeSSE);
       server.middlewares.use('/api/realtime-stream', handleRealtimeSSE);
@@ -486,6 +510,9 @@ export default defineConfig({
   server: {
     port: 5173,
     host: true,
+    watch: {
+      ignored: ['**/.data/**'],
+    },
   },
   build: {
     outDir: 'dist',
@@ -508,5 +535,6 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: './tests/setup.js',
     css: true,
+    exclude: ['**/node_modules/**', '**/dist/**', '**/.claude/**'],
   },
 });

@@ -29,6 +29,7 @@ import {
 } from 'lucide-react';
 import useAuth from '@/hooks/useAuth';
 import { localStore } from '@/lib/localStore';
+import { ALL_BRANCHES, getActiveBranchId, scopeGroups, scopeUsers } from '@/lib/branches';
 import { Button, Card, Badge, Avatar, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, toast } from '@/components/ui';
 
 export default function TeacherRatingsPage() {
@@ -48,23 +49,46 @@ export default function TeacherRatingsPage() {
   const [onlySuggestions, setOnlySuggestions] = useState(false);
   const [onlyComplaints, setOnlyComplaints] = useState(false);
 
-  // Load Feedbacks from localStore
+  const [branchTick, setBranchTick] = useState(0);
+
+  // Load Feedbacks from localStore (scoped to active branch)
   const loadFeedbacks = () => {
     const allFb = localStore.getTeacherFeedbacks ? localStore.getTeacherFeedbacks() : [];
+    const activeBranch = getActiveBranchId();
+    const scopedTeacherIds = new Set(
+      scopeUsers(localStore.getUsers ? localStore.getUsers() : [], activeBranch)
+        .filter((u) => u.role === 'teacher' || u.role === 'mentor')
+        .map((u) => localStore.normalizeUserId(u.id))
+    );
+    const branchFb =
+      activeBranch === ALL_BRANCHES
+        ? allFb
+        : allFb.filter((fb) => scopedTeacherIds.has(localStore.normalizeUserId(fb.teacher_id)));
+
     if (isTeacher) {
-      setFeedbacks(allFb.filter((fb) => localStore.normalizeUserId(fb.teacher_id) === currentUserId));
+      setFeedbacks(branchFb.filter((fb) => localStore.normalizeUserId(fb.teacher_id) === currentUserId));
     } else {
-      setFeedbacks(allFb);
+      setFeedbacks(branchFb);
     }
   };
 
   useEffect(() => {
     loadFeedbacks();
-  }, [userRole, currentUserId]);
+  }, [userRole, currentUserId, branchTick]);
+
+  useEffect(() => {
+    const bump = () => setBranchTick((v) => v + 1);
+    window.addEventListener('educo-branch-change', bump);
+    window.addEventListener('educo-data-sync', bump);
+    return () => {
+      window.removeEventListener('educo-branch-change', bump);
+      window.removeEventListener('educo-data-sync', bump);
+    };
+  }, []);
 
   // Load teachers and groups
-  const allUsers = localStore.getUsers ? localStore.getUsers() : [];
-  const allGroups = localStore.getGroups ? localStore.getGroups() : [];
+  const allUsers = scopeUsers(localStore.getUsers ? localStore.getUsers() : []);
+  const allGroups = scopeGroups(localStore.getGroups ? localStore.getGroups() : []);
   const teachersList = useMemo(() => {
     return allUsers.filter((u) => u.role === 'teacher');
   }, [allUsers]);

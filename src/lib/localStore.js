@@ -1,4 +1,5 @@
 import { findScheduleConflicts, describeScheduleConflict } from '../utils/scheduleConflict';
+import { MAIN_BRANCH_ID } from './constants';
 
 // Central local persistent store for EDUCO LMS
 // Provides full offline/local storage for all entities
@@ -38,6 +39,7 @@ export const STORAGE_KEYS = {
   WEBSITE_NEWS: 'educo_db_website_news',
   WEBSITE_TESTIMONIALS: 'educo_db_website_testimonials',
   TEACHER_FEEDBACK: 'educo_db_teacher_feedback',
+  BRANCHES: 'educo_db_branches',
 };
 
 const INITIAL_TEACHER_FEEDBACK = [];
@@ -3082,6 +3084,9 @@ class LocalStore {
         : (Array.isArray(existing?.group_ids) ? existing.group_ids : (userData.group_id || existing?.group_id ? [userData.group_id || existing?.group_id] : [])),
       course_id: userData.course_id !== undefined ? userData.course_id : (existing?.course_id || null),
       course_ids: Array.isArray(userData.course_ids) ? userData.course_ids : (existing?.course_ids || []),
+      ...(Array.isArray(userData.branch_ids) || Array.isArray(existing?.branch_ids)
+        ? { branch_ids: Array.isArray(userData.branch_ids) ? userData.branch_ids : existing.branch_ids }
+        : {}),
       created_at: userData.created_at || existing?.created_at || new Date().toISOString(),
       updated_at: new Date().toISOString(),
     };
@@ -3095,7 +3100,6 @@ class LocalStore {
       list.unshift(newUser);
     }
     this.setItem(STORAGE_KEYS.USERS, list);
-    this.pushToServer({ [STORAGE_KEYS.USERS]: list }).catch(() => {});
     try {
       if (typeof window !== 'undefined' && (typeof process === 'undefined' || process.env?.NODE_ENV !== 'test')) {
         window.dispatchEvent(new CustomEvent('educo-data-sync', { detail: { key: STORAGE_KEYS.USERS } }));
@@ -3395,6 +3399,10 @@ class LocalStore {
     const newPayment = {
       id,
       student_id: paymentData.student_id || paymentData.studentId,
+      course_id: paymentData.course_id || paymentData.courseId || null,
+      course_name: paymentData.course_name || paymentData.courseName || '',
+      group_id: paymentData.group_id || paymentData.groupId || null,
+      ...(paymentData.branch_id || paymentData.branchId ? { branch_id: paymentData.branch_id || paymentData.branchId } : {}),
       amount: Number(paymentData.amount || 0),
       payment_method: paymentData.payment_method || paymentData.paymentMethod || 'Naqd pul',
       reference_number: paymentData.reference_number || paymentData.referenceNumber || '-',
@@ -3474,7 +3482,10 @@ class LocalStore {
       course_name: groupData.course_name ?? groupData.courseName ?? existing.course_name ?? '',
       teacher_id: groupData.teacher_id ?? groupData.teacherId ?? existing.teacher_id ?? '',
       teacher_name: groupData.teacher_name ?? groupData.teacherName ?? existing.teacher_name ?? '',
-      room: groupData.room !== undefined ? groupData.room : (existing.room || '101-xona'),
+      room: groupData.room !== undefined ? groupData.room : (existing.room || ''),
+      ...((groupData.branch_id ?? groupData.branchId ?? existing.branch_id)
+        ? { branch_id: groupData.branch_id ?? groupData.branchId ?? existing.branch_id }
+        : {}),
       capacity: Number(groupData.capacity !== undefined ? groupData.capacity : (existing.capacity || 15)),
       enrolled_count: Number(groupData.enrolled_count !== undefined ? groupData.enrolled_count : (existing.enrolled_count || 0)),
       student_ids: Array.isArray(groupData.student_ids)
@@ -3482,7 +3493,7 @@ class LocalStore {
         : (Array.isArray(groupData.studentIds) ? groupData.studentIds : (existing.student_ids || [])),
       status: groupData.status || existing.status || 'active',
       monthly_price: Number(groupData.monthly_price !== undefined ? groupData.monthly_price : (groupData.monthlyPrice !== undefined ? groupData.monthlyPrice : (existing.monthly_price || 0))),
-      schedule: groupData.schedule || existing.schedule || 'Dush-Chor-Jum, 18:00 - 20:00',
+      schedule: groupData.schedule || existing.schedule || '',
       avatar_url: groupData.avatar_url !== undefined ? groupData.avatar_url : (groupData.avatarUrl !== undefined ? groupData.avatarUrl : existing.avatar_url || null),
       image_url: groupData.image_url !== undefined ? groupData.image_url : (groupData.imageUrl !== undefined ? groupData.imageUrl : (groupData.avatar_url !== undefined ? groupData.avatar_url : existing.image_url || null)),
       created_at: groupData.created_at || existing.created_at || new Date().toISOString(),
@@ -3566,7 +3577,8 @@ class LocalStore {
         groupName: g?.name || 'Group',
         courseName: c?.name || g?.course_name || '',
         color: c?.color || '#123D78',
-        room: s.room || g?.room || '101-xona',
+        room: s.room || g?.room || '',
+        branch_id: g?.branch_id || MAIN_BRANCH_ID,
         teacher_id: teacherId,
         teacher_name: teacherName,
         teachers: teacherName
@@ -3651,7 +3663,7 @@ class LocalStore {
     const replaced = (row) =>
       row.group_id === groupId && days.includes(Number(row.day_of_week)) && (row.start_time || '').slice(0, 5) === formattedStart.slice(0, 5);
     const conflicts = findScheduleConflicts(
-      { groupId, teacherId, room: effectiveRoom, days, startTime: formattedStart, endTime: formattedEnd },
+      { groupId, teacherId, room: effectiveRoom, branchId: targetGroup?.branch_id, days, startTime: formattedStart, endTime: formattedEnd },
       list.filter((row) => !replaced(row))
     );
     if (conflicts.length > 0) {
@@ -4496,6 +4508,7 @@ class LocalStore {
       mother_phone: reminderData.mother_phone || reminderData.motherPhone || '',
       group_id: reminderData.group_id || reminderData.groupId || '',
       group_name: reminderData.group_name || reminderData.groupName || 'Guruhsiz',
+      ...(reminderData.branch_id || reminderData.branchId ? { branch_id: reminderData.branch_id || reminderData.branchId } : {}),
       course_name: reminderData.course_name || reminderData.courseName || '',
       teacher_name: reminderData.teacher_name || reminderData.teacherName || '',
       room: reminderData.room || '',

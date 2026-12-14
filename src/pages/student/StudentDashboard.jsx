@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Calendar, Clock, Award, BookOpen, MessageSquare, Bell, AlertCircle, RefreshCw } from 'lucide-react';
+import { Calendar, Clock, Award, BookOpen, MessageSquare, Bell, AlertCircle, RefreshCw, CheckSquare, ClipboardList, Star } from 'lucide-react';
 import useAuth from '@/hooks/useAuth';
 import dashboardService from '@/services/dashboardService';
 import Card from '@/components/ui/Card';
@@ -9,6 +9,7 @@ import Button from '@/components/ui/Button';
 import Badge from '@/components/ui/Badge';
 import EmptyState from '@/components/ui/EmptyState';
 import PageHeader from '@/components/ui/PageHeader';
+import QuickActions from '@/components/ui/QuickActions';
 import { PageSkeleton } from '@/components/ui/Skeleton';
 import { formatToday, formatDate } from '@/utils/dateLocale';
 
@@ -126,6 +127,16 @@ export default function StudentDashboard() {
             </Button>
           </>
         }
+      />
+
+      <QuickActions
+        items={[
+          { label: t('dashboard.mySchedule', 'Mening dars jadvalim'), icon: Calendar, onClick: () => navigate('/student/schedule') },
+          { label: t('dashboard.myAttendance', 'Mening davomatim'), icon: CheckSquare, onClick: () => navigate('/student/attendance') },
+          { label: t('nav.homework', 'Uyga vazifalari'), icon: ClipboardList, onClick: () => navigate('/student/homework') },
+          { label: t('nav.materials', 'Materiallar'), icon: BookOpen, onClick: () => navigate('/student/materials') },
+          { label: t('nav.teacherFeedback', 'Ustozga baho'), icon: Star, onClick: () => navigate('/student/teacher-feedback') },
+        ]}
       />
 
       {error && (
@@ -303,7 +314,7 @@ export default function StudentDashboard() {
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-                          <h4 className="text-sm font-bold text-gray-900 dark:text-white truncate max-w-[200px] sm:max-w-xs" title={lesson.groupName || lesson.title}>
+                          <h4 className="text-sm font-bold text-gray-900 dark:text-white truncate" title={lesson.groupName || lesson.title}>
                             {lesson.groupName || lesson.title}
                           </h4>
                           {lesson.courseName && (
@@ -327,8 +338,8 @@ export default function StudentDashboard() {
                       </div>
                     </div>
 
-                    <div className="text-right shrink-0 flex flex-col items-end gap-1">
-                      <span className="inline-flex items-center px-2 py-0.5 rounded-lg bg-gray-100 dark:bg-surface-dark-tertiary text-xs font-bold text-gray-800 dark:text-gray-200 font-mono tracking-tight shadow-2xs">
+                    <div className="text-right shrink-0 flex flex-col items-end gap-1.5">
+                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-lg bg-blue-50 dark:bg-blue-500/10 border border-blue-100/80 dark:border-blue-400/20 text-xs font-semibold text-[#123D78] dark:text-blue-300 tabular-nums whitespace-nowrap shadow-2xs">
                         {lesson.startTime} - {lesson.endTime}
                       </span>
                       <Badge variant="primary" size="sm" className="font-bold text-[10px]">
@@ -383,13 +394,13 @@ export default function StudentDashboard() {
                             {g.date ? formatDate(i18n.language, g.date) : ''}
                           </span>
                         </div>
-                        <span className="text-sm font-black text-gray-900 dark:text-white">
+                        <span className="text-sm font-black text-gray-900 dark:text-white tabular-nums shrink-0">
                           {score} / 5.0
                         </span>
                       </div>
 
                       {/* Visual Bar (1-5) */}
-                      <div className="w-full bg-gray-200 dark:bg-surface-dark-tertiary h-2 rounded-full overflow-hidden">
+                      <div className="w-full bg-gray-200/80 dark:bg-surface-dark-tertiary h-1.5 rounded-full overflow-hidden">
                         <div
                           className={`h-full rounded-full ${
                             score >= 4.5
@@ -423,27 +434,17 @@ export default function StudentDashboard() {
           <Card
             title={t('nav.chat', 'Guruh muloqoti')}
             subtitle={t('dashboard.chatSubtitle')}
-            headerAction={
-              <Button
-                onClick={() => navigate('/student/chat')}
-                variant="ghost"
-                size="sm"
-                className="text-xs text-brand-navy dark:text-blue-400"
-              >
-                {t('common.open')}
-              </Button>
-            }
           >
-            <div className="p-4 rounded-xl border border-gray-100 dark:border-gray-800 bg-gray-50/50 dark:bg-surface-dark-tertiary/20 flex items-center justify-between">
-              <div className="flex items-center gap-3">
+            <div className="p-4 rounded-xl border border-gray-100 dark:border-gray-800 bg-gray-50/50 dark:bg-surface-dark-tertiary/20 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
                 <div className="w-10 h-10 rounded-xl bg-blue-500/15 text-blue-600 dark:bg-blue-500/15 dark:text-blue-400 flex items-center justify-center shrink-0">
                   <MessageSquare className="w-5 h-5" />
                 </div>
-                <div>
-                  <h4 className="text-xs font-bold text-gray-900 dark:text-white">
+                <div className="min-w-0">
+                  <h4 className="text-xs font-bold text-gray-900 dark:text-white truncate">
                     {currentGroup ? currentGroup.name : t('dashboard.groupChat')}
                   </h4>
-                  <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">
+                  <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5 line-clamp-2">
                     {t('dashboard.chatRoomDesc')}
                   </p>
                 </div>
@@ -457,6 +458,57 @@ export default function StudentDashboard() {
                 {t('common.open')}
               </Button>
             </div>
+          </Card>
+
+          {/* Upcoming Homework Deadlines */}
+          <Card
+            title={t('nav.homework', 'Uy vazifalari')}
+            subtitle={t('dashboard.homeworkSubtitle', 'Topshirilishi kerak bo‘lgan topshiriqlar')}
+            headerAction={
+              <Button
+                onClick={() => navigate('/student/homework')}
+                variant="ghost"
+                size="sm"
+                className="text-xs text-brand-navy dark:text-blue-400"
+              >
+                {t('common.viewAll', 'Barchasi')}
+              </Button>
+            }
+          >
+            {homeworkDeadlines.length === 0 ? (
+              <EmptyState
+                icon={ClipboardList}
+                title={t('homework.noHomework', 'Faol uy vazifalari yo‘q')}
+                description={t('dashboard.noHomeworkDesc', 'Yangi topshiriqlar berilganda shu yerda ko‘rinadi.')}
+              />
+            ) : (
+              <div className="space-y-2.5">
+                {homeworkDeadlines.slice(0, 4).map((hw) => (
+                  <button
+                    key={hw.id}
+                    type="button"
+                    onClick={() => navigate('/student/homework')}
+                    className="w-full text-left p-3 rounded-xl border border-gray-100 dark:border-gray-800 bg-gray-50/50 hover:bg-blue-50/50 dark:bg-surface-dark-tertiary/20 dark:hover:bg-blue-950/20 transition-colors flex items-center justify-between gap-3 cursor-pointer"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-gray-900 dark:text-white truncate">
+                        {hw.title}
+                      </p>
+                      {hw.due_date && (
+                        <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5 tabular-nums">
+                          Muddat: {formatDate(i18n.language, hw.due_date)}
+                        </p>
+                      )}
+                    </div>
+                    {hw.max_score && (
+                      <Badge variant="primary" size="sm" className="shrink-0 tabular-nums">
+                        {hw.max_score} ball
+                      </Badge>
+                    )}
+                  </button>
+                ))}
+              </div>
+            )}
           </Card>
 
           {/* Recent Announcements */}

@@ -112,7 +112,11 @@ export default function OwnerDashboard() {
       loadDashboardData(false, true);
     };
     window.addEventListener('educo-data-sync', handleSync);
-    return () => window.removeEventListener('educo-data-sync', handleSync);
+    window.addEventListener('educo-branch-change', handleSync);
+    return () => {
+      window.removeEventListener('educo-data-sync', handleSync);
+      window.removeEventListener('educo-branch-change', handleSync);
+    };
   }, []);
 
   if (loading) {
@@ -339,6 +343,13 @@ export default function OwnerDashboard() {
               ) : null
             }
           >
+            {attendanceChart.length === 0 ? (
+              <EmptyState
+                icon={Activity}
+                title={t('dashboard.noAttendanceData', 'Hali davomat ma’lumoti yo‘q')}
+                description={t('dashboard.noAttendanceDataDesc', 'Bu filialda davomat qayd etilgandan so‘ng haftalik ko‘rsatkichlar shu yerda ko‘rinadi.')}
+              />
+            ) : (
             <div className="space-y-4">
               <div className="h-44 flex items-end justify-between gap-2 pt-6 px-2">
                 {attendanceChart.map((bar, idx) => (
@@ -375,6 +386,7 @@ export default function OwnerDashboard() {
                 </span>
               </div>
             </div>
+            )}
           </Card>
         </div>
       </div>

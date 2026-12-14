@@ -102,6 +102,8 @@ export default function TuitionPage() {
   // Modal
   const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
   const [selectedStudentForPayment, setSelectedStudentForPayment] = useState(null);
+  const [selectedCourseForPayment, setSelectedCourseForPayment] = useState(null);
+  const [selectedAmountForPayment, setSelectedAmountForPayment] = useState(null);
 
   // Discount Modal
   const [isDiscountModalOpen, setIsDiscountModalOpen] = useState(false);
@@ -134,7 +136,11 @@ export default function TuitionPage() {
       loadData(true);
     };
     window.addEventListener('educo-data-sync', handleSync);
-    return () => window.removeEventListener('educo-data-sync', handleSync);
+    window.addEventListener('educo-branch-change', handleSync);
+    return () => {
+      window.removeEventListener('educo-data-sync', handleSync);
+      window.removeEventListener('educo-branch-change', handleSync);
+    };
   }, [loadData]);
 
   const handleRecordPayment = async (data) => {
@@ -144,6 +150,8 @@ export default function TuitionPage() {
       await recordPayment(data);
       setIsPaymentModalOpen(false);
       setSelectedStudentForPayment(null);
+      setSelectedCourseForPayment(null);
+      setSelectedAmountForPayment(null);
       await loadData();
       toast.success(t('tuition.paymentRecorded', 'To‘lov muvaffaqiyatli qabul qilindi va hisobga olindi!'));
     } catch (err) {
@@ -244,7 +252,10 @@ export default function TuitionPage() {
       list = list.filter(
         (p) =>
           (p.studentName && p.studentName.toLowerCase().includes(q)) ||
+          (p.courseName && p.courseName.toLowerCase().includes(q)) ||
+          (p.groupName && p.groupName.toLowerCase().includes(q)) ||
           (p.referenceNumber && p.referenceNumber.toLowerCase().includes(q)) ||
+          (p.paymentMethod && p.paymentMethod.toLowerCase().includes(q)) ||
           (p.payment_method && p.payment_method.toLowerCase().includes(q))
       );
     }
@@ -550,6 +561,8 @@ export default function TuitionPage() {
               icon={Plus}
               onClick={() => {
                 setSelectedStudentForPayment(null);
+                setSelectedCourseForPayment(null);
+                setSelectedAmountForPayment(null);
                 setIsPaymentModalOpen(true);
               }}
             >
@@ -688,7 +701,11 @@ export default function TuitionPage() {
                     }
                   `}
                 >
-                  {st === 'ALL' ? t('common.all', 'All') : t(`tuition.${st}`, st)}
+                  {st === 'ALL'
+                    ? t('common.all', 'Barchasi')
+                    : st === 'partial'
+                    ? t('tuition.partiallyPaid', 'Qisman to‘langan')
+                    : t(`tuition.${st}`, st)}
                 </button>
               ))}
             </div>
@@ -933,6 +950,8 @@ export default function TuitionPage() {
                                 className="text-xs !py-1 !px-2"
                                 onClick={() => {
                                   setSelectedStudentForPayment(st.studentId);
+                                  setSelectedCourseForPayment(st.courseId || null);
+                                  setSelectedAmountForPayment(Number(st.balance || 0) > 0 ? st.balance : st.baseFee || null);
                                   setIsPaymentModalOpen(true);
                                 }}
                               >
@@ -1084,6 +1103,8 @@ export default function TuitionPage() {
                             className="text-xs py-1.5 px-3 rounded-xl font-semibold cursor-pointer"
                             onClick={() => {
                               setSelectedStudentForPayment(st.studentId);
+                              setSelectedCourseForPayment(st.courseId || null);
+                              setSelectedAmountForPayment(Number(st.balance || 0) > 0 ? st.balance : st.baseFee || null);
                               setIsPaymentModalOpen(true);
                             }}
                           >
@@ -1176,6 +1197,7 @@ export default function TuitionPage() {
                     </th>
                   )}
                   <th className="px-6 py-3.5">{t('users.student', 'Student')}</th>
+                  <th className="px-6 py-3.5">{t('tuition.subjectCourse', 'Fan / Kurs')}</th>
                   <th className="px-6 py-3.5">{t('tuition.amount', 'Amount')}</th>
                   <th className="px-6 py-3.5">{t('tuition.paymentMethod', 'Method')}</th>
                   <th className="px-6 py-3.5">{t('tuition.reference', 'Reference ID')}</th>
@@ -1190,14 +1212,14 @@ export default function TuitionPage() {
               <tbody className="divide-y divide-gray-100 dark:divide-gray-800 bg-white dark:bg-surface-dark-secondary">
                 {loading ? (
                   <tr>
-                    <td colSpan={canDeletePayments ? 9 : 7} className="py-12 text-center text-gray-500">
+                    <td colSpan={canDeletePayments ? 10 : 8} className="py-12 text-center text-gray-500">
                       <LoadingSpinner size="md" />
                       <p className="mt-2 text-xs">{t('common.loading', 'Loading payment transactions...')}</p>
                     </td>
                   </tr>
                 ) : filteredHistory.length === 0 ? (
                   <tr>
-                    <td colSpan={canDeletePayments ? 9 : 7} className="py-10">
+                    <td colSpan={canDeletePayments ? 10 : 8} className="py-10">
                       <EmptyState
                         icon={Receipt}
                         title={t('tuition.noPayments', 'No payment history')}
@@ -1226,6 +1248,14 @@ export default function TuitionPage() {
                       <td className="px-6 py-4">
                         <div className="font-semibold text-gray-900 dark:text-gray-100">{h.studentName}</div>
                         <div className="text-xs text-gray-500 dark:text-gray-400">{h.studentEmail}</div>
+                      </td>
+                      <td className="px-6 py-4">
+                        <span className="inline-flex items-center gap-1 rounded-md bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-700 dark:bg-blue-950/50 dark:text-blue-300">
+                          {h.courseName || "Umumiy ta'lim"}
+                        </span>
+                        {h.groupName && (
+                          <div className="mt-0.5 text-[11px] text-gray-500 dark:text-gray-400">{h.groupName}</div>
+                        )}
                       </td>
                       <td className="px-6 py-4 font-bold text-emerald-600 dark:text-blue-400">
                         {formatCurrency(h.amount)}
@@ -1315,6 +1345,10 @@ export default function TuitionPage() {
                     </div>
                   </div>
                   <div className="flex items-center justify-between font-medium">
+                    <span className="text-gray-500">{t('tuition.subjectCourse', 'Fan / Kurs')}:</span>
+                    <span className="font-semibold text-blue-700 dark:text-blue-300">{h.courseName || "Umumiy ta'lim"}</span>
+                  </div>
+                  <div className="flex items-center justify-between font-medium">
                     <span className="text-gray-500">Summa:</span>
                     <span className="text-sm font-bold text-emerald-600 dark:text-emerald-400">{formatCurrency(h.amount)}</span>
                   </div>
@@ -1336,14 +1370,26 @@ export default function TuitionPage() {
       {/* Payment Modal */}
       <Modal
         isOpen={isPaymentModalOpen}
-        onClose={() => setIsPaymentModalOpen(false)}
+        onClose={() => {
+          setIsPaymentModalOpen(false);
+          setSelectedStudentForPayment(null);
+          setSelectedCourseForPayment(null);
+          setSelectedAmountForPayment(null);
+        }}
         title={t('tuition.recordPaymentTitle', 'Record Student Payment')}
         subtitle={t('tuition.recordPaymentSubtitle', 'Log received tuition payment into EDUCO ledger')}
       >
         <PaymentForm
           defaultStudentId={selectedStudentForPayment}
+          defaultCourseId={selectedCourseForPayment}
+          defaultAmount={selectedAmountForPayment}
           onSubmit={handleRecordPayment}
-          onCancel={() => setIsPaymentModalOpen(false)}
+          onCancel={() => {
+            setIsPaymentModalOpen(false);
+            setSelectedStudentForPayment(null);
+            setSelectedCourseForPayment(null);
+            setSelectedAmountForPayment(null);
+          }}
           isLoading={actionLoading}
         />
       </Modal>

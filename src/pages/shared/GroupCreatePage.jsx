@@ -61,6 +61,7 @@ import { fileToCompressedDataUrl } from '@/services/settingsService';
 import { ROLES } from '@/lib/constants';
 import { formatUzPhone, cleanUzPhone } from '@/utils/phoneFormat';
 import { findScheduleConflicts, describeScheduleConflict, toDayNumbers } from '@/utils/scheduleConflict';
+import { accessibleBranches, branchForNewRecords, groupBranchId, scopeUsers } from '@/lib/branches';
 
 const groupSchema = z.object({
   name: z.string().min(2, 'Guruh nomi kamida 2 ta belgidan iborat bo‘lishi kerak'),
@@ -144,6 +145,14 @@ export default function GroupCreatePage() {
 
   // Enrolled Students state
   const [allStudents, setAllStudents] = useState([]);
+  // Branch (filial) the group lives in: picked for a new group, fixed for an existing one.
+  const [newGroupBranchId, setNewGroupBranchId] = useState(() => branchForNewRecords());
+  const [editBranchId, setEditBranchId] = useState(null);
+  const groupBranch = isEditing ? editBranchId || branchForNewRecords() : newGroupBranchId;
+  const branchOptions = useMemo(() => accessibleBranches(profile), [profile]);
+  // Only teachers & students of the group's branch are offered, so branches never mix.
+  const branchTeachers = useMemo(() => scopeUsers(teachers, groupBranch), [teachers, groupBranch]);
+  const branchStudents = useMemo(() => scopeUsers(allStudents, groupBranch), [allStudents, groupBranch]);
   const [selectedStudentIds, setSelectedStudentIds] = useState([]);
   const [studentSearch, setStudentSearch] = useState('');
   const [studentFilter, setStudentFilter] = useState('all'); // 'all' | 'unassigned' | 'selected'
@@ -297,7 +306,7 @@ export default function GroupCreatePage() {
   }, [cleanNewMotherPhone]);
 
   const filteredStudents = useMemo(() => {
-    let list = allStudents;
+    let list = branchStudents;
 
     if (studentFilter === 'selected') {
       list = list.filter((s) => selectedStudentIds.includes(s.id));
@@ -324,7 +333,7 @@ export default function GroupCreatePage() {
         username.includes(q)
       );
     });
-  }, [allStudents, studentSearch, studentFilter, selectedStudentIds]);
+  }, [branchStudents, studentSearch, studentFilter, selectedStudentIds]);
 
   const handleCreateInlineStudent = async (e) => {
     e?.preventDefault?.();
@@ -361,6 +370,7 @@ export default function GroupCreatePage() {
         role: ROLES.STUDENT,
         password: finalPassword,
         isActive: true,
+        branch_ids: [groupBranch],
       });
 
       setAllStudents((prev) => [createdStudent, ...prev]);
@@ -445,13 +455,34 @@ export default function GroupCreatePage() {
     }
   }, [selectedCourseId, courses, isEditing, setValue, watch]);
 
+  // A teacher opens groups only in their own subject(s): the courses on their profile, or
+  // failing that the courses of groups they already teach.
+  const visibleCourses = useMemo(() => {
+    if (!isTeacher) return courses;
+    const myCourseIds = new Set(Array.isArray(profile?.course_ids) ? profile.course_ids : []);
+    if (profile?.course_id) myCourseIds.add(profile.course_id);
+    const mySubject = String(profile?.subject || profile?.specialty || '').trim().toLowerCase();
+    allGroups
+      .filter((g) => (g.teacher_id || g.teacherId) === profile?.id)
+      .forEach((g) => g.course_id && myCourseIds.add(g.course_id));
+    return courses.filter(
+      (c) => myCourseIds.has(c.id) || (mySubject && String(c.name || '').trim().toLowerCase() === mySubject)
+    );
+  }, [isTeacher, courses, allGroups, profile]);
+
+  useEffect(() => {
+    if (isTeacher && !isEditing && visibleCourses.length === 1 && !watch('courseId')) {
+      setValue('courseId', visibleCourses[0].id, { shouldValidate: true });
+    }
+  }, [isTeacher, isEditing, visibleCourses, setValue, watch]);
+
   // Load courses, teachers and all existing groups
   const loadData = async () => {
     setLoadingOptions(true);
     try {
       const [courseRes, teacherRes, groupRes] = await Promise.all([
         getCourses({ status: 'active', limit: 100 }),
-        getTeachers(),
+        getTeachers({ branchId: 'all' }),
         getGroups({ limit: 100 }),
       ]);
       setCourses(courseRes.courses || []);
@@ -496,6 +527,7 @@ export default function GroupCreatePage() {
       getGroupById(id)
         .then((grp) => {
           if (grp && mounted) {
+            setEditBranchId(groupBranchId(grp));
             if (grp.avatar_url || grp.image_url) {
               setAvatarUrl(grp.avatar_url || grp.image_url);
             }
@@ -639,9 +671,10 @@ export default function GroupCreatePage() {
         role: ROLES.TEACHER,
         courseId: selectedCourseId || null,
         subject: selectedCourse?.name || '',
+        branch_ids: [groupBranch],
       });
       toast.success(`Ustoz "${firstName} ${lastName}" muvaffaqiyatli qo‘shildi va biriktirildi!`);
-      const teacherRes = await getTeachers();
+      const teacherRes = await getTeachers({ branchId: 'all' });
       setTeachers(teacherRes || []);
       setValue('teacherId', created.id);
       setIsCreatingInlineTeacher(false);
@@ -681,6 +714,7 @@ export default function GroupCreatePage() {
         image_url: avatarUrl,
         student_ids: selectedStudentIds,
         enrolled_count: selectedStudentIds.length,
+        ...(isEditing ? {} : { branch_id: groupBranch }),
         days: selectedDays,
         startTime,
         endTime,
@@ -696,6 +730,7 @@ export default function GroupCreatePage() {
             groupId: id || '__new_group__',
             teacherId: actualTeacherId,
             room: data.room,
+            branchId: groupBranch,
             days: toDayNumbers(selectedDays),
             startTime,
             endTime,
@@ -990,18 +1025,20 @@ export default function GroupCreatePage() {
                 <label className="text-[13px] font-medium text-gray-700 dark:text-gray-300">
                   Kurs fani / Ta‘lim yo‘nalishi <span className="text-brand-red">*</span>
                 </label>
-                <button
-                  type="button"
-                  onClick={() => setIsCreatingInlineCourse(!isCreatingInlineCourse)}
-                  className="inline-flex items-center gap-1 text-[11px] font-bold text-blue-600 hover:text-blue-700 dark:text-blue-400 hover:underline cursor-pointer"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                  <span>{isCreatingInlineCourse ? 'Yopish' : 'Yangi yo‘nalish'}</span>
-                </button>
+                {!isTeacher && (
+                  <button
+                    type="button"
+                    onClick={() => setIsCreatingInlineCourse(!isCreatingInlineCourse)}
+                    className="inline-flex items-center gap-1 text-[11px] font-bold text-blue-600 hover:text-blue-700 dark:text-blue-400 hover:underline cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>{isCreatingInlineCourse ? 'Yopish' : 'Yangi yo‘nalish'}</span>
+                  </button>
+                )}
               </div>
 
               {/* Inline Course Creation Card */}
-              {isCreatingInlineCourse && (
+              {isCreatingInlineCourse && !isTeacher && (
                 <div className="p-4 rounded-2xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 space-y-3 animate-fade-in mb-3">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
@@ -1082,7 +1119,7 @@ export default function GroupCreatePage() {
                 placeholder="Kursni tanlang..."
                 headerTitle="O‘quv kurslari"
                 icon={BookOpen}
-                options={courses.map((c) => ({
+                options={visibleCourses.map((c) => ({
                   value: c.id,
                   label: c.name,
                   subtitle: `${c.code || ''} • ${c.duration_months ? c.duration_months + ' oy' : 'Asosiy kurs'}`,
@@ -1091,7 +1128,17 @@ export default function GroupCreatePage() {
                 error={errors.courseId?.message}
               />
 
-              {courses.length === 0 && !isCreatingInlineCourse && (
+              {loadingOptions && courses.length === 0 && (
+                <p className="text-xs text-gray-500 dark:text-gray-400">Fanlar yuklanmoqda…</p>
+              )}
+
+              {isTeacher && !loadingOptions && courses.length > 0 && visibleCourses.length === 0 && (
+                <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 text-xs text-amber-800 dark:text-amber-300">
+                  Sizga hali fan biriktirilmagan. Guruh ochish uchun administrator profilingizga fan biriktirishi kerak.
+                </div>
+              )}
+
+              {!isTeacher && !loadingOptions && courses.length === 0 && !isCreatingInlineCourse && (
                 <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 text-xs text-amber-800 dark:text-amber-300 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <span>Tizimda hali kurslar mavjud emas. Yuqoridagi tugma orqali yo‘nalish yarating!</span>
                   <Button
@@ -1346,7 +1393,7 @@ export default function GroupCreatePage() {
                 icon={GraduationCap}
                 options={[
                   { value: '', label: 'Biriktirilmagan (Keyinroq belgilash)' },
-                  ...teachers.map((t) => ({
+                  ...branchTeachers.map((t) => ({
                     value: t.id,
                     label: `${t.first_name || ''} ${t.last_name || ''}`.trim() || t.username,
                     subtitle: `@${t.username} • ${t.phone || 'O‘qituvchi'}`,
@@ -1359,7 +1406,7 @@ export default function GroupCreatePage() {
                   ✓ Siz ushbu guruhga asosiy o‘qituvchi sifatida biriktirilasiz
                 </p>
               )}
-              {teachers.length === 0 && !isCreatingInlineTeacher && !isTeacher && (
+              {branchTeachers.length === 0 && !isCreatingInlineTeacher && !isTeacher && (
                 <div className="p-3 rounded-xl bg-blue-50/80 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 text-xs text-blue-900 dark:text-blue-300 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <span>Hozircha tizimda o‘qituvchilar yo‘q. Yuqoridagi tugma orqali o‘qituvchini tezkor qo‘shishingiz yoki guruhni hozircha o‘qituvchisiz saqlashingiz mumkin.</span>
                   <Button
@@ -1387,6 +1434,24 @@ export default function GroupCreatePage() {
                 {...register('room')}
               />
             </div>
+
+            {/* Branch: only offered to people who work in more than one */}
+            {!isEditing && branchOptions.length > 1 && (
+              <div className="space-y-1">
+                <label className="text-[13px] font-medium text-gray-700 dark:text-gray-300">Filial</label>
+                <Select
+                  value={newGroupBranchId}
+                  onChange={(e) => {
+                    setNewGroupBranchId(e.target.value);
+                    setSelectedStudentIds([]);
+                  }}
+                  options={branchOptions.map((b) => ({ value: b.id, label: b.name }))}
+                />
+                <p className="text-[11px] text-gray-500 dark:text-gray-400">
+                  Guruhga faqat shu filial o‘quvchilari qo‘shiladi.
+                </p>
+              </div>
+            )}
           </div>
         </Card>
 
@@ -1817,7 +1882,7 @@ export default function GroupCreatePage() {
               }`}
             >
               <Users className="w-4 h-4 text-purple-600" />
-              <span>1-yo‘l: Mavjud o‘quvchilardan tanlash ({allStudents.length} ta)</span>
+              <span>1-yo‘l: Mavjud o‘quvchilardan tanlash ({branchStudents.length} ta)</span>
             </button>
             <button
               type="button"
@@ -2075,7 +2140,7 @@ export default function GroupCreatePage() {
                           : 'text-gray-500 hover:text-gray-700 dark:hover:text-gray-300'
                       }`}
                     >
-                      Barchasi ({allStudents.length})
+                      Barchasi ({branchStudents.length})
                     </button>
                     <button
                       type="button"

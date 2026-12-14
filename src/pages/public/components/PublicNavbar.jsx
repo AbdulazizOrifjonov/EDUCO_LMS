@@ -26,6 +26,8 @@ import {
 } from 'lucide-react';
 import useAuth from '@/hooks/useAuth';
 import useTheme from '@/hooks/useTheme';
+import NavbarNewYearOrnaments from '@/components/NavbarNewYearOrnaments';
+import EducoFestiveLogo from '@/components/EducoFestiveLogo';
 import LanguageSelector, { LanguageFlag } from '@/components/LanguageSelector';
 import { SUPPORTED_LANGUAGES } from '@/lib/constants';
 
@@ -290,19 +292,9 @@ export default function PublicNavbar({ settings }) {
             className="flex items-center group focus:outline-none shrink-0"
             title="EDUCO"
           >
-            <img
-              src="/educo-logo.png"
-              alt="EDUCO"
-              width="160"
-              height="36"
-              className="h-7 sm:h-8 lg:h-9 w-auto object-contain dark:hidden group-hover:scale-102 transition-transform shrink-0"
-            />
-            <img
-              src="/educo-logo-white.png"
-              alt="EDUCO"
-              width="160"
-              height="36"
-              className="h-7 sm:h-8 lg:h-9 w-auto object-contain hidden dark:block group-hover:scale-102 transition-transform shrink-0"
+            <EducoFestiveLogo
+              variant="auto"
+              imgClassName="h-7 sm:h-8 lg:h-9 w-auto object-contain group-hover:scale-102 transition-transform shrink-0"
             />
           </a>
 
@@ -571,6 +563,7 @@ export default function PublicNavbar({ settings }) {
           </div>
         )}
       </div>
+      <NavbarNewYearOrnaments />
     </header>
   );
 }

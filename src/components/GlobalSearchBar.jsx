@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { useSearch } from '@/context/SearchContext';
 import { localStore } from '@/lib/localStore';
+import { scopeGroups, scopeUsers } from '@/lib/branches';
 import Avatar from '@/components/ui/Avatar';
 
 export default function GlobalSearchBar({
@@ -124,7 +125,7 @@ export default function GlobalSearchBar({
     const qDigits = q.replace(/\D/g, '');
 
     // 1. Users (Teachers & Students)
-    const allUsers = localStore.getUsers() || [];
+    const allUsers = scopeUsers(localStore.getUsers() || []);
     const matchedUsers = allUsers
       .filter((u) => {
         const firstName = (u.first_name || '').toLowerCase();
@@ -154,7 +155,7 @@ export default function GlobalSearchBar({
       .slice(0, 5);
 
     // 2. Groups
-    const allGroups = localStore.getGroups() || [];
+    const allGroups = scopeGroups(localStore.getGroups() || []);
     const matchedGroups = allGroups
       .filter((g) => {
         const name = (g.name || '').toLowerCase();

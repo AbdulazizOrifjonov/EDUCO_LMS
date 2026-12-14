@@ -94,7 +94,11 @@ export default function AdminDashboard() {
       loadData(false, true);
     };
     window.addEventListener('educo-data-sync', handleSync);
-    return () => window.removeEventListener('educo-data-sync', handleSync);
+    window.addEventListener('educo-branch-change', handleSync);
+    return () => {
+      window.removeEventListener('educo-data-sync', handleSync);
+      window.removeEventListener('educo-branch-change', handleSync);
+    };
   }, []);
 
   if (loading) {

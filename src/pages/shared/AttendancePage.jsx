@@ -31,6 +31,7 @@ import {
   ChevronRight,
   ShieldCheck,
   Lock,
+  MapPin,
 } from 'lucide-react';
 import useAuth from '@/hooks/useAuth';
 import Card from '@/components/ui/Card';
@@ -63,6 +64,63 @@ const AttendanceReport = React.lazy(() => import('./AttendanceReport'));
 
 /** Rate for display: "—" until attendance has been recorded. */
 const pct = (value) => (typeof value === 'number' ? `${value}%` : '—');
+
+/** Text and bar colours for an attendance percentage; null means no data yet. */
+const rateTone = (value) => {
+  if (typeof value !== 'number') return { text: 'text-gray-400 dark:text-gray-500', bar: 'bg-gray-300 dark:bg-gray-600' };
+  if (value >= 85) return { text: 'text-emerald-600 dark:text-emerald-400', bar: 'bg-emerald-500' };
+  if (value >= 65) return { text: 'text-amber-600 dark:text-amber-400', bar: 'bg-amber-400' };
+  return { text: 'text-rose-600 dark:text-rose-400', bar: 'bg-rose-500' };
+};
+
+function KpiTile({ icon: Icon, label, value, isRate = false }) {
+  const empty = isRate && typeof value !== 'number';
+  const tone = isRate ? rateTone(value).text : 'text-gray-900 dark:text-white';
+  return (
+    <div className="min-w-0 rounded-xl border border-gray-200/80 bg-gray-50/60 px-3.5 py-3 dark:border-white/[0.07] dark:bg-white/[0.02]">
+      <p className="flex min-w-0 items-center gap-1.5 text-[11px] font-medium text-gray-500 dark:text-gray-400">
+        <Icon className="h-3.5 w-3.5 shrink-0" />
+        <span className="truncate">{label}</span>
+      </p>
+      <p className={`mt-1 text-xl font-bold leading-tight tabular-nums ${tone}`}>
+        {isRate ? pct(value) : value}
+        {empty && <span className="ml-1.5 text-[11px] font-medium text-gray-400">ma'lumot yo'q</span>}
+      </p>
+    </div>
+  );
+}
+
+/** Up to six recent lessons: bar height is the attendance rate, labelled with date and weekday. */
+function RecentLessonsChart({ bars }) {
+  if (!bars?.length) {
+    return (
+      <div className="flex h-[104px] items-center justify-center rounded-lg border border-dashed border-gray-200 text-xs text-gray-400 dark:border-white/[0.08]">
+        Hali davomat olinmagan
+      </div>
+    );
+  }
+  return (
+    <div className="flex items-end gap-2">
+      {bars.map((bar, idx) => {
+        const tone = rateTone(bar.rate);
+        return (
+          <div
+            key={`${bar.date}-${idx}`}
+            className="flex min-w-0 flex-1 flex-col items-center gap-1.5"
+            title={`${bar.date} (${bar.day}): ${bar.rate}%`}
+          >
+            <span className={`text-[11px] font-semibold tabular-nums ${tone.text}`}>{bar.rate}%</span>
+            <div className="flex h-14 w-full max-w-[40px] items-end overflow-hidden rounded-md bg-gray-200/70 dark:bg-white/[0.06]">
+              <div className={`w-full rounded-md ${tone.bar}`} style={{ height: `${Math.max(bar.rate, 4)}%` }} />
+            </div>
+            <span className="text-[10px] leading-none text-gray-600 tabular-nums dark:text-gray-300">{bar.date}</span>
+            <span className="text-[10px] leading-none text-gray-400">{bar.day}</span>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
 
 export default function AttendancePage() {
   const { t } = useTranslation();
@@ -190,6 +248,20 @@ export default function AttendancePage() {
     if (activeTab === 'analytics') {
       loadAnalytics();
     }
+  }, [activeTab, loadAnalytics]);
+
+  useEffect(() => {
+    const handleSync = () => {
+      if (activeTab === 'analytics') {
+        loadAnalytics();
+      }
+    };
+    window.addEventListener('educo-branch-change', handleSync);
+    window.addEventListener('educo-data-sync', handleSync);
+    return () => {
+      window.removeEventListener('educo-branch-change', handleSync);
+      window.removeEventListener('educo-data-sync', handleSync);
+    };
   }, [activeTab, loadAnalytics]);
 
   // If logged in as teacher, auto-set drillTeacher to own profile
@@ -1035,12 +1107,22 @@ export default function AttendancePage() {
                     Markaz umumiy davomati
                   </span>
                   <div className="flex items-baseline gap-2 mt-1">
-                    <span className="text-3xl font-extrabold text-emerald-600 dark:text-emerald-400">
+                    <span className={`text-3xl font-extrabold ${rateTone(analyticsData?.overallRate).text}`}>
                       {pct(analyticsData?.overallRate)}
                     </span>
-                    <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800">
-                      A'lo
-                    </span>
+                    {typeof analyticsData?.overallRate === 'number' && (
+                      <span
+                        className={`text-xs font-semibold px-2 py-0.5 rounded-full border ${
+                          analyticsData.overallRate >= 85
+                            ? 'text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 border-emerald-200 dark:border-emerald-800'
+                            : analyticsData.overallRate >= 65
+                            ? 'text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/60 border-amber-200 dark:border-amber-800'
+                            : 'text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/60 border-rose-200 dark:border-rose-800'
+                        }`}
+                      >
+                        {analyticsData.overallRate >= 85 ? "A'lo" : analyticsData.overallRate >= 65 ? 'Qoniqarli' : 'Past'}
+                      </span>
+                    )}
                   </div>
                 </div>
                 <div className="w-12 h-12 rounded-2xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
@@ -1510,190 +1592,165 @@ export default function AttendancePage() {
             /* LEVEL 2: TANLANGAN USTOZNING GURUHLARI VA STATISTIKASI PANELI             */
             /* ========================================================================= */
             <div className="space-y-5 animate-fade-in">
-              {/* Navigation Bar / Breadcrumb */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-surface-dark-secondary p-4 rounded-2xl border border-gray-200 dark:border-gray-800 shadow-xs">
-                <div className="flex items-center gap-2 flex-wrap text-sm">
-                  <button
-                    type="button"
-                    onClick={backToLevel1}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-semibold text-xs bg-gray-100 hover:bg-gray-200 dark:bg-surface-dark-tertiary dark:hover:bg-gray-700 text-gray-700 dark:text-gray-200 transition-colors cursor-pointer"
-                  >
-                    <ArrowLeft className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                    Barcha xodimlarga qaytish
-                  </button>
-                  <div className="flex items-center gap-1.5 text-xs text-gray-400">
-                    <span
-                      onClick={backToLevel1}
-                      className="hover:text-emerald-600 dark:hover:text-emerald-400 cursor-pointer font-medium"
-                    >
-                      Barcha xodimlar
-                    </span>
-                    <ChevronRight className="w-3.5 h-3.5" />
-                    <span className="font-bold text-emerald-600 dark:text-emerald-400">
-                      {drillTeacher.fullName}
-                    </span>
-                  </div>
-                </div>
+              {/* Breadcrumb */}
+              <nav className="flex min-w-0 items-center gap-1.5 text-sm" aria-label="Breadcrumb">
+                <button
+                  type="button"
+                  onClick={backToLevel1}
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 font-medium text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-white/[0.06] dark:hover:text-white"
+                >
+                  <ArrowLeft className="h-4 w-4" />
+                  Barcha xodimlar
+                </button>
+                <ChevronRight className="h-4 w-4 shrink-0 text-gray-300 dark:text-gray-600" />
+                <span className="truncate font-semibold text-gray-900 dark:text-white">{drillTeacher.fullName}</span>
+              </nav>
 
-                <span className="text-xs text-gray-500 dark:text-gray-400 font-medium">
-                  Ushbu ustozda <strong className="text-emerald-600 dark:text-emerald-400 font-bold">{drillTeacher.groups?.length || 0} ta guruh</strong> mavjud
-                </span>
-              </div>
-
-              {/* Teacher Passport / KPI Header */}
-              <Card noPadding>
-                <div className="p-5 bg-gradient-to-br from-white to-emerald-50/20 dark:from-surface-dark-secondary dark:to-[#0f2420]/30 rounded-2xl border border-emerald-500/20 dark:border-emerald-500/25">
-                  <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-                    <div className="flex items-center gap-4">
-                      <Avatar name={drillTeacher.fullName} size="xl" src={drillTeacher.avatar_url} />
-                      <div>
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <h2 className="text-xl font-bold text-gray-900 dark:text-gray-100">
-                            {drillTeacher.fullName}
-                          </h2>
-                          {getRoleBadge(drillTeacher.role || 'teacher')}
-                        </div>
-                        <div className="flex items-center gap-3 text-xs text-gray-500 dark:text-gray-400 mt-1.5 flex-wrap">
-                          <span>@{drillTeacher.username}</span>
-                          <span>•</span>
-                          <span>{drillTeacher.phone || drillTeacher.email || "Telefon kiritilmagan"}</span>
-                        </div>
+              {/* Teacher header */}
+              <section className="rounded-2xl border border-gray-200/80 bg-white p-5 dark:border-white/[0.07] dark:bg-surface-dark-secondary">
+                <div className="flex flex-col gap-5 2xl:flex-row 2xl:items-center 2xl:justify-between">
+                  <div className="flex min-w-0 items-center gap-4">
+                    <Avatar name={drillTeacher.fullName} size="xl" src={drillTeacher.avatar_url} />
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h2 className="truncate text-xl font-bold text-gray-900 dark:text-white">{drillTeacher.fullName}</h2>
+                        {getRoleBadge(drillTeacher.role || 'teacher')}
                       </div>
-                    </div>
-
-                    {/* Teacher KPI Badges */}
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 bg-white dark:bg-surface-dark-tertiary p-3 rounded-2xl border border-gray-200/70 dark:border-gray-700/70">
-                      <div className="text-center px-2 sm:px-3">
-                        <span className="text-[10px] uppercase font-bold text-gray-400 block truncate">Ustoz davomati</span>
-                        <span className="text-lg font-black text-emerald-600 dark:text-emerald-400">
-                          {pct(drillTeacher.teacherSelfRate)}
-                        </span>
-                      </div>
-                      <div className="text-center px-2 sm:px-3 border-l border-gray-200 dark:border-gray-700">
-                        <span className="text-[10px] uppercase font-bold text-gray-400 block truncate">O'tgan darslari</span>
-                        <span className="text-lg font-black text-gray-900 dark:text-white">
-                          {drillTeacher.lessonsTaughtCount ?? 0} ta
-                        </span>
-                      </div>
-                      <div className="text-center px-2 sm:px-3 border-t sm:border-t-0 sm:border-l border-gray-200 dark:border-gray-700 pt-2 sm:pt-0">
-                        <span className="text-[10px] uppercase font-bold text-gray-400 block truncate">Guruhlari</span>
-                        <span className="text-lg font-black text-brand-navy dark:text-blue-400">
-                          {drillTeacher.groupsCount} ta
-                        </span>
-                      </div>
-                      <div className="text-center px-2 sm:px-3 border-t sm:border-t-0 border-l border-gray-200 dark:border-gray-700 pt-2 sm:pt-0">
-                        <span className="text-[10px] uppercase font-bold text-gray-400 block truncate">Guruhlar davomati</span>
-                        <span className="text-lg font-black text-emerald-600 dark:text-emerald-400">
-                          {pct(drillTeacher.teacherRate)}
-                        </span>
+                      <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm text-gray-500 dark:text-gray-400">
+                        <span>@{drillTeacher.username}</span>
+                        <span aria-hidden="true" className="text-gray-300 dark:text-gray-600">•</span>
+                        <span className="tabular-nums">{drillTeacher.phone || drillTeacher.email || 'Telefon kiritilmagan'}</span>
                       </div>
                     </div>
                   </div>
-                </div>
-              </Card>
 
-              {/* Teacher's Groups Grid */}
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <h3 className="font-bold text-gray-900 dark:text-gray-100 text-base flex items-center gap-2">
-                    <Layers className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                    Ustozning guruhlari ro'yxati ({drillTeacher.groups?.length || 0} ta)
-                  </h3>
-                  <span className="text-xs text-gray-400">Guruh ustiga bosib talabalar davomatiga o'ting</span>
+                  <div className="grid shrink-0 grid-cols-2 gap-2.5 sm:grid-cols-4 2xl:w-[640px]">
+                    <KpiTile icon={UserCheck} label="Ustoz davomati" value={drillTeacher.teacherSelfRate} isRate />
+                    <KpiTile icon={BookOpen} label="O'tilgan darslar" value={`${drillTeacher.lessonsTaughtCount ?? 0} ta`} />
+                    <KpiTile icon={Layers} label="Guruhlar" value={`${drillTeacher.groupsCount ?? drillTeacher.groups?.length ?? 0} ta`} />
+                    <KpiTile icon={Percent} label="Guruhlar davomati" value={drillTeacher.teacherRate} isRate />
+                  </div>
                 </div>
+              </section>
+
+              {/* Teacher's groups */}
+              <section className="space-y-3">
+                <h3 className="flex items-center gap-2 text-base font-semibold text-gray-900 dark:text-white">
+                  <Layers className="h-4 w-4 text-gray-400" />
+                  Guruhlari
+                  <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-semibold text-gray-600 tabular-nums dark:bg-white/[0.06] dark:text-gray-300">
+                    {drillTeacher.groups?.length || 0}
+                  </span>
+                </h3>
 
                 {(drillTeacher.groups || []).length === 0 ? (
-                  <div className="py-12 text-center text-gray-400 bg-white dark:bg-surface-dark-secondary rounded-2xl border border-gray-200 dark:border-gray-800">
+                  <div className="rounded-2xl border border-dashed border-gray-200 bg-white py-12 text-center text-sm text-gray-400 dark:border-white/[0.08] dark:bg-surface-dark-secondary">
                     Ushbu ustozga biriktirilgan guruhlar topilmadi.
                   </div>
                 ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {drillTeacher.groups.map((grp) => (
-                      <Card key={grp.id} noPadding>
-                        <div className="p-5 flex flex-col justify-between h-full bg-white dark:bg-surface-dark-secondary rounded-2xl border border-gray-200/80 dark:border-gray-800 hover:border-emerald-500/40 dark:hover:border-emerald-500/40 transition-all shadow-xs">
-                          <div>
-                            <div className="flex items-start justify-between gap-3 mb-2">
-                              <div>
-                                <h4 className="font-bold text-gray-900 dark:text-gray-100 text-base hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">
-                                  {grp.name}
-                                </h4>
-                                <span className="inline-block mt-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-500/15 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-500/30">
-                                  {grp.courseName}
-                                </span>
+                  <div
+                    className={`grid gap-4 ${
+                      drillTeacher.groups.length === 1 ? 'grid-cols-1' : 'grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3'
+                    }`}
+                  >
+                    {drillTeacher.groups.map((grp) => {
+                      const wide = drillTeacher.groups.length === 1;
+                      return (
+                        <article
+                          key={grp.id}
+                          className="flex flex-col rounded-2xl border border-gray-200/80 bg-white p-5 transition-colors hover:border-gray-300 dark:border-white/[0.07] dark:bg-surface-dark-secondary dark:hover:border-white/[0.14]"
+                        >
+                          <div className={`flex flex-1 flex-col gap-5 ${wide ? 'lg:flex-row lg:items-stretch' : ''}`}>
+                            {/* Group info */}
+                            <div className="flex min-w-0 flex-1 flex-col gap-4">
+                              <div className="flex items-start justify-between gap-4">
+                                <div className="min-w-0">
+                                  <button
+                                    type="button"
+                                    onClick={() => selectGroupDrill(grp)}
+                                    className="block max-w-full truncate text-left text-base font-semibold text-gray-900 transition-colors hover:text-blue-600 dark:text-white dark:hover:text-blue-400"
+                                  >
+                                    {grp.name}
+                                  </button>
+                                  {grp.courseName && (
+                                    <span className="mt-1.5 inline-flex rounded-md bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-600/20 dark:bg-emerald-500/10 dark:text-emerald-300 dark:ring-emerald-400/20">
+                                      {grp.courseName}
+                                    </span>
+                                  )}
+                                </div>
+                                <div className="shrink-0 text-right">
+                                  <p className="text-[11px] font-medium text-gray-500 dark:text-gray-400">Guruh davomati</p>
+                                  <p className={`text-2xl font-bold leading-tight tabular-nums ${rateTone(grp.groupRate).text}`}>
+                                    {pct(grp.groupRate)}
+                                  </p>
+                                </div>
                               </div>
 
-                              <div className="text-right">
-                                <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">
-                                  Guruh davomati
-                                </span>
-                                <span
-                                  className={`text-xl font-black ${
-                                    grp.groupRate >= 90
-                                      ? 'text-emerald-600 dark:text-emerald-400'
-                                      : grp.groupRate >= 80
-                                      ? 'text-teal-600 dark:text-teal-400'
-                                      : grp.groupRate >= 70
-                                      ? 'text-amber-600 dark:text-amber-400'
-                                      : 'text-rose-600 dark:text-rose-400'
-                                  }`}
-                                >
-                                  {pct(grp.groupRate)}
-                                </span>
-                              </div>
+                              <dl className="grid gap-2 text-sm">
+                                <div className="flex min-w-0 items-center gap-2.5">
+                                  <dt className="flex shrink-0 items-center gap-2 text-gray-500 dark:text-gray-400">
+                                    <Calendar className="h-4 w-4 text-gray-400" />
+                                    Jadval
+                                  </dt>
+                                  <dd className="truncate font-medium text-gray-900 dark:text-gray-100">{grp.schedule || '—'}</dd>
+                                </div>
+                                <div className="flex min-w-0 items-center gap-2.5">
+                                  <dt className="flex shrink-0 items-center gap-2 text-gray-500 dark:text-gray-400">
+                                    <MapPin className="h-4 w-4 text-gray-400" />
+                                    Xona
+                                  </dt>
+                                  <dd className="truncate font-medium text-gray-900 dark:text-gray-100">{grp.room || '—'}</dd>
+                                </div>
+                                <div className="flex min-w-0 items-center gap-2.5">
+                                  <dt className="flex shrink-0 items-center gap-2 text-gray-500 dark:text-gray-400">
+                                    <Users className="h-4 w-4 text-gray-400" />
+                                    Talabalar
+                                  </dt>
+                                  <dd className="font-medium tabular-nums text-gray-900 dark:text-gray-100">{grp.enrolledCount ?? 0} nafar</dd>
+                                </div>
+                              </dl>
                             </div>
 
-                            <div className="space-y-1 text-xs text-gray-500 dark:text-gray-400 my-3">
-                              <p>📅 Jadval: <strong className="text-gray-700 dark:text-gray-300">{grp.schedule}</strong></p>
-                              <p>📍 Xona: <strong className="text-gray-700 dark:text-gray-300">{grp.room}</strong></p>
-                              <p>👥 Talabalar: <strong className="text-gray-700 dark:text-gray-300">{grp.enrolledCount} nafar</strong></p>
-                            </div>
-
-                            {/* Mini Daily Chart */}
-                            <div className="bg-gray-50 dark:bg-surface-dark-tertiary p-2.5 rounded-xl border border-gray-100 dark:border-gray-800 mb-4">
-                              <span className="text-[10px] font-bold text-gray-400 block mb-1">So'nggi darslar davomati:</span>
-                              <div className="flex items-end gap-1.5 h-8">
-                                {(grp.dailyChart || []).map((chartBar, bIdx) => (
-                                  <div key={bIdx} className="flex-1 flex flex-col items-center gap-0.5">
-                                    <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-t-xs h-6 relative flex items-end overflow-hidden">
-                                      <div
-                                        className="w-full bg-gradient-to-t from-red-500 via-amber-400 to-emerald-500"
-                                        style={{ height: `${chartBar.rate}%` }}
-                                      />
-                                    </div>
-                                    <span className="text-[8px] text-gray-400 font-mono">{chartBar.day}</span>
-                                  </div>
-                                ))}
-                              </div>
+                            {/* Recent lessons */}
+                            <div
+                              className={`rounded-xl border border-gray-100 bg-gray-50/70 p-3.5 dark:border-white/[0.05] dark:bg-white/[0.02] ${
+                                wide ? 'lg:w-[440px] lg:shrink-0' : ''
+                              }`}
+                            >
+                              <p className="mb-3 text-xs font-medium text-gray-500 dark:text-gray-400">So'nggi darslar davomati</p>
+                              <RecentLessonsChart bars={grp.dailyChart} />
                             </div>
                           </div>
 
-                          {/* Action Buttons */}
-                          <div className="flex items-center gap-2 pt-3 border-t border-gray-100 dark:border-gray-800">
-                            <button
-                              type="button"
+                          <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-gray-100 pt-4 dark:border-white/[0.06]">
+                            <Button
+                              size="sm"
+                              icon={ChevronRight}
+                              iconPosition="right"
+                              className="flex-1 sm:flex-none"
                               onClick={() => selectGroupDrill(grp)}
-                              className="flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white transition-all shadow-md shadow-blue-600/20 dark:shadow-emerald-600/20 flex items-center justify-center gap-1.5 cursor-pointer"
                             >
-                              <span>Talabalar davomati (Foizda)</span>
-                              <ChevronRight className="w-3.5 h-3.5" />
-                            </button>
-                            <button
-                              type="button"
+                              Talabalar davomati
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="secondary"
+                              icon={ClipboardCheck}
+                              className="flex-1 sm:flex-none"
                               onClick={() => {
                                 setSelectedRosterGroupId(grp.id);
                                 setActiveTab('roster');
                               }}
-                              className="py-2 px-3 rounded-xl text-xs font-semibold border border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300 transition-colors cursor-pointer"
                             >
                               Davomat olish
-                            </button>
+                            </Button>
                           </div>
-                        </div>
-                      </Card>
-                    ))}
+                        </article>
+                      );
+                    })}
                   </div>
                 )}
-              </div>
+              </section>
             </div>
           ) : (
             /* ========================================================================= */

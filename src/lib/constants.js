@@ -91,3 +91,8 @@ export const NOTIFICATION_TYPES = {
   GRADE: 'grade',
   ATTENDANCE: 'attendance',
 };
+
+/** Branch (filial) ids. Records saved before branches existed belong to the main branch. */
+export const MAIN_BRANCH_ID = 'br-main';
+/** Owner-only view that spans every branch ("Barcha filiallar"). */
+export const ALL_BRANCHES = 'all';

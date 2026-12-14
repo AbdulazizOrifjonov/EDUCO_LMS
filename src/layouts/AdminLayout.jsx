@@ -28,6 +28,7 @@ import {
   ShieldAlert,
   Smartphone,
   Star,
+  Building2,
 } from 'lucide-react';
 import DashboardLayout from './DashboardLayout';
 
@@ -49,6 +50,12 @@ const ADMIN_NAV_ITEMS = [
     label: 'Users',
     path: '/admin/users',
     icon: Users,
+  },
+  {
+    labelKey: 'nav.branches',
+    label: 'Filiallar',
+    path: '/admin/branches',
+    icon: Building2,
   },
   {
     labelKey: 'nav.passwords',

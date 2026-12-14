@@ -25,6 +25,8 @@ import { localStore } from '@/lib/localStore';
 import InstallAppModal from '@/components/InstallAppModal';
 import Sidebar from './Sidebar';
 import LanguageSelector from '@/components/LanguageSelector';
+import NavbarNewYearOrnaments from '@/components/NavbarNewYearOrnaments';
+import EducoFestiveLogo from '@/components/EducoFestiveLogo';
 import useAuth from '@/hooks/useAuth';
 import useTheme from '@/hooks/useTheme';
 import useNotifications from '@/hooks/useNotifications';
@@ -36,6 +38,7 @@ import GlobalSearchBar from '@/components/GlobalSearchBar';
 import ImageCropperModal from '@/components/ui/ImageCropperModal';
 import { toast } from '@/components/ui/Toast';
 import { PageSkeleton } from '@/components/ui/Skeleton';
+import { setBranchSessionUser } from '@/lib/branches';
 import {
   getNotificationPermission,
   requestNotificationPermission,
@@ -70,6 +73,8 @@ export default function DashboardLayout({ sidebarItems = [], role = 'student', c
   const isChatPage = location.pathname.includes('/chat');
 
   const { user, profile, signOut } = useAuth();
+  // Services filter lists by the signed-in user's branch; set it before pages load their data.
+  if (profile?.id) setBranchSessionUser(profile);
   const { theme, toggleTheme } = useTheme();
   const { notifications = [], unreadCount = 0, markAsRead, markAllAsRead } = useNotifications();
 
@@ -357,14 +362,14 @@ export default function DashboardLayout({ sidebarItems = [], role = 'student', c
     e.target.value = '';
   };
 
-  const sidebarOffset = collapsed ? (isRtl ? 'lg:mr-20' : 'lg:ml-20') : isRtl ? 'lg:mr-64' : 'lg:ml-64';
+  const sidebarOffset = collapsed ? (isRtl ? 'lg:mr-20' : 'lg:ml-20') : isRtl ? 'lg:mr-[288px]' : 'lg:ml-[288px]';
   const headerOffset = collapsed
     ? isRtl
       ? 'left-0 right-0 lg:right-20'
       : 'left-0 right-0 lg:left-20'
     : isRtl
-    ? 'left-0 right-0 lg:right-64'
-    : 'left-0 right-0 lg:left-64';
+    ? 'left-0 right-0 lg:right-[288px]'
+    : 'left-0 right-0 lg:left-[288px]';
 
   const menuItemCls =
     'flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-start text-[13px] font-medium text-gray-700 transition-colors hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-white/5 dark:hover:text-white';
@@ -411,7 +416,7 @@ export default function DashboardLayout({ sidebarItems = [], role = 'student', c
             scrolled
               ? 'border-gray-200/90 shadow-[0_1px_12px_-6px_rgba(15,23,42,0.15)] dark:border-white/[0.07]'
               : 'border-gray-200/60 dark:border-white/[0.05]'
-          } ${isChatPage ? `shrink-0 ${isMobileChatOpen ? 'hidden md:flex' : 'flex'}` : `fixed top-0 flex ${headerOffset}`}`}
+          } ${isChatPage ? `relative shrink-0 ${isMobileChatOpen ? 'hidden md:flex' : 'flex'}` : `fixed top-0 flex ${headerOffset}`}`}
         >
           {mobileSearchOpen ? (
             <div className="animate-fade-in mx-auto flex w-full max-w-2xl items-center gap-2">
@@ -468,12 +473,7 @@ export default function DashboardLayout({ sidebarItems = [], role = 'student', c
                   }`}
                   title="EDUCO LMS"
                 >
-                  <img src="/educo-logo.png" alt="EDUCO" className="h-6 w-auto object-contain dark:hidden sm:h-7" />
-                  <img
-                    src="/educo-logo-white.png"
-                    alt="EDUCO"
-                    className="hidden h-6 w-auto object-contain dark:block sm:h-7"
-                  />
+                  <EducoFestiveLogo variant="auto" imgClassName="h-6 w-auto object-contain sm:h-7" />
                 </Link>
               </div>
 
@@ -779,6 +779,7 @@ export default function DashboardLayout({ sidebarItems = [], role = 'student', c
               </div>
             </>
           )}
+          <NavbarNewYearOrnaments />
         </header>
 
         {/* Main content */}
@@ -787,7 +788,7 @@ export default function DashboardLayout({ sidebarItems = [], role = 'student', c
           className={`w-full min-w-0 flex-1 overflow-x-clip ${
             isChatPage
               ? 'flex h-full max-h-full min-h-0 flex-1 flex-col overflow-hidden p-0 md:p-3'
-              : 'px-3 pb-20 pt-4 sm:px-5 sm:pb-10 sm:pt-5 lg:px-6 lg:pt-6 2xl:px-8'
+              : 'px-3 pb-20 pt-9 sm:px-5 sm:pb-10 sm:pt-10 lg:px-6 lg:pt-11 2xl:px-8'
           }`}
         >
           <div

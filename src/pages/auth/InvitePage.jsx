@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import Button from '@/components/ui/Button';
+import EducoFestiveLogo from '@/components/EducoFestiveLogo';
 
 const inviteSchema = z
   .object({
@@ -91,8 +92,7 @@ export default function InvitePage() {
           {/* Logo & Heading */}
           <div className="text-center mb-8">
             <div className="flex justify-center mb-4">
-              <img src="/educo-logo.png" alt="EDUCO" className="h-10 w-auto object-contain dark:hidden" />
-              <img src="/educo-logo-white.png" alt="EDUCO" className="h-10 w-auto object-contain hidden dark:block" />
+              <EducoFestiveLogo variant="auto" imgClassName="h-10 w-auto object-contain" />
             </div>
             <h1 className="text-2xl font-bold tracking-tight text-gray-900 dark:text-white">
               {t('auth.welcomeToEduco', 'Welcome to EDUCO')}

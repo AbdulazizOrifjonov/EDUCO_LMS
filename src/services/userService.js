@@ -2,6 +2,7 @@ import { supabase } from '@/lib/supabase';
 import { localStore } from '@/lib/localStore';
 import { enrollStudent } from '@/services/groupService';
 import { cleanUzPhone } from '@/utils/phoneFormat';
+import { branchForNewRecords, getActiveBranchId, scopeUsers } from '@/lib/branches';
 
 const isPlaceholder = !import.meta.env.VITE_SUPABASE_URL || import.meta.env.VITE_SUPABASE_URL.includes('placeholder');
 
@@ -87,6 +88,7 @@ export async function getUsers({
   currentUserRole = 'owner',
   currentUserId = null,
   currentUser = null,
+  branchId = getActiveBranchId(),
 } = {}) {
   if (!isPlaceholder) {
     try {
@@ -158,8 +160,8 @@ export async function getUsers({
     }
   }
 
-  // Local fallback
-  let list = localStore.getUsers();
+  // Local fallback: only people of the branch the user is working in.
+  let list = scopeUsers(localStore.getUsers(), branchId);
 
   if (status === 'active') {
     list = list.filter((u) => u.is_active);
@@ -255,10 +257,14 @@ export async function createUser({
   discount_reason = '',
   group_id = null,
   group_ids = [],
+  branch_ids = null,
 }) {
   if (role === 'owner') {
     throw new Error('Tizimda faqat 1 ta Boshliq (Owner) bo‘lishi mumkin!');
   }
+  // New people join the branch the creator is working in (the main one in the combined view).
+  const newUserBranchIds =
+    Array.isArray(branch_ids) && branch_ids.length ? [...new Set(branch_ids)] : [branchForNewRecords()];
 
   const rawFullName = (fullName || full_name || '').trim();
   const rawFirst = (firstName || '').trim();
@@ -401,6 +407,7 @@ export async function createUser({
     discount_amount: discount_amount !== undefined ? Number(discount_amount || 0) : 0,
     discount_type: discount_type || null,
     discount_reason: discount_reason || '',
+    branch_ids: newUserBranchIds,
   });
   return created;
 }
@@ -589,16 +596,16 @@ export async function resetUserPassword(email) {
 /**
  * Get all teachers helper
  */
-export async function getTeachers() {
-  const res = await getUsers({ role: 'teacher', limit: 100 });
+export async function getTeachers(options = {}) {
+  const res = await getUsers({ role: 'teacher', limit: 100, ...options });
   return res.users || [];
 }
 
 /**
  * Get all students helper
  */
-export async function getStudents() {
-  const res = await getUsers({ role: 'student', limit: 100 });
+export async function getStudents(options = {}) {
+  const res = await getUsers({ role: 'student', limit: 100000, ...options });
   return res.users || [];
 }
 

@@ -1,5 +1,6 @@
 import { supabase } from '@/lib/supabase';
 import { localStore } from '@/lib/localStore';
+import { branchForNewRecords, getActiveBranchId, scopeGroups, scopePayments, scopeUsers } from '@/lib/branches';
 import { createAuditLog } from './auditService';
 import { exportToCSV, formatDate, formatCurrency } from '@/utils/csvExport';
 
@@ -11,14 +12,14 @@ const isPlaceholder = !import.meta.env.VITE_SUPABASE_URL || import.meta.env.VITE
  * and individual student discount (percentage, fixed discount, or custom agreed fee).
  */
 export async function getTuitionSummary(filters = {}) {
-  const { status, search } = filters;
+  const { status, search, branchId = getActiveBranchId() } = filters;
 
-  const allUsers = localStore.getUsers ? localStore.getUsers() : [];
+  const allUsers = scopeUsers(localStore.getUsers ? localStore.getUsers() : [], branchId);
   const allStudents = allUsers.filter((u) => u.role === 'student');
-  const allGroups = localStore.getGroups ? localStore.getGroups() : [];
+  const allGroups = scopeGroups(localStore.getGroups ? localStore.getGroups() : [], branchId);
   const allCourses = localStore.getCourses ? localStore.getCourses() : [];
   const allMemberships = localStore.getMemberships ? localStore.getMemberships() : [];
-  const allPayments = localStore.getPayments ? localStore.getPayments() : [];
+  const allPayments = scopePayments(localStore.getPayments ? localStore.getPayments() : [], branchId);
 
   let studentList = allStudents;
   if (search && search.trim()) {
@@ -51,6 +52,18 @@ export async function getTuitionSummary(filters = {}) {
 
     const primaryGroup = enrolledGroups[0] || null;
     const primaryCourse = primaryGroup ? allCourses.find((c) => c.id === primaryGroup.course_id) : null;
+    const enrolledCourses = enrolledGroups.map((g) => {
+      const course = allCourses.find((c) => c.id === g.course_id);
+      return {
+        courseId: g.course_id || course?.id || null,
+        courseName: g.course_name || course?.name || "Umumiy ta'lim",
+        groupId: g.id,
+        groupName: g.name,
+      };
+    });
+    const uniqueCourseNames = Array.from(
+      new Set(enrolledCourses.map((c) => c.courseName).filter(Boolean))
+    );
 
     let totalDue = 0;
     let totalBaseFee = 0;
@@ -147,8 +160,13 @@ export async function getTuitionSummary(filters = {}) {
       fatherPhone: student.father_phone || '',
       motherPhone: student.mother_phone || '',
       groupId: primaryGroup?.id || null,
+      courseId: primaryCourse?.id || primaryGroup?.course_id || null,
       groupName: primaryGroup?.name || "Biriktirilmagan",
-      courseName: primaryGroup?.course_name || primaryCourse?.name || "Umumiy ta'lim",
+      courseName:
+        uniqueCourseNames.length > 0
+          ? uniqueCourseNames.join(', ')
+          : primaryGroup?.course_name || primaryCourse?.name || "Umumiy ta'lim",
+      enrolledCourses,
       teacherName: primaryTeacherName || '',
       baseFee: totalBaseFee,
       discountAmount: totalDiscount,
@@ -180,19 +198,48 @@ export async function getDebtors(filters = {}) {
  * Gets payment transaction records.
  */
 export async function getTuitionPayments(filters = {}) {
-  const { studentId, status, startDate, endDate } = filters;
-  const allPayments = localStore.getPayments ? localStore.getPayments() : [];
+  const { studentId, status, startDate, endDate, branchId = getActiveBranchId() } = filters;
+  const allPayments = scopePayments(localStore.getPayments ? localStore.getPayments() : [], branchId);
   const allUsers = localStore.getUsers ? localStore.getUsers() : [];
+  const allCourses = localStore.getCourses ? localStore.getCourses() : [];
+  const allGroups = localStore.getGroups ? localStore.getGroups() : [];
+  const allMemberships = localStore.getMemberships ? localStore.getMemberships() : [];
 
   let list = allPayments.map((p) => {
+    const normStudentId = localStore.normalizeUserId(p.student_id);
     const student = allUsers.find(
-      (u) => localStore.normalizeUserId(u.id) === localStore.normalizeUserId(p.student_id)
+      (u) => localStore.normalizeUserId(u.id) === normStudentId
     );
+    const explicitGroup = p.group_id ? allGroups.find((g) => g.id === p.group_id) : null;
+    const explicitCourse = p.course_id ? allCourses.find((c) => c.id === p.course_id) : null;
+
+    let fallbackGroup = explicitGroup;
+    if (!fallbackGroup && !explicitCourse && !p.course_name) {
+      const mem = allMemberships.find(
+        (m) => localStore.normalizeUserId(m.student_id) === normStudentId && m.is_active !== false
+      );
+      fallbackGroup =
+        (mem && allGroups.find((g) => g.id === mem.group_id)) ||
+        allGroups.find(
+          (g) => Array.isArray(g.student_ids) && g.student_ids.some((id) => localStore.normalizeUserId(id) === normStudentId)
+        ) ||
+        null;
+    }
+
+    const groupCourse = fallbackGroup?.course_id
+      ? allCourses.find((c) => c.id === fallbackGroup.course_id)
+      : null;
+    const resolvedCourse = explicitCourse || groupCourse || null;
+
     return {
       id: p.id,
       studentId: p.student_id,
       studentName: student ? `${student.first_name || ''} ${student.last_name || ''}`.trim() || student.fullName : 'Talaba',
       studentEmail: student?.email || 'N/A',
+      courseId: p.course_id || resolvedCourse?.id || null,
+      courseName: p.course_name || resolvedCourse?.name || fallbackGroup?.course_name || "Umumiy ta'lim",
+      groupId: p.group_id || fallbackGroup?.id || null,
+      groupName: fallbackGroup?.name || '',
       amount: Number(p.amount || 0),
       paymentMethod: p.payment_method || 'Naqd pul',
       referenceNumber: p.reference_number || '-',
@@ -224,8 +271,21 @@ export async function getTuitionPayments(filters = {}) {
  */
 export async function recordPayment(paymentData) {
   try {
+    const rawCourseId = paymentData.course_id || paymentData.courseId || null;
+    const allCourses = localStore.getCourses ? localStore.getCourses() : [];
+    const matchedCourse = rawCourseId ? allCourses.find((c) => c.id === rawCourseId) : null;
+    const courseName =
+      paymentData.course_name ||
+      paymentData.courseName ||
+      matchedCourse?.name ||
+      '';
+
     const payload = {
       student_id: paymentData.student_id || paymentData.studentId,
+      course_id: rawCourseId,
+      course_name: courseName,
+      group_id: paymentData.group_id || paymentData.groupId || null,
+      branch_id: paymentData.branch_id || paymentData.branchId || branchForNewRecords(),
       amount: Number(paymentData.amount),
       payment_method: paymentData.payment_method || paymentData.paymentMethod || 'Naqd pul',
       reference_number: paymentData.reference_number || paymentData.referenceNumber || null,
@@ -239,7 +299,11 @@ export async function recordPayment(paymentData) {
 
     if (!isPlaceholder) {
       try {
-        await supabase.from('tuition_payments').insert([payload]);
+        const { error } = await supabase.from('tuition_payments').insert([payload]);
+        if (error) {
+          const { course_id: _cid, course_name: _cname, ...basePayload } = payload;
+          await supabase.from('tuition_payments').insert([basePayload]);
+        }
       } catch (e) {
         console.warn('Supabase recordPayment note:', e);
       }
@@ -250,6 +314,8 @@ export async function recordPayment(paymentData) {
       await createAuditLog('RECORD_PAYMENT', `student:${payload.student_id}`, {
         amount: payload.amount,
         method: payload.payment_method,
+        courseId: payload.course_id,
+        courseName: payload.course_name,
         paymentId: savedLocally?.id,
       });
     } catch (_) {}
@@ -396,6 +462,9 @@ export async function markStudentAsPaid(studentId, customAmount = null, paymentM
 
     const payment = await recordPayment({
       student_id: target.studentId || studentId,
+      course_id: target.courseId || null,
+      course_name: target.courseName || '',
+      group_id: target.groupId || null,
       amount: payAmount,
       payment_method: paymentMethod || 'Naqd pul',
       notes: notes || 'To‘liq to‘landi (1-bosishda)',
@@ -436,6 +505,9 @@ export async function markAllStudentsAsPaid(studentIds = 'ALL', notes = 'Dekabr 
       if (bal > 0) {
         await recordPayment({
           student_id: d.studentId,
+          course_id: d.courseId || null,
+          course_name: d.courseName || '',
+          group_id: d.groupId || null,
           amount: bal,
           payment_method: 'Naqd pul',
           notes: notes || 'Dekabr oyigacha qarzdorliklar to‘liq yopildi (Barchasi to‘langan)',

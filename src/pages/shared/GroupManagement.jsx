@@ -152,7 +152,6 @@ export default function GroupManagement() {
         const myId = profile?.id;
         const normMyId = localStore?.normalizeUserId ? localStore.normalizeUserId(myId) : myId;
         const myPhone = (profile?.phone || '').replace(/\D/g, '');
-        const mySpecialty = (profile?.specialty || '').trim().toLowerCase();
 
         fetchedGroups = fetchedGroups.filter((g) => {
           const gTid = g.teacher_id || g.teacherId;
@@ -164,8 +163,7 @@ export default function GroupManagement() {
           const gName = (g.teacher_name || g.teacherName || g.primaryTeacher?.fullName || '').trim().toLowerCase();
           const matchName = myName && gName && (gName.includes(myName) || myName.includes(gName));
           const matchPhone = myPhone && g.teacherPhone && g.teacherPhone.replace(/\D/g, '') === myPhone;
-          const matchSpec = mySpecialty && ((g.name || '').toLowerCase().includes(mySpecialty) || (g.subject || '').toLowerCase().includes(mySpecialty));
-          return matchId || matchGt || matchName || matchPhone || matchSpec;
+          return matchId || matchGt || matchName || matchPhone;
         });
       }
 

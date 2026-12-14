@@ -8,7 +8,7 @@ export default function QuickActions({ items = [], className = '' }) {
   if (!items.length) return null;
   return (
     <div
-      className={`no-scrollbar -mx-3 flex items-center gap-2 overflow-x-auto px-3 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 ${className}`}
+      className={`flex flex-wrap items-center gap-2 ${className}`}
     >
       {items.map(({ label, icon: Icon, onClick }) => (
         <button

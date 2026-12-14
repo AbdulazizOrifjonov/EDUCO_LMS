@@ -26,6 +26,7 @@ import Button from '@/components/ui/Button';
 import { SUPPORTED_LANGUAGES } from '@/lib/constants';
 import { LanguageFlag } from '@/components/LanguageSelector';
 import { formatUzPhone } from '@/utils/phoneFormat';
+import EducoFestiveLogo from '@/components/EducoFestiveLogo';
 
 const ROLE_HOME = {
   owner: '/owner/dashboard',
@@ -223,7 +224,7 @@ export default function LoginPage() {
         <div className="login-glow pointer-events-none absolute -left-24 top-1/3 h-[420px] w-[420px] rounded-full" aria-hidden="true" />
 
         <div className="relative z-10 flex items-center gap-2.5 px-10 pt-10 xl:px-14">
-          <img src="/educo-logo-white.png" alt="EDUCO" className="h-8 w-auto object-contain" />
+          <EducoFestiveLogo variant="white" imgClassName="h-8 w-auto object-contain" />
           <span className="rounded-md bg-white/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-blue-100">
             LMS
           </span>
@@ -258,8 +259,7 @@ export default function LoginPage() {
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex items-center justify-between gap-3 px-4 py-4 sm:px-8 sm:py-6">
           <div className="flex items-center gap-2 lg:invisible">
-            <img src="/educo-logo.png" alt="EDUCO" className="h-7 w-auto object-contain dark:hidden" />
-            <img src="/educo-logo-white.png" alt="EDUCO" className="hidden h-7 w-auto object-contain dark:block" />
+            <EducoFestiveLogo variant="auto" imgClassName="h-7 w-auto object-contain" />
           </div>
 
           <div className="flex items-center gap-2">

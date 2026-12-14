@@ -236,7 +236,10 @@ export default function GroupDetail({ groupId: propGroupId }) {
     setStudentToTransfer(student);
     try {
       const allGroups = await getGroups({ status: 'active', limit: 100 });
-      const candidates = (allGroups.groups || []).filter((g) => g.id !== groupId);
+      // A teacher moves students only between their own groups.
+      const candidates = (allGroups.groups || []).filter(
+        (g) => g.id !== groupId && (!isTeacher || (g.teacher_id || g.teacherId) === profile?.id)
+      );
       setOtherGroups(candidates);
       setTargetGroupId(candidates[0]?.id || '');
       setIsTransferOpen(true);

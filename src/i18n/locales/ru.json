@@ -134,6 +134,7 @@
     "nav": {
       "dashboard": "Панель управления",
       "users": "Пользователи",
+      "branches": "Филиалы",
       "passwords": "Пароли",
       "courses": "Курсы",
       "groups": "Группы",
@@ -807,7 +808,12 @@
       "selectStudent": "Выберите студента",
       "paymentAmount": "Сумма платежа (UZS)",
       "paymentDate": "Дата платежа",
-      "confirmRecord": "Подтвердить и внести платеж"
+      "confirmRecord": "Подтвердить и внести платеж",
+      "subjectCourse": "Предмет / Курс",
+      "subjectQuestion": "За какой предмет (курс)",
+      "selectSubject": "Выберите предмет (курс)",
+      "subjectRequired": "Пожалуйста, выберите предмет (курс) оплаты",
+      "multiSubjectHint": "Ученик посещает {{count}} предмет(а/ов) — уточните, за какой из них оплата"
     },
     "reports": {
       "title": "Отчеты",

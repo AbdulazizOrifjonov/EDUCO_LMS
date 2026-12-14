@@ -23,6 +23,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { localStore, STORAGE_KEYS } from '@/lib/localStore';
+import { scopeGroups, scopeUsers } from '@/lib/branches';
 import { ROLES } from '@/lib/constants';
 import { formatUzPhone } from '@/utils/phoneFormat';
 import { exportToExcel, exportToCSV, formatCurrency } from '@/utils/csvExport';
@@ -57,10 +58,12 @@ export default function OwnerMasterLiveSheet() {
   useEffect(() => {
     const handleSync = () => refreshData();
     window.addEventListener('educo-data-sync', handleSync);
+    window.addEventListener('educo-branch-change', handleSync);
     window.addEventListener('educo-users-update', handleSync);
     window.addEventListener('storage', handleSync);
     return () => {
       window.removeEventListener('educo-data-sync', handleSync);
+      window.removeEventListener('educo-branch-change', handleSync);
       window.removeEventListener('educo-users-update', handleSync);
       window.removeEventListener('storage', handleSync);
     };
@@ -68,9 +71,9 @@ export default function OwnerMasterLiveSheet() {
 
   // Aggregate comprehensive live data
   const masterData = useMemo(() => {
-    // 1. Fetch raw data from reactive localStore
-    const allUsers = localStore.getUsers() || [];
-    const allGroups = localStore.getGroups() || [];
+    // 1. Fetch raw data from reactive localStore (scoped to active branch)
+    const allUsers = scopeUsers(localStore.getUsers() || []);
+    const allGroups = scopeGroups(localStore.getGroups() || []);
     const allMemberships = localStore.getMemberships() || [];
     const allPayments = localStore.getPayments() || [];
     const attendanceLogs = localStore.getItem(STORAGE_KEYS.ATTENDANCE, []) || [];

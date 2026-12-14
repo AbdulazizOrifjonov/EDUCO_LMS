@@ -56,7 +56,10 @@ import {
 import { ROLES } from '@/lib/constants';
 import { getGroups, enrollStudent } from '@/services/groupService';
 import { localStore } from '@/lib/localStore';
+import { scopeGroups, scopeUsers } from '@/lib/branches';
 import { formatUzPhone } from '@/utils/phoneFormat';
+import GroupScheduleHover from '@/components/GroupScheduleHover';
+import { groupWeeklySlots } from '@/utils/groupSchedule';
 import { useSearch } from '@/context/SearchContext';
 import { useTwoStepConfirm } from '@/context/ConfirmContext';
 
@@ -175,7 +178,7 @@ export default function UserManagement() {
   }, [fetchUsers]);
 
   const userStats = useMemo(() => {
-    let all = localStore.getUsers ? localStore.getUsers() : [];
+    let all = scopeUsers(localStore.getUsers ? localStore.getUsers() : []);
     if (currentUserRole === 'admin') {
       all = all.filter((u) => u.role !== 'owner');
     } else if (currentUserRole === 'teacher') {
@@ -192,36 +195,12 @@ export default function UserManagement() {
     return { total, students, teachers, admins, owners, active, inactive };
   }, [currentUserRole, currentUserId, profile, user, users]);
 
-  const teacherGroupsCount = useMemo(() => {
-    if (!isTeacher) return 0;
-    const groups = localStore.getGroups ? localStore.getGroups() : [];
-    const normTeacherId = localStore.normalizeUserId ? localStore.normalizeUserId(currentUserId) : currentUserId;
-    const teacherUser = profile || user;
-    const teacherName = (teacherUser?.fullName || `${teacherUser?.first_name || ''} ${teacherUser?.last_name || ''}`).trim().toLowerCase();
-    const teacherSpecialty = (teacherUser?.specialty || teacherUser?.subject || '').trim().toLowerCase();
-    const teacherPhoneClean = (teacherUser?.phone || '').replace(/\D/g, '').slice(-9);
-
-    return groups.filter((g) => {
-      const gTeacherId = localStore.normalizeUserId ? localStore.normalizeUserId(g.teacherId || g.teacher_id) : (g.teacherId || g.teacher_id);
-      const gTeacherName = (g.teacherName || g.teacher_name || '').toLowerCase();
-      const gTeacherPhone = (g.teacherPhone || g.teacher_phone || '').replace(/\D/g, '').slice(-9);
-
-      if (gTeacherId && (gTeacherId === normTeacherId || gTeacherId === currentUserId || (teacherUser && gTeacherId === teacherUser.id))) return true;
-      if (teacherUser?.group_ids && teacherUser.group_ids.includes(g.id)) return true;
-      if (teacherPhoneClean && gTeacherPhone && teacherPhoneClean === gTeacherPhone) return true;
-      if (teacherName && gTeacherName && (gTeacherName.includes(teacherName) || teacherName.includes(gTeacherName))) return true;
-      if (teacherSpecialty && g.name?.toLowerCase().includes(teacherSpecialty)) return true;
-      return false;
-    }).length;
-  }, [isTeacher, currentUserId, profile, user]);
-
   const myTeacherGroups = useMemo(() => {
     if (!isTeacher) return [];
     const groups = localStore.getGroups ? localStore.getGroups() : [];
     const normTeacherId = localStore.normalizeUserId ? localStore.normalizeUserId(currentUserId) : currentUserId;
     const teacherUser = profile || user;
     const teacherName = (teacherUser?.fullName || `${teacherUser?.first_name || ''} ${teacherUser?.last_name || ''}`).trim().toLowerCase();
-    const teacherSpecialty = (teacherUser?.specialty || teacherUser?.subject || '').trim().toLowerCase();
     const teacherPhoneClean = (teacherUser?.phone || '').replace(/\D/g, '').slice(-9);
 
     const list = groups.filter((g) => {
@@ -233,15 +212,20 @@ export default function UserManagement() {
       if (teacherUser?.group_ids && teacherUser.group_ids.includes(g.id)) return true;
       if (teacherPhoneClean && gTeacherPhone && teacherPhoneClean === gTeacherPhone) return true;
       if (teacherName && gTeacherName && (gTeacherName.includes(teacherName) || teacherName.includes(gTeacherName))) return true;
-      if (teacherSpecialty && g.name?.toLowerCase().includes(teacherSpecialty)) return true;
       return false;
     });
 
-    return list.length > 0 ? list : groups.filter((g) => g.id === 'grp-fullstack' || g.name?.toLowerCase().includes('full stack'));
+    return scopeGroups(list);
   }, [isTeacher, currentUserId, profile, user]);
 
+  // Subjects the teacher actually teaches, read from their groups.
+  const myTeacherSubjects = useMemo(
+    () => [...new Set(myTeacherGroups.map((g) => g.course_name || g.courseName || g.courses?.name).filter(Boolean))],
+    [myTeacherGroups]
+  );
+
   const allCenterStudents = useMemo(() => {
-    const list = localStore.getUsers ? localStore.getUsers() : [];
+    const list = scopeUsers(localStore.getUsers ? localStore.getUsers() : []);
     return list.filter((u) => u.role === ROLES.STUDENT && u.is_active !== false);
   }, [users, isEnrollExistingModalOpen]);
 
@@ -259,7 +243,11 @@ export default function UserManagement() {
   const handleEnrollExistingStudent = async (studentId, groupId, studentName) => {
     setIsEnrollingStudent(true);
     try {
-      const targetGid = groupId || myTeacherGroups[0]?.id || 'grp-fullstack';
+      const targetGid = groupId || myTeacherGroups[0]?.id;
+      if (!targetGid) {
+        toast.error('Avval guruh tanlang');
+        return;
+      }
       await enrollStudent(targetGid, studentId);
 
       // Synchronize student's group_ids in localStore
@@ -343,6 +331,21 @@ export default function UserManagement() {
       .filter(Boolean);
   }, [groupsMap]);
 
+  // Weekly timetable rows, read once per group refresh, for the lesson-days hover card.
+  const allSchedules = useMemo(() => (localStore.getSchedules ? localStore.getSchedules() : []), [groupsMap]);
+  const toHoverGroup = useCallback(
+    (g) => ({
+      id: g.id,
+      name: g.name,
+      courseName: g.course_name || g.courseName || '',
+      teacherName: g.teacher_name || g.teacherName || '',
+      room: g.room || '',
+      slots: groupWeeklySlots(g.id, allSchedules),
+      fallbackText: g.schedule || '',
+    }),
+    [allSchedules]
+  );
+
   const getStudentGroup = useCallback((user) => {
     const list = getStudentGroups(user);
     return list[0] || null;
@@ -358,8 +361,7 @@ export default function UserManagement() {
       const tName = String(g.teacher_name || g.teacherName || g.primaryTeacher?.fullName || '').toLowerCase();
       return (
         (tid && tid === userId) ||
-        (tName && userName && (tName.includes(userName) || userName.includes(tName))) ||
-        (userName.includes('abdulazizbek') && (tName.includes('abdulazizbek') || g.course_name?.toLowerCase().includes('full stack') || g.name?.toLowerCase().includes('full stack')))
+        (tName && userName && (tName.includes(userName) || userName.includes(tName)))
       );
     });
   }, [groupsMap]);
@@ -581,26 +583,25 @@ export default function UserManagement() {
                     : `Xona: ${roomNumber}`;
 
                   return (
-                    <button
-                      key={sg.id}
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        navigate(`/${currentUserRole}/users/profile/${row.id}`);
-                      }}
-                      className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-lg text-xs font-semibold bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 transition-all group/gbtn cursor-pointer shadow-2xs max-w-[170px]"
-                      title={`${rawName}${sg.room ? ` • ${roomLabel}` : ''}`}
-                    >
-                      <GraduationCap className="w-3 h-3 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                      <span className="font-semibold truncate max-w-[85px]" title={rawName}>
-                        {cleanName}
-                      </span>
-                      {roomNumber && (
-                        <span className="text-[10px] px-1 py-0.2 rounded bg-white/80 dark:bg-gray-800 text-gray-700 dark:text-gray-200 border border-emerald-300 dark:border-emerald-700 font-mono shrink-0">
-                          🚪 {roomNumber}
-                        </span>
-                      )}
-                    </button>
+                    <GroupScheduleHover key={sg.id} groups={[toHoverGroup(sg)]}>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          navigate(`/${currentUserRole}/users/profile/${row.id}`);
+                        }}
+                        className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-lg text-xs font-semibold bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 transition-all group/gbtn cursor-pointer shadow-2xs max-w-[170px]"
+                        aria-label={`${rawName}${sg.room ? ` • ${roomLabel}` : ''}`}
+                      >
+                        <GraduationCap className="w-3 h-3 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                        <span className="font-semibold truncate max-w-[85px]">{cleanName}</span>
+                        {roomNumber && (
+                          <span className="text-[10px] px-1 py-0.2 rounded bg-white/80 dark:bg-gray-800 text-gray-700 dark:text-gray-200 border border-emerald-300 dark:border-emerald-700 font-mono shrink-0">
+                            🚪 {roomNumber}
+                          </span>
+                        )}
+                      </button>
+                    </GroupScheduleHover>
                   );
                 })}
                 {studentGroups.length > 2 && (
@@ -656,18 +657,19 @@ export default function UserManagement() {
                 </span>
               )}
               {teacherGroups.length > 0 && (
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    navigate(`/${currentUserRole}/users/profile/${row.id}`);
-                  }}
-                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-xs font-bold bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30 hover:bg-amber-500/25 transition-all cursor-pointer shadow-2xs"
-                  title={teacherGroups.map((tg) => `${tg.name}: ${tg.schedule || tg.schedule_time || 'Jadval'}`).join('\n')}
-                >
-                  <Users className="w-3 h-3 text-amber-600 dark:text-amber-400 shrink-0" />
-                  <span>{groupCountText}</span>
-                </button>
+                <GroupScheduleHover groups={teacherGroups.map(toHoverGroup)}>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      navigate(`/${currentUserRole}/users/profile/${row.id}`);
+                    }}
+                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-xs font-bold bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30 hover:bg-amber-500/25 transition-all cursor-pointer shadow-2xs"
+                  >
+                    <Users className="w-3 h-3 text-amber-600 dark:text-amber-400 shrink-0" />
+                    <span>{groupCountText}</span>
+                  </button>
+                </GroupScheduleHover>
               )}
             </div>
           );
@@ -1031,12 +1033,12 @@ export default function UserManagement() {
                 </div>
                 <div className="mt-2 flex items-baseline gap-1.5 sm:gap-2">
                   <span className="text-xl sm:text-3xl font-black text-blue-700 dark:text-blue-300">
-                    {teacherGroupsCount || 1}
+                    {myTeacherGroups.length}
                   </span>
                   <span className="text-[11px] sm:text-xs font-semibold text-blue-600 dark:text-blue-400">faol guruh</span>
                 </div>
                 <div className="mt-1 text-[10px] sm:text-[11px] text-blue-600 dark:text-blue-400 truncate">
-                  Full Stack guruhi (IT-1.1)
+                  {myTeacherGroups.length ? myTeacherGroups.map((g) => g.name).join(', ') : 'Hali guruhingiz yo‘q'}
                 </div>
               </div>
 
@@ -1052,11 +1054,11 @@ export default function UserManagement() {
                 </div>
                 <div className="mt-2 flex items-baseline gap-1.5 sm:gap-2">
                   <span className="text-lg sm:text-2xl font-black text-amber-800 dark:text-amber-300 truncate">
-                    {profile?.specialty || profile?.subject || 'Full Stack'}
+                    {profile?.specialty || profile?.subject || myTeacherSubjects[0] || 'Fan biriktirilmagan'}
                   </span>
                 </div>
                 <div className="mt-1 text-[10px] sm:text-[11px] text-amber-700 dark:text-amber-400 truncate">
-                  Dasturlash va axborot texnologiyalari
+                  {myTeacherSubjects.length ? `Guruhlaringiz: ${myTeacherSubjects.join(', ')}` : 'Fan admin tomonidan biriktiriladi'}
                 </div>
               </div>
             </div>

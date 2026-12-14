@@ -1,92 +1,6 @@
 {
   "educo_db_users": [
     {
-      "id": "usr-1793622773288",
-      "username": "fayoza_karimberdiyeva",
-      "first_name": "Fayoza",
-      "last_name": "Karimberdiyeva",
-      "fullName": "Fayoza Karimberdiyeva",
-      "full_name": "Fayoza Karimberdiyeva",
-      "avatar_url": "",
-      "role": "teacher",
-      "email": "fayoza_karimberdiyeva@educo.app",
-      "phone": "+998 90 668 56 79",
-      "father_phone": "",
-      "mother_phone": "",
-      "password": "Fayoza#5679",
-      "password_updated_at": "2026-11-04T03:15:47.296Z",
-      "is_active": true,
-      "created_at": "2026-11-04T03:15:47.296Z",
-      "updated_at": "2026-11-04T03:15:47.296Z",
-      "subject": "Mental Arifmetika",
-      "course_ids": [
-        "crs-1793623377912"
-      ],
-      "group_ids": [
-        "grp-mental",
-        "grp-1793623583736"
-      ]
-    },
-    {
-      "id": "usr-1793622233829",
-      "username": "shaxnoza_ismatova",
-      "first_name": "Shaxnoza",
-      "last_name": "Ismatova",
-      "fullName": "Ismatova Shaxnoza",
-      "full_name": "Ismatova Shaxnoza",
-      "avatar_url": "",
-      "role": "teacher",
-      "email": "shaxnoza_ismatova@educo.app",
-      "phone": "+998 94 614 29 96",
-      "father_phone": "",
-      "mother_phone": "",
-      "password": "Shaxnoza#2996",
-      "password_updated_at": "2026-11-04T03:15:47.296Z",
-      "is_active": true,
-      "created_at": "2026-11-04T03:15:47.296Z",
-      "updated_at": "2026-11-04T03:15:47.296Z",
-      "subject": "Rus tili",
-      "course_ids": [
-        "crs-rus-tili"
-      ],
-      "group_ids": [
-        "grp-rus-tili",
-        "grp-rus-tili-2",
-        "grp-1793622453272",
-        "grp-rus-tili-4"
-      ]
-    },
-    {
-      "id": "usr-1793603060709",
-      "username": "bexruz_beknazarov",
-      "first_name": "Bexruz",
-      "last_name": "Beknazarov",
-      "fullName": "Beknazarov Bexruz",
-      "full_name": "Beknazarov Bexruz",
-      "avatar_url": "",
-      "role": "teacher",
-      "email": "bexruz_beknazarov@educo.app",
-      "phone": "+998 93 377 22 23",
-      "father_phone": "",
-      "mother_phone": "",
-      "password": "Bexruz#2223",
-      "password_updated_at": "2026-11-04T03:15:47.296Z",
-      "is_active": true,
-      "created_at": "2026-11-04T03:15:47.296Z",
-      "updated_at": "2026-11-04T03:15:47.296Z",
-      "subject": "Matematika",
-      "course_ids": [
-        "crs-matematika"
-      ],
-      "group_ids": [
-        "grp-matematika",
-        "grp-1793615416295",
-        "grp-matematika-3",
-        "grp-matematika-4",
-        "grp-matematika-5"
-      ]
-    },
-    {
       "id": "usr-1793466843425",
       "username": "abdulazizbek_orifjonov",
       "first_name": "Abdulazizbek",
@@ -103,7 +17,7 @@
       "password_updated_at": "2026-10-31T17:14:03.425Z",
       "is_active": true,
       "created_at": "2026-10-31T17:14:03.425Z",
-      "updated_at": "2026-11-04T06:01:09.762Z",
+      "updated_at": "2026-12-04T06:47:45.908Z",
       "course_ids": [
         "crs-fullstack"
       ],
@@ -113,7 +27,20 @@
       "subject": "Full Stack",
       "specialty": "Full Stack",
       "telegram_chat_id": 1594150529,
-      "telegram_username": "AbdulazizbekITMentor"
+      "telegram_username": "AbdulazizbekITMentor",
+      "is_mentor": true,
+      "title": "Mentor",
+      "display_role": "mentor",
+      "custom_price": null,
+      "discount_percent": 0,
+      "discount_amount": 0,
+      "discount_type": null,
+      "discount_reason": "",
+      "group_id": null,
+      "course_id": null,
+      "branch_ids": [
+        "br-main"
+      ]
     },
     {
       "id": "usr-owner-1",
@@ -146,7 +73,7 @@
       "password_updated_at": "2026-11-04T03:15:47.296Z",
       "is_active": true,
       "created_at": "2026-11-04T03:15:47.296Z",
-      "updated_at": "2026-11-04T03:15:47.296Z",
+      "updated_at": "2026-12-04T05:35:50.186Z",
       "course_ids": [
         "crs-arab-tili"
       ],
@@ -155,7 +82,20 @@
         "grp-arab-tili-2",
         "grp-arab-tili-3"
       ],
-      "avatar_url": ""
+      "avatar_url": "",
+      "father_phone": "",
+      "mother_phone": "",
+      "custom_price": null,
+      "discount_percent": 0,
+      "discount_amount": 0,
+      "discount_type": null,
+      "discount_reason": "",
+      "is_mentor": false,
+      "group_id": null,
+      "course_id": null,
+      "branch_ids": [
+        "br-main"
+      ]
     },
     {
       "id": "usr-teacher-toshtemirova",
@@ -228,8 +168,23 @@
       "password_updated_at": "2026-11-04T12:12:13.951Z",
       "is_active": true,
       "created_at": "2026-11-04T00:00:00.000Z",
-      "updated_at": "2026-11-04T12:12:13.977Z",
-      "avatar_url": ""
+      "updated_at": "2026-12-04T06:40:34.095Z",
+      "avatar_url": "",
+      "father_phone": "",
+      "mother_phone": "",
+      "custom_price": null,
+      "discount_percent": 0,
+      "discount_amount": 0,
+      "discount_type": null,
+      "discount_reason": "",
+      "is_mentor": false,
+      "group_id": null,
+      "group_ids": [],
+      "course_id": null,
+      "course_ids": [],
+      "branch_ids": [
+        "br-main"
+      ]
     },
     {
       "id": "usr-student-930098339",
@@ -258,7 +213,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-901236463",
@@ -283,7 +240,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-998580121",
@@ -308,7 +267,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-998580121-abdula",
@@ -333,7 +294,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T12:16:20.693Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-998822309",
@@ -361,7 +324,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-977608589",
@@ -386,7 +351,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-903494929",
@@ -411,7 +378,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-908189959",
@@ -436,7 +405,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-935436617",
@@ -463,7 +434,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-903333554",
@@ -488,7 +461,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-939019588",
@@ -515,7 +490,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-939069588-shoxru",
@@ -540,7 +517,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T12:16:20.693Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-909474123",
@@ -567,7 +546,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-909474123-azamjo",
@@ -592,7 +573,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T12:16:20.693Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-977221252",
@@ -619,7 +602,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-977221252-salohi",
@@ -646,7 +631,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T12:16:20.693Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-975190011",
@@ -675,7 +662,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-948434905",
@@ -700,7 +689,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-992223052-malika",
@@ -725,7 +716,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T12:16:20.693Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-999163660",
@@ -752,7 +745,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-957737392",
@@ -779,7 +774,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-999163660-firdav",
@@ -806,7 +803,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T12:16:20.693Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-992778855",
@@ -831,7 +830,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-932901750-solixa",
@@ -858,7 +859,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T12:16:20.693Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-946142213",
@@ -885,7 +888,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-991091574",
@@ -910,7 +915,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-991091574-mirey",
@@ -935,7 +942,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T12:16:20.693Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-909332088",
@@ -960,7 +969,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-935066822",
@@ -985,7 +996,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-998528047",
@@ -1010,7 +1023,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-997249967",
@@ -1035,7 +1050,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-936105518",
@@ -1062,7 +1079,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-998559245",
@@ -1087,7 +1106,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-935755104",
@@ -1112,7 +1133,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-944288894",
@@ -1137,7 +1160,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-998559245-shoxru",
@@ -1162,7 +1187,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T12:16:20.693Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-998559245-abdull",
@@ -1187,7 +1214,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T12:16:20.693Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-995488490",
@@ -1212,7 +1241,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-990000001",
@@ -1237,7 +1268,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-998250711",
@@ -1262,7 +1295,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-998250711-akbar",
@@ -1287,7 +1322,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T12:16:20.693Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-770225879",
@@ -1312,7 +1349,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-944307035",
@@ -1337,7 +1376,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-990887845",
@@ -1362,7 +1403,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-915600077",
@@ -1387,7 +1430,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-995488490-zarina",
@@ -1412,7 +1457,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T12:16:20.693Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-887749485",
@@ -1437,7 +1484,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-935278822",
@@ -1462,7 +1511,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-935278822-oybek",
@@ -1487,7 +1538,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T12:16:20.693Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-935278822-odil",
@@ -1512,7 +1565,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T12:16:20.693Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-951908080",
@@ -1539,7 +1594,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-935399393",
@@ -1564,7 +1621,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-935399393-muhamm",
@@ -1589,7 +1648,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T12:16:20.693Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-998492912",
@@ -1614,7 +1675,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-998272687",
@@ -1639,7 +1702,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-956161508-kumush",
@@ -1664,7 +1729,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T12:16:20.693Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-998352122-firdav",
@@ -1689,7 +1756,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T12:16:20.693Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-930789384",
@@ -1716,7 +1785,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-990394868",
@@ -1741,7 +1812,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-997948421",
@@ -1766,7 +1839,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-997948421-dildor",
@@ -1791,34 +1866,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T12:16:20.693Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
-    },
-    {
-      "id": "usr-1793599332662",
-      "username": "amirbek_inayatov_2906",
-      "first_name": "Amirbek",
-      "last_name": "Inayatov",
-      "fullName": "Inayatov Amirbek",
-      "full_name": "Inayatov Amirbek",
-      "name": "Inayatov Amirbek",
-      "role": "student",
-      "phone": "+998 94 788 29 06",
-      "email": "amirbek_inayatov_2906@educo.app",
-      "password": "Amirbek#2906",
-      "course_id": "crs-ingliz-tili",
-      "course_ids": [
-        "crs-ingliz-tili",
-        "crs-fullstack"
-      ],
-      "group_id": "grp-ingliz-tili-2",
-      "group_ids": [
-        "grp-ingliz-tili-2",
-        "grp-fullstack"
-      ],
-      "is_active": true,
-      "has_temp_phone": false,
-      "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-946914031",
@@ -1843,7 +1893,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-501959806",
@@ -1868,7 +1920,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-990577366",
@@ -1893,7 +1947,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-909901059",
@@ -1920,7 +1976,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-770074732",
@@ -1949,7 +2007,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-994886110",
@@ -1974,7 +2034,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-998093456",
@@ -1999,7 +2061,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-994340077",
@@ -2024,7 +2088,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-958106969",
@@ -2049,7 +2115,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-990019382",
@@ -2074,7 +2142,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-990019382-muslim",
@@ -2099,7 +2169,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T12:16:20.693Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-946007181",
@@ -2124,7 +2196,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-990000002",
@@ -2149,7 +2223,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-998822309-diyorb",
@@ -2174,7 +2250,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T12:16:20.693Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-933938338",
@@ -2199,7 +2277,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-998646396",
@@ -2224,7 +2304,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-946891331",
@@ -2249,7 +2331,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-990000003",
@@ -2274,7 +2358,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-946007181-shoman",
@@ -2299,7 +2385,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T12:16:20.693Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-883669392",
@@ -2324,7 +2412,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-903565345",
@@ -2349,7 +2439,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-950211252",
@@ -2374,7 +2466,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-950211252-muhamm",
@@ -2399,7 +2493,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T12:16:20.693Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-950211252-abror",
@@ -2424,7 +2520,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T12:16:20.693Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-945463836",
@@ -2449,7 +2547,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-909588859",
@@ -2474,7 +2574,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-946275090",
@@ -2499,7 +2601,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-933020997",
@@ -2524,7 +2628,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-999005615-zilola",
@@ -2549,7 +2655,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T12:16:20.693Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-998198187",
@@ -2574,7 +2682,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-996389687",
@@ -2599,7 +2709,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-997640094",
@@ -2624,7 +2736,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-997640094-mahfir",
@@ -2649,7 +2763,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T12:16:20.693Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-984074950",
@@ -2674,7 +2790,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-994340077-solixa",
@@ -2699,7 +2817,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T12:16:20.693Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-973445313",
@@ -2724,7 +2844,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-933921552",
@@ -2749,7 +2871,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-933921552-ezoza",
@@ -2774,7 +2898,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T12:16:20.693Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-998352122",
@@ -2799,7 +2925,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-940508780",
@@ -2824,7 +2952,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-947387535",
@@ -2849,7 +2979,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-998161774",
@@ -2874,7 +3006,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-930054773",
@@ -2899,7 +3033,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-952228534",
@@ -2924,7 +3060,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-909709995",
@@ -2949,7 +3087,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-950462692",
@@ -2974,7 +3114,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-902521414",
@@ -2999,7 +3141,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-949214280",
@@ -3024,7 +3168,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-935061991",
@@ -3049,7 +3195,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-932901750",
@@ -3074,7 +3222,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-990000004",
@@ -3099,7 +3249,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-900095755",
@@ -3124,7 +3276,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-930096441",
@@ -3149,7 +3303,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-930096441-soliha",
@@ -3174,7 +3330,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T12:16:20.693Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-930678890",
@@ -3199,7 +3357,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-975479606",
@@ -3224,7 +3384,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-975479606-mustaf",
@@ -3249,7 +3411,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T12:16:20.693Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-956161508",
@@ -3274,7 +3438,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-995387215",
@@ -3299,7 +3465,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-946019500",
@@ -3326,7 +3494,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-901594495",
@@ -3351,7 +3521,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-773431899",
@@ -3376,7 +3548,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-943501407",
@@ -3401,7 +3575,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-945373716",
@@ -3426,7 +3602,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-971089595",
@@ -3451,7 +3629,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-990000001-muhamm",
@@ -3476,7 +3656,9 @@
       "is_active": true,
       "has_temp_phone": true,
       "created_at": "2026-11-04T12:19:37.240Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-771564545",
@@ -3501,7 +3683,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-990202676",
@@ -3526,7 +3710,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-999009996",
@@ -3551,7 +3737,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-999226616",
@@ -3576,7 +3764,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-999220076",
@@ -3601,7 +3791,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-977848807",
@@ -3626,7 +3818,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-990000006",
@@ -3651,7 +3845,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-999005615-g_zal",
@@ -3676,7 +3872,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T12:16:20.693Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-943852253",
@@ -3701,7 +3899,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-992223052",
@@ -3726,7 +3926,9 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
     },
     {
       "id": "usr-student-935286718",
@@ -3751,7 +3953,96 @@
       "is_active": true,
       "has_temp_phone": false,
       "created_at": "2026-11-04T06:03:14.870Z",
-      "updated_at": "2026-11-04T12:19:37.240Z"
+      "updated_at": "2026-11-04T12:19:37.240Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-11-04T12:19:37.240Z"
+    },
+    {
+      "id": "usr-teacher-beknazarov",
+      "username": "bexruz_beknazarov",
+      "first_name": "Bexruz",
+      "last_name": "Beknazarov",
+      "fullName": "Beknazarov Bexruz",
+      "full_name": "Beknazarov Bexruz",
+      "role": "teacher",
+      "specialty": "Matematika",
+      "subject": "Matematika",
+      "email": "bexruz_beknazarov@educo.app",
+      "phone": "+998 93 377 22 23",
+      "password": "Bexruz#2223",
+      "password_updated_at": "2026-12-04T05:32:54.436Z",
+      "is_active": true,
+      "created_at": "2026-12-04T05:32:54.436Z",
+      "updated_at": "2026-12-04T05:32:54.436Z",
+      "avatar_url": ""
+    },
+    {
+      "id": "usr-teacher-ismatova",
+      "username": "shaxnoza_ismatova",
+      "first_name": "Shaxnoza",
+      "last_name": "Ismatova",
+      "fullName": "Ismatova Shaxnoza",
+      "full_name": "Ismatova Shaxnoza",
+      "role": "teacher",
+      "specialty": "Rus tili",
+      "subject": "Rus tili",
+      "email": "shaxnoza_ismatova@educo.app",
+      "phone": "+998 94 614 29 96",
+      "password": "Shaxnoza#2996",
+      "password_updated_at": "2026-12-04T05:32:54.436Z",
+      "is_active": true,
+      "created_at": "2026-12-04T05:32:54.436Z",
+      "updated_at": "2026-12-04T05:32:54.436Z",
+      "avatar_url": ""
+    },
+    {
+      "id": "usr-teacher-karimberdiyeva",
+      "username": "fayoza_karimberdiyeva",
+      "first_name": "Fayoza",
+      "last_name": "Karimberdiyeva",
+      "fullName": "Fayoza Karimberdiyeva",
+      "full_name": "Fayoza Karimberdiyeva",
+      "role": "teacher",
+      "specialty": "Mental arifmetika",
+      "subject": "Mental arifmetika",
+      "email": "fayoza_karimberdiyeva@educo.app",
+      "phone": "+998 90 668 56 79",
+      "password": "Fayoza#5679",
+      "password_updated_at": "2026-12-04T05:32:54.436Z",
+      "is_active": true,
+      "created_at": "2026-12-04T05:32:54.436Z",
+      "updated_at": "2026-12-04T05:32:54.436Z",
+      "avatar_url": ""
+    },
+    {
+      "id": "usr-student-936101774",
+      "username": "student_936101774",
+      "first_name": "Javohir",
+      "last_name": "Orifjonov",
+      "fullName": "Javohir Orifjonov",
+      "full_name": "Javohir Orifjonov",
+      "name": "Javohir Orifjonov",
+      "role": "student",
+      "phone": "+998 93 610 17 74",
+      "father_phone": "+998 93 610 17 74",
+      "mother_phone": "+998 93 582 17 74",
+      "email": "student_936101774@educo.app",
+      "password": "Student#1774",
+      "course_id": "crs-fullstack",
+      "course_ids": [
+        "crs-fullstack"
+      ],
+      "group_id": "grp-fullstack-103",
+      "group_ids": [
+        "grp-fullstack-103",
+        "grp-fullstack-1.3"
+      ],
+      "is_active": true,
+      "has_temp_phone": false,
+      "created_at": "2026-12-04T05:32:54.436Z",
+      "updated_at": "2026-12-04T05:32:54.437Z",
+      "avatar_url": "",
+      "password_updated_at": "2026-12-04T05:32:54.437Z"
     }
   ],
   "educo_db_courses": [
@@ -13701,6 +13992,1007 @@
       "recorded_by": "usr-teacher-qosimov",
       "finalized": true,
       "updated_at": "2026-11-19T12:45:08.741Z"
+    },
+    {
+      "id": "att-1796993153129-mocah",
+      "student_id": "usr-student-936105518",
+      "group_id": "grp-arab-tili",
+      "date": "2026-12-11",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-teacher-yusupjonova",
+      "finalized": true,
+      "updated_at": "2026-12-11T12:45:53.131Z"
+    },
+    {
+      "id": "att-1796993153160-m6ih7",
+      "student_id": "usr-student-770074732",
+      "group_id": "grp-arab-tili",
+      "date": "2026-12-11",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-teacher-yusupjonova",
+      "finalized": true,
+      "updated_at": "2026-12-11T12:45:53.160Z"
+    },
+    {
+      "id": "att-1796993153188-dyr3d",
+      "student_id": "usr-student-994886110",
+      "group_id": "grp-arab-tili",
+      "date": "2026-12-11",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-teacher-yusupjonova",
+      "finalized": true,
+      "updated_at": "2026-12-11T12:45:53.188Z"
+    },
+    {
+      "id": "att-1796993153204-1ql52",
+      "student_id": "usr-student-998093456",
+      "group_id": "grp-arab-tili",
+      "date": "2026-12-11",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-teacher-yusupjonova",
+      "finalized": true,
+      "updated_at": "2026-12-11T12:45:53.204Z"
+    },
+    {
+      "id": "att-1796993153219-06pui",
+      "student_id": "usr-student-994340077",
+      "group_id": "grp-arab-tili",
+      "date": "2026-12-11",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-teacher-yusupjonova",
+      "finalized": true,
+      "updated_at": "2026-12-11T12:45:53.219Z"
+    },
+    {
+      "id": "att-1796993153233-kp98v",
+      "student_id": "usr-student-958106969",
+      "group_id": "grp-arab-tili",
+      "date": "2026-12-11",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-teacher-yusupjonova",
+      "finalized": true,
+      "updated_at": "2026-12-11T12:45:53.233Z"
+    },
+    {
+      "id": "att-1796993153250-9p8tg",
+      "student_id": "usr-student-990019382",
+      "group_id": "grp-arab-tili",
+      "date": "2026-12-11",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-teacher-yusupjonova",
+      "finalized": true,
+      "updated_at": "2026-12-11T12:45:53.250Z"
+    },
+    {
+      "id": "att-1796993153324-g3eg2",
+      "student_id": "usr-student-990019382-muslim",
+      "group_id": "grp-arab-tili",
+      "date": "2026-12-11",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-teacher-yusupjonova",
+      "finalized": true,
+      "updated_at": "2026-12-11T12:45:53.324Z"
+    },
+    {
+      "id": "att-1796993153399-9n5w5",
+      "student_id": "usr-student-946007181",
+      "group_id": "grp-arab-tili",
+      "date": "2026-12-11",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-teacher-yusupjonova",
+      "finalized": true,
+      "updated_at": "2026-12-11T12:45:53.399Z"
+    },
+    {
+      "id": "att-1796993153415-arluv",
+      "student_id": "usr-student-990000002",
+      "group_id": "grp-arab-tili",
+      "date": "2026-12-11",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-teacher-yusupjonova",
+      "finalized": true,
+      "updated_at": "2026-12-11T12:45:53.415Z"
+    },
+    {
+      "id": "att-1796993153432-cq8oa",
+      "student_id": "usr-student-998822309-diyorb",
+      "group_id": "grp-arab-tili",
+      "date": "2026-12-11",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-teacher-yusupjonova",
+      "finalized": true,
+      "updated_at": "2026-12-11T12:45:53.432Z"
+    },
+    {
+      "id": "att-1796993153449-v9yqm",
+      "student_id": "usr-student-933938338",
+      "group_id": "grp-arab-tili",
+      "date": "2026-12-11",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-teacher-yusupjonova",
+      "finalized": true,
+      "updated_at": "2026-12-11T12:45:53.449Z"
+    },
+    {
+      "id": "att-1796993153466-fea1s",
+      "student_id": "usr-student-998646396",
+      "group_id": "grp-arab-tili",
+      "date": "2026-12-11",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-teacher-yusupjonova",
+      "finalized": true,
+      "updated_at": "2026-12-11T12:45:53.466Z"
+    },
+    {
+      "id": "att-1796993153483-m8y87",
+      "student_id": "usr-student-946891331",
+      "group_id": "grp-arab-tili",
+      "date": "2026-12-11",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-teacher-yusupjonova",
+      "finalized": true,
+      "updated_at": "2026-12-11T12:45:53.483Z"
+    },
+    {
+      "id": "att-1796993153510-g9ouf",
+      "student_id": "usr-student-990000003",
+      "group_id": "grp-arab-tili",
+      "date": "2026-12-11",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-teacher-yusupjonova",
+      "finalized": true,
+      "updated_at": "2026-12-11T12:45:53.510Z"
+    },
+    {
+      "id": "att-1796993153532-0svu0",
+      "student_id": "usr-student-946007181-shoman",
+      "group_id": "grp-arab-tili",
+      "date": "2026-12-11",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-teacher-yusupjonova",
+      "finalized": true,
+      "updated_at": "2026-12-11T12:45:53.532Z"
+    },
+    {
+      "id": "att-1796993153549-ntb1x",
+      "student_id": "usr-student-883669392",
+      "group_id": "grp-arab-tili",
+      "date": "2026-12-11",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-teacher-yusupjonova",
+      "finalized": true,
+      "updated_at": "2026-12-11T12:45:53.549Z"
+    },
+    {
+      "id": "att-1796996702957-swzf8",
+      "student_id": "usr-student-930098339",
+      "group_id": "grp-1793622453272",
+      "date": "2026-12-11",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-1793622233829",
+      "finalized": true,
+      "updated_at": "2026-12-11T13:45:02.959Z"
+    },
+    {
+      "id": "att-1796996703368-bfsmw",
+      "student_id": "usr-student-901236463",
+      "group_id": "grp-1793622453272",
+      "date": "2026-12-11",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-1793622233829",
+      "finalized": true,
+      "updated_at": "2026-12-11T13:45:03.368Z"
+    },
+    {
+      "id": "att-1796996703683-45yfh",
+      "student_id": "usr-student-998580121",
+      "group_id": "grp-1793622453272",
+      "date": "2026-12-11",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-1793622233829",
+      "finalized": true,
+      "updated_at": "2026-12-11T13:45:03.683Z"
+    },
+    {
+      "id": "att-1796996703829-nfmh4",
+      "student_id": "usr-student-998580121-abdula",
+      "group_id": "grp-1793622453272",
+      "date": "2026-12-11",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-1793622233829",
+      "finalized": true,
+      "updated_at": "2026-12-11T13:45:03.829Z"
+    },
+    {
+      "id": "att-1796996703978-9pory",
+      "student_id": "usr-student-998822309",
+      "group_id": "grp-1793622453272",
+      "date": "2026-12-11",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-1793622233829",
+      "finalized": true,
+      "updated_at": "2026-12-11T13:45:03.978Z"
+    },
+    {
+      "id": "att-1796996704099-aufv1",
+      "student_id": "usr-student-977608589",
+      "group_id": "grp-1793622453272",
+      "date": "2026-12-11",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-1793622233829",
+      "finalized": true,
+      "updated_at": "2026-12-11T13:45:04.099Z"
+    },
+    {
+      "id": "att-1796996704386-hsu0w",
+      "student_id": "usr-student-770074732",
+      "group_id": "grp-rus-tili-2",
+      "date": "2026-12-11",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-1793622233829",
+      "finalized": true,
+      "updated_at": "2026-12-11T13:45:04.386Z"
+    },
+    {
+      "id": "att-1796996704625-mnmg9",
+      "student_id": "usr-student-975479606",
+      "group_id": "grp-rus-tili-2",
+      "date": "2026-12-11",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-1793622233829",
+      "finalized": true,
+      "updated_at": "2026-12-11T13:45:04.625Z"
+    },
+    {
+      "id": "att-1796996704806-8iglc",
+      "student_id": "usr-student-975479606-mustaf",
+      "group_id": "grp-rus-tili-2",
+      "date": "2026-12-11",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-1793622233829",
+      "finalized": true,
+      "updated_at": "2026-12-11T13:45:04.806Z"
+    },
+    {
+      "id": "att-1796996704941-qpt7q",
+      "student_id": "usr-student-956161508",
+      "group_id": "grp-rus-tili-2",
+      "date": "2026-12-11",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-1793622233829",
+      "finalized": true,
+      "updated_at": "2026-12-11T13:45:04.941Z"
+    },
+    {
+      "id": "att-1796996705247-o5hmz",
+      "student_id": "usr-student-995387215",
+      "group_id": "grp-rus-tili-2",
+      "date": "2026-12-11",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-1793622233829",
+      "finalized": true,
+      "updated_at": "2026-12-11T13:45:05.247Z"
+    },
+    {
+      "id": "att-1796996705445-2qj28",
+      "student_id": "usr-student-946019500",
+      "group_id": "grp-rus-tili-2",
+      "date": "2026-12-11",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-1793622233829",
+      "finalized": true,
+      "updated_at": "2026-12-11T13:45:05.445Z"
+    },
+    {
+      "id": "att-1796996705610-fbyfk",
+      "student_id": "usr-student-901594495",
+      "group_id": "grp-rus-tili-2",
+      "date": "2026-12-11",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-1793622233829",
+      "finalized": true,
+      "updated_at": "2026-12-11T13:45:05.610Z"
+    },
+    {
+      "id": "att-1796996705872-9afq3",
+      "student_id": "usr-student-773431899",
+      "group_id": "grp-rus-tili-2",
+      "date": "2026-12-11",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-1793622233829",
+      "finalized": true,
+      "updated_at": "2026-12-11T13:45:05.872Z"
+    },
+    {
+      "id": "att-1796996706384-1al54",
+      "student_id": "usr-student-943501407",
+      "group_id": "grp-rus-tili-2",
+      "date": "2026-12-11",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-1793622233829",
+      "finalized": true,
+      "updated_at": "2026-12-11T13:45:06.384Z"
+    },
+    {
+      "id": "att-1796996706473-ugrsp",
+      "student_id": "usr-student-945373716",
+      "group_id": "grp-rus-tili-2",
+      "date": "2026-12-11",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-1793622233829",
+      "finalized": true,
+      "updated_at": "2026-12-11T13:45:06.473Z"
+    },
+    {
+      "id": "att-1796996706749-x6inb",
+      "student_id": "usr-student-971089595",
+      "group_id": "grp-rus-tili-2",
+      "date": "2026-12-11",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-1793622233829",
+      "finalized": true,
+      "updated_at": "2026-12-11T13:45:06.749Z"
+    },
+    {
+      "id": "att-1796996706955-khu4u",
+      "student_id": "usr-student-990000001-muhamm",
+      "group_id": "grp-rus-tili-2",
+      "date": "2026-12-11",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-1793622233829",
+      "finalized": true,
+      "updated_at": "2026-12-11T13:45:06.955Z"
+    },
+    {
+      "id": "att-1796996707152-mpscr",
+      "student_id": "usr-student-771564545",
+      "group_id": "grp-rus-tili-2",
+      "date": "2026-12-11",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-1793622233829",
+      "finalized": true,
+      "updated_at": "2026-12-11T13:45:07.152Z"
+    },
+    {
+      "id": "att-1796996707817-qo3bw",
+      "student_id": "usr-student-990202676",
+      "group_id": "grp-rus-tili-2",
+      "date": "2026-12-11",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-1793622233829",
+      "finalized": true,
+      "updated_at": "2026-12-11T13:45:07.817Z"
+    },
+    {
+      "id": "att-1796996708062-2fix5",
+      "student_id": "usr-student-999009996",
+      "group_id": "grp-rus-tili-2",
+      "date": "2026-12-11",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-1793622233829",
+      "finalized": true,
+      "updated_at": "2026-12-11T13:45:08.062Z"
+    },
+    {
+      "id": "att-1796996708184-22lfk",
+      "student_id": "usr-student-999226616",
+      "group_id": "grp-rus-tili-2",
+      "date": "2026-12-11",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-1793622233829",
+      "finalized": true,
+      "updated_at": "2026-12-11T13:45:08.184Z"
+    },
+    {
+      "id": "att-1796996708302-vq55w",
+      "student_id": "usr-student-999220076",
+      "group_id": "grp-rus-tili-2",
+      "date": "2026-12-11",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-1793622233829",
+      "finalized": true,
+      "updated_at": "2026-12-11T13:45:08.302Z"
+    },
+    {
+      "id": "att-1796996708523-337ky",
+      "student_id": "usr-student-977848807",
+      "group_id": "grp-rus-tili-2",
+      "date": "2026-12-11",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-1793622233829",
+      "finalized": true,
+      "updated_at": "2026-12-11T13:45:08.523Z"
+    },
+    {
+      "id": "att-1796996708865-jaceu",
+      "student_id": "usr-student-990000006",
+      "group_id": "grp-rus-tili-2",
+      "date": "2026-12-11",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-1793622233829",
+      "finalized": true,
+      "updated_at": "2026-12-11T13:45:08.865Z"
+    },
+    {
+      "id": "att-1796996708987-f4g6t",
+      "student_id": "usr-student-999005615-g_zal",
+      "group_id": "grp-rus-tili-2",
+      "date": "2026-12-11",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-1793622233829",
+      "finalized": true,
+      "updated_at": "2026-12-11T13:45:08.987Z"
+    },
+    {
+      "id": "att-1796996709649-ud81a",
+      "student_id": "usr-student-930098339",
+      "group_id": "grp-fullstack",
+      "date": "2026-12-11",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-1793466843425",
+      "finalized": true,
+      "updated_at": "2026-12-11T13:45:09.649Z"
+    },
+    {
+      "id": "att-1796996709736-0ybw5",
+      "student_id": "usr-student-943852253",
+      "group_id": "grp-fullstack",
+      "date": "2026-12-11",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-1793466843425",
+      "finalized": true,
+      "updated_at": "2026-12-11T13:45:09.736Z"
+    },
+    {
+      "id": "att-1797054322552-5iboc",
+      "student_id": "usr-student-998822309",
+      "group_id": "grp-1793615416295",
+      "date": "2026-12-12",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-1793603060709",
+      "finalized": true,
+      "updated_at": "2026-12-12T05:45:22.552Z"
+    },
+    {
+      "id": "att-1797054322625-psrjw",
+      "student_id": "usr-student-975190011",
+      "group_id": "grp-1793615416295",
+      "date": "2026-12-12",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-1793603060709",
+      "finalized": true,
+      "updated_at": "2026-12-12T05:45:22.625Z"
+    },
+    {
+      "id": "att-1797054323627-0iinl",
+      "student_id": "usr-student-948434905",
+      "group_id": "grp-1793615416295",
+      "date": "2026-12-12",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-1793603060709",
+      "finalized": true,
+      "updated_at": "2026-12-12T05:45:23.627Z"
+    },
+    {
+      "id": "att-1797054324074-xvqmd",
+      "student_id": "usr-student-992223052-malika",
+      "group_id": "grp-1793615416295",
+      "date": "2026-12-12",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-1793603060709",
+      "finalized": true,
+      "updated_at": "2026-12-12T05:45:24.074Z"
+    },
+    {
+      "id": "att-1797054324403-288ch",
+      "student_id": "usr-student-999163660",
+      "group_id": "grp-1793615416295",
+      "date": "2026-12-12",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-1793603060709",
+      "finalized": true,
+      "updated_at": "2026-12-12T05:45:24.403Z"
+    },
+    {
+      "id": "att-1797054324542-a7yhs",
+      "student_id": "usr-student-957737392",
+      "group_id": "grp-1793615416295",
+      "date": "2026-12-12",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-1793603060709",
+      "finalized": true,
+      "updated_at": "2026-12-12T05:45:24.542Z"
+    },
+    {
+      "id": "att-1797054324585-xv8c4",
+      "student_id": "usr-student-999163660-firdav",
+      "group_id": "grp-1793615416295",
+      "date": "2026-12-12",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-1793603060709",
+      "finalized": true,
+      "updated_at": "2026-12-12T05:45:24.585Z"
+    },
+    {
+      "id": "att-1797054324730-us8rf",
+      "student_id": "usr-student-992778855",
+      "group_id": "grp-1793615416295",
+      "date": "2026-12-12",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-1793603060709",
+      "finalized": true,
+      "updated_at": "2026-12-12T05:45:24.730Z"
+    },
+    {
+      "id": "att-1797054324913-t91cu",
+      "student_id": "usr-student-932901750-solixa",
+      "group_id": "grp-1793615416295",
+      "date": "2026-12-12",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-1793603060709",
+      "finalized": true,
+      "updated_at": "2026-12-12T05:45:24.914Z"
+    },
+    {
+      "id": "att-1797054325076-q2p49",
+      "student_id": "usr-student-946142213",
+      "group_id": "grp-1793615416295",
+      "date": "2026-12-12",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-1793603060709",
+      "finalized": true,
+      "updated_at": "2026-12-12T05:45:25.076Z"
+    },
+    {
+      "id": "att-1797054325189-stys5",
+      "student_id": "usr-student-991091574",
+      "group_id": "grp-1793615416295",
+      "date": "2026-12-12",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-1793603060709",
+      "finalized": true,
+      "updated_at": "2026-12-12T05:45:25.189Z"
+    },
+    {
+      "id": "att-1797054325259-auqx0",
+      "student_id": "usr-student-991091574-mirey",
+      "group_id": "grp-1793615416295",
+      "date": "2026-12-12",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-1793603060709",
+      "finalized": true,
+      "updated_at": "2026-12-12T05:45:25.259Z"
+    },
+    {
+      "id": "att-1797054325394-lx4yi",
+      "student_id": "usr-student-909332088",
+      "group_id": "grp-1793615416295",
+      "date": "2026-12-12",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-1793603060709",
+      "finalized": true,
+      "updated_at": "2026-12-12T05:45:25.394Z"
+    },
+    {
+      "id": "att-1797054325464-r8gpe",
+      "student_id": "usr-student-935066822",
+      "group_id": "grp-1793615416295",
+      "date": "2026-12-12",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-1793603060709",
+      "finalized": true,
+      "updated_at": "2026-12-12T05:45:25.464Z"
+    },
+    {
+      "id": "att-1797054325513-3rsdx",
+      "student_id": "usr-student-998528047",
+      "group_id": "grp-1793615416295",
+      "date": "2026-12-12",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-1793603060709",
+      "finalized": true,
+      "updated_at": "2026-12-12T05:45:25.513Z"
+    },
+    {
+      "id": "att-1797054325626-2v6gp",
+      "student_id": "usr-student-930098339",
+      "group_id": "grp-1793622453272",
+      "date": "2026-12-12",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-1793622233829",
+      "finalized": true,
+      "updated_at": "2026-12-12T05:45:25.626Z"
+    },
+    {
+      "id": "att-1797054325678-dciym",
+      "student_id": "usr-student-901236463",
+      "group_id": "grp-1793622453272",
+      "date": "2026-12-12",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-1793622233829",
+      "finalized": true,
+      "updated_at": "2026-12-12T05:45:25.678Z"
+    },
+    {
+      "id": "att-1797054325735-l6r6i",
+      "student_id": "usr-student-998580121",
+      "group_id": "grp-1793622453272",
+      "date": "2026-12-12",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-1793622233829",
+      "finalized": true,
+      "updated_at": "2026-12-12T05:45:25.735Z"
+    },
+    {
+      "id": "att-1797054325765-cbowo",
+      "student_id": "usr-student-998580121-abdula",
+      "group_id": "grp-1793622453272",
+      "date": "2026-12-12",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-1793622233829",
+      "finalized": true,
+      "updated_at": "2026-12-12T05:45:25.765Z"
+    },
+    {
+      "id": "att-1797054325814-4uok4",
+      "student_id": "usr-student-998822309",
+      "group_id": "grp-1793622453272",
+      "date": "2026-12-12",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-1793622233829",
+      "finalized": true,
+      "updated_at": "2026-12-12T05:45:25.814Z"
+    },
+    {
+      "id": "att-1797054325877-ek5k6",
+      "student_id": "usr-student-977608589",
+      "group_id": "grp-1793622453272",
+      "date": "2026-12-12",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-1793622233829",
+      "finalized": true,
+      "updated_at": "2026-12-12T05:45:25.877Z"
+    },
+    {
+      "id": "att-1797223552218-zorhe",
+      "student_id": "usr-student-935436617",
+      "group_id": "grp-ingliz-tili",
+      "date": "2026-12-14",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-teacher-toshtemirova",
+      "finalized": true,
+      "updated_at": "2026-12-14T04:45:52.218Z"
+    },
+    {
+      "id": "att-1797223552243-vdo0g",
+      "student_id": "usr-student-939019588",
+      "group_id": "grp-ingliz-tili",
+      "date": "2026-12-14",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-teacher-toshtemirova",
+      "finalized": true,
+      "updated_at": "2026-12-14T04:45:52.243Z"
+    },
+    {
+      "id": "att-1797223552265-6fmg6",
+      "student_id": "usr-student-977221252",
+      "group_id": "grp-ingliz-tili",
+      "date": "2026-12-14",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-teacher-toshtemirova",
+      "finalized": true,
+      "updated_at": "2026-12-14T04:45:52.265Z"
+    },
+    {
+      "id": "att-1797223552285-e4e0g",
+      "student_id": "usr-student-977221252-salohi",
+      "group_id": "grp-ingliz-tili",
+      "date": "2026-12-14",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-teacher-toshtemirova",
+      "finalized": true,
+      "updated_at": "2026-12-14T04:45:52.285Z"
+    },
+    {
+      "id": "att-1797223552305-adf9g",
+      "student_id": "usr-student-975190011",
+      "group_id": "grp-ingliz-tili",
+      "date": "2026-12-14",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-teacher-toshtemirova",
+      "finalized": true,
+      "updated_at": "2026-12-14T04:45:52.305Z"
+    },
+    {
+      "id": "att-1797223552329-9x4oi",
+      "student_id": "usr-student-999163660",
+      "group_id": "grp-ingliz-tili",
+      "date": "2026-12-14",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-teacher-toshtemirova",
+      "finalized": true,
+      "updated_at": "2026-12-14T04:45:52.329Z"
+    },
+    {
+      "id": "att-1797223552349-pie5z",
+      "student_id": "usr-student-957737392",
+      "group_id": "grp-ingliz-tili",
+      "date": "2026-12-14",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-teacher-toshtemirova",
+      "finalized": true,
+      "updated_at": "2026-12-14T04:45:52.349Z"
+    },
+    {
+      "id": "att-1797223552363-53hfz",
+      "student_id": "usr-student-999163660-firdav",
+      "group_id": "grp-ingliz-tili",
+      "date": "2026-12-14",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-teacher-toshtemirova",
+      "finalized": true,
+      "updated_at": "2026-12-14T04:45:52.363Z"
+    },
+    {
+      "id": "att-1797223552376-qbaw4",
+      "student_id": "usr-student-997249967",
+      "group_id": "grp-ingliz-tili",
+      "date": "2026-12-14",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-teacher-toshtemirova",
+      "finalized": true,
+      "updated_at": "2026-12-14T04:45:52.376Z"
+    },
+    {
+      "id": "att-1797223552388-a83pf",
+      "student_id": "usr-student-936105518",
+      "group_id": "grp-ingliz-tili",
+      "date": "2026-12-14",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-teacher-toshtemirova",
+      "finalized": true,
+      "updated_at": "2026-12-14T04:45:52.388Z"
+    },
+    {
+      "id": "att-1797223552399-p7p3g",
+      "student_id": "usr-student-998559245",
+      "group_id": "grp-ingliz-tili",
+      "date": "2026-12-14",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-teacher-toshtemirova",
+      "finalized": true,
+      "updated_at": "2026-12-14T04:45:52.399Z"
+    },
+    {
+      "id": "att-1797223552420-mjyr5",
+      "student_id": "usr-student-935755104",
+      "group_id": "grp-ingliz-tili",
+      "date": "2026-12-14",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-teacher-toshtemirova",
+      "finalized": true,
+      "updated_at": "2026-12-14T04:45:52.420Z"
+    },
+    {
+      "id": "att-1797223552435-nswiw",
+      "student_id": "usr-student-944288894",
+      "group_id": "grp-ingliz-tili",
+      "date": "2026-12-14",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-teacher-toshtemirova",
+      "finalized": true,
+      "updated_at": "2026-12-14T04:45:52.435Z"
+    },
+    {
+      "id": "att-1797223552452-5alfu",
+      "student_id": "usr-student-998559245-shoxru",
+      "group_id": "grp-ingliz-tili",
+      "date": "2026-12-14",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-teacher-toshtemirova",
+      "finalized": true,
+      "updated_at": "2026-12-14T04:45:52.452Z"
+    },
+    {
+      "id": "att-1797223552465-9i7c6",
+      "student_id": "usr-student-998559245-abdull",
+      "group_id": "grp-ingliz-tili",
+      "date": "2026-12-14",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-teacher-toshtemirova",
+      "finalized": true,
+      "updated_at": "2026-12-14T04:45:52.465Z"
+    },
+    {
+      "id": "att-1797223552484-iywoe",
+      "student_id": "usr-student-995488490",
+      "group_id": "grp-ingliz-tili",
+      "date": "2026-12-14",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-teacher-toshtemirova",
+      "finalized": true,
+      "updated_at": "2026-12-14T04:45:52.484Z"
+    },
+    {
+      "id": "att-1797223552501-3p86x",
+      "student_id": "usr-student-990000001",
+      "group_id": "grp-ingliz-tili",
+      "date": "2026-12-14",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-teacher-toshtemirova",
+      "finalized": true,
+      "updated_at": "2026-12-14T04:45:52.501Z"
+    },
+    {
+      "id": "att-1797223552523-9qwkw",
+      "student_id": "usr-student-998250711",
+      "group_id": "grp-ingliz-tili",
+      "date": "2026-12-14",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-teacher-toshtemirova",
+      "finalized": true,
+      "updated_at": "2026-12-14T04:45:52.523Z"
+    },
+    {
+      "id": "att-1797223552538-4gv1s",
+      "student_id": "usr-student-998250711-akbar",
+      "group_id": "grp-ingliz-tili",
+      "date": "2026-12-14",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-teacher-toshtemirova",
+      "finalized": true,
+      "updated_at": "2026-12-14T04:45:52.538Z"
+    },
+    {
+      "id": "att-1797223552556-bbzg6",
+      "student_id": "usr-student-770225879",
+      "group_id": "grp-ingliz-tili",
+      "date": "2026-12-14",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-teacher-toshtemirova",
+      "finalized": true,
+      "updated_at": "2026-12-14T04:45:52.556Z"
+    },
+    {
+      "id": "att-1797223552570-qw19l",
+      "student_id": "usr-student-944307035",
+      "group_id": "grp-ingliz-tili",
+      "date": "2026-12-14",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-teacher-toshtemirova",
+      "finalized": true,
+      "updated_at": "2026-12-14T04:45:52.570Z"
+    },
+    {
+      "id": "att-1797223552583-tv8nk",
+      "student_id": "usr-student-990887845",
+      "group_id": "grp-ingliz-tili",
+      "date": "2026-12-14",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-teacher-toshtemirova",
+      "finalized": true,
+      "updated_at": "2026-12-14T04:45:52.583Z"
+    },
+    {
+      "id": "att-1797223552600-5wiyp",
+      "student_id": "usr-student-915600077",
+      "group_id": "grp-ingliz-tili",
+      "date": "2026-12-14",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-teacher-toshtemirova",
+      "finalized": true,
+      "updated_at": "2026-12-14T04:45:52.600Z"
+    },
+    {
+      "id": "att-1797223552618-zt0kz",
+      "student_id": "usr-student-995488490-zarina",
+      "group_id": "grp-ingliz-tili",
+      "date": "2026-12-14",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-teacher-toshtemirova",
+      "finalized": true,
+      "updated_at": "2026-12-14T04:45:52.618Z"
+    },
+    {
+      "id": "att-1797223552629-ajhy1",
+      "student_id": "usr-student-887749485",
+      "group_id": "grp-ingliz-tili",
+      "date": "2026-12-14",
+      "status": "absent",
+      "remark": "Darsning 45-daqiqasigacha yetib kelmadi (Avtomatik rasmiylashtirildi)",
+      "recorded_by": "usr-teacher-toshtemirova",
+      "finalized": true,
+      "updated_at": "2026-12-14T04:45:52.629Z"
     }
   ],
   "educo_db_grades": [
@@ -14151,13 +15443,13 @@
     {
       "id": "pay-nov-cleared-usr-student-930098339",
       "student_id": "usr-student-930098339",
-      "amount": 500000,
+      "amount": 100000,
       "payment_method": "Naqd pul",
       "reference_number": "KV-NOV-2026",
       "payment_date": "2026-11-15",
       "notes": "Dekabr oyigacha qarzdorlik to‘liq yopildi (Barchasi to‘langan)",
       "status": "paid",
-      "created_at": "2026-11-16T17:14:37.273Z"
+      "created_at": "2026-12-14T04:50:11.286Z"
     },
     {
       "id": "pay-nov-cleared-usr-student-997249967",
@@ -17716,7 +19008,7 @@
       "recipient_type": "manual",
       "source_chat_id": 1594150529,
       "message_text": "salom",
-      "status": "sent",
+      "status": "DELIVERED",
       "attempts": 0,
       "max_attempts": 3,
       "created_at": "2026-11-19T10:23:03.712Z",
@@ -17725,7 +19017,16 @@
       "tracking_id": "_oHymF5-TnkILvX3KdMHj",
       "sent_at": "2026-11-19T10:24:25.736Z",
       "error_message": null,
-      "delivered_at": "2026-11-19T10:30:21.963Z"
+      "delivered_at": "2026-11-19T13:26:21.837+03:00",
+      "android_received_at": "2026-11-19T13:26:16.542+03:00",
+      "android_sent_at": "2026-11-19T13:26:17.601+03:00",
+      "lms_latency_ms": 20784,
+      "cloud_to_phone_latency_ms": 172046,
+      "phone_to_carrier_latency_ms": 1059,
+      "android_latency_ms": 173105,
+      "carrier_latency_ms": 4236,
+      "total_latency_ms": 198125,
+      "updated_at": "2026-12-03T17:52:55.623Z"
     },
     {
       "id": "sms-manual-1795084151284",
@@ -17734,13 +19035,23 @@
       "recipient_type": "manual",
       "source_chat_id": 1594150529,
       "message_text": "salomat",
-      "status": "processing",
+      "status": "DELIVERED",
       "attempts": 0,
       "max_attempts": 3,
       "created_at": "2026-11-19T10:29:11.284Z",
       "queued_at": "2026-11-19T10:29:11.284Z",
       "last_attempt_at": "2026-11-19T10:29:47.935Z",
-      "tracking_id": "A7UwZfm8IsK0Ehszrjj5T"
+      "tracking_id": "A7UwZfm8IsK0Ehszrjj5T",
+      "android_received_at": "2026-11-19T13:29:59.145+03:00",
+      "delivered_at": "2026-11-19T13:50:27.732+03:00",
+      "android_sent_at": "2026-11-19T13:29:59.963+03:00",
+      "lms_latency_ms": 38790,
+      "cloud_to_phone_latency_ms": 9071,
+      "phone_to_carrier_latency_ms": 818,
+      "android_latency_ms": 9889,
+      "carrier_latency_ms": 1227769,
+      "total_latency_ms": 1276448,
+      "updated_at": "2026-12-03T17:52:55.598Z"
     },
     {
       "id": "sms-manual-1795084308279",
@@ -17749,7 +19060,7 @@
       "recipient_type": "manual",
       "source_chat_id": 1594150529,
       "message_text": "salom matmisilar a",
-      "status": "sent",
+      "status": "DELIVERED",
       "attempts": 0,
       "max_attempts": 3,
       "created_at": "2026-11-19T10:31:48.279Z",
@@ -17757,8 +19068,17 @@
       "last_attempt_at": "2026-11-19T10:31:48.587Z",
       "tracking_id": "63PvullMYrtvZhBsncwPX",
       "sent_at": "2026-11-19T10:31:59.004Z",
-      "delivered_at": "2026-11-19T10:32:10.358Z",
-      "error_message": null
+      "delivered_at": "2026-11-19T13:50:28.794+03:00",
+      "error_message": null,
+      "android_received_at": "2026-11-19T13:31:56.471+03:00",
+      "android_sent_at": "2026-11-19T13:31:57.147+03:00",
+      "lms_latency_ms": 500,
+      "cloud_to_phone_latency_ms": 7692,
+      "phone_to_carrier_latency_ms": 676,
+      "android_latency_ms": 8368,
+      "carrier_latency_ms": 1111647,
+      "total_latency_ms": 1120515,
+      "updated_at": "2026-12-03T17:52:55.578Z"
     },
     {
       "id": "sms-manual-1795084498436",
@@ -17767,7 +19087,7 @@
       "recipient_type": "manual",
       "source_chat_id": "1594150529",
       "message_text": "Hurmatli ota-onalar! Noyabr oyi uchun to'lovni amalga oshirishingizni so'raymiz. Karta: 5614682219926005 (Olimxo'jiyev Abbosxon). Hurmat bilan, EDUCO o'quv markazi.",
-      "status": "sent",
+      "status": "DELIVERED",
       "attempts": 0,
       "max_attempts": 3,
       "created_at": "2026-11-19T10:34:58.436Z",
@@ -17775,8 +19095,17 @@
       "last_attempt_at": "2026-11-19T10:35:07.613Z",
       "tracking_id": "FxiFeUlY_njlZvKMvQDF-",
       "sent_at": "2026-11-19T10:35:19.868Z",
-      "delivered_at": "2026-11-19T10:35:33.337Z",
-      "error_message": null
+      "delivered_at": "2026-11-19T13:50:29.309+03:00",
+      "error_message": null,
+      "android_received_at": "2026-11-19T13:35:16.563+03:00",
+      "android_sent_at": "2026-11-19T13:35:17.156+03:00",
+      "lms_latency_ms": 9668,
+      "cloud_to_phone_latency_ms": 8457,
+      "phone_to_carrier_latency_ms": 593,
+      "android_latency_ms": 9050,
+      "carrier_latency_ms": 912153,
+      "total_latency_ms": 930871,
+      "updated_at": "2026-12-03T17:52:55.560Z"
     },
     {
       "id": "sms-manual-1795084551725",
@@ -17785,7 +19114,7 @@
       "recipient_type": "manual",
       "source_chat_id": "1594150529",
       "message_text": "Hurmatli ota-onalar! Noyabr oyi uchun to'lovni amalga oshirishingizni so'raymiz. Karta: 5614682219926005 (Olimxo'jiyev Abbosxon). Hurmat bilan, EDUCO o'quv markazi.",
-      "status": "sent",
+      "status": "DELIVERED",
       "attempts": 0,
       "max_attempts": 3,
       "created_at": "2026-11-19T10:35:51.725Z",
@@ -17793,11 +19122,1672 @@
       "last_attempt_at": "2026-11-19T10:36:01.894Z",
       "tracking_id": "CH_fVJuQuA_NP8LYUUVOi",
       "sent_at": "2026-11-19T10:36:10.417Z",
-      "delivered_at": "2026-11-19T10:36:20.191Z",
-      "error_message": null
+      "delivered_at": "2026-11-19T13:36:09.242+03:00",
+      "error_message": null,
+      "android_received_at": "2026-11-19T13:36:06.255+03:00",
+      "android_sent_at": "2026-11-19T13:36:06.835+03:00",
+      "lms_latency_ms": 10649,
+      "cloud_to_phone_latency_ms": 3878,
+      "phone_to_carrier_latency_ms": 580,
+      "android_latency_ms": 4458,
+      "carrier_latency_ms": 2407,
+      "total_latency_ms": 17514,
+      "updated_at": "2026-12-03T17:52:55.544Z"
+    },
+    {
+      "id": "sms-manual-1795155350137",
+      "recipient_phone": "+998936101774",
+      "recipient_name": "Telegram orqali yozilgan",
+      "recipient_type": "manual",
+      "source_chat_id": 1594150529,
+      "message_text": "salom matmisilar a",
+      "status": "DELIVERED",
+      "attempts": 0,
+      "max_attempts": 3,
+      "created_at": "2026-11-20T06:15:50.138Z",
+      "queued_at": "2026-11-20T06:15:50.142Z",
+      "last_attempt_at": "2026-11-20T06:15:51.178Z",
+      "tracking_id": "NP1jB7VILFHcNBKNbdJW2",
+      "sent_at": "2026-11-20T06:15:58.182Z",
+      "delivered_at": "2026-11-20T09:16:02.146+03:00",
+      "error_message": null,
+      "android_received_at": "2026-11-20T09:15:56.939+03:00",
+      "android_sent_at": "2026-11-20T09:15:57.773+03:00",
+      "lms_latency_ms": 2249,
+      "cloud_to_phone_latency_ms": 4548,
+      "phone_to_carrier_latency_ms": 834,
+      "android_latency_ms": 5382,
+      "carrier_latency_ms": 4373,
+      "total_latency_ms": 12004,
+      "updated_at": "2026-12-09T14:07:55.682Z"
+    },
+    {
+      "id": "sms-manual-1795155350159",
+      "recipient_phone": "+998936101774",
+      "recipient_name": "Telegram orqali yozilgan",
+      "recipient_type": "manual",
+      "source_chat_id": 1594150529,
+      "message_text": "salom matmisilar a",
+      "status": "DELIVERED",
+      "attempts": 0,
+      "max_attempts": 3,
+      "created_at": "2026-11-20T06:15:50.159Z",
+      "queued_at": "2026-11-20T06:15:50.159Z",
+      "last_attempt_at": "2026-11-20T06:16:08.834Z",
+      "tracking_id": "nTX6_1oSQdklvknzS9yHE",
+      "sent_at": "2026-11-20T06:16:16.667Z",
+      "delivered_at": "2026-11-20T09:16:21.738+03:00",
+      "error_message": null,
+      "android_received_at": "2026-11-20T09:16:16.525+03:00",
+      "android_sent_at": "2026-11-20T09:16:17.216+03:00",
+      "lms_latency_ms": 20447,
+      "cloud_to_phone_latency_ms": 5919,
+      "phone_to_carrier_latency_ms": 691,
+      "android_latency_ms": 6610,
+      "carrier_latency_ms": 4522,
+      "total_latency_ms": 31579,
+      "updated_at": "2026-12-09T14:07:55.625Z"
+    },
+    {
+      "id": "sms-manual-1795155350174",
+      "recipient_phone": "+998936101774",
+      "recipient_name": "Telegram orqali yozilgan",
+      "recipient_type": "manual",
+      "source_chat_id": 1594150529,
+      "message_text": "salom matmisilar a",
+      "status": "DELIVERED",
+      "attempts": 0,
+      "max_attempts": 3,
+      "created_at": "2026-11-20T06:15:50.174Z",
+      "queued_at": "2026-11-20T06:15:50.174Z",
+      "last_attempt_at": "2026-11-20T15:11:26.572Z",
+      "tracking_id": "jkbR_j6S_lmTVYVRdck2W",
+      "android_received_at": "2026-11-20T18:14:08.255+03:00",
+      "delivered_at": "2026-11-20T18:14:13.537+03:00",
+      "android_sent_at": "2026-11-20T18:14:09.191+03:00",
+      "lms_latency_ms": 32136575,
+      "cloud_to_phone_latency_ms": 161506,
+      "phone_to_carrier_latency_ms": 936,
+      "android_latency_ms": 162442,
+      "carrier_latency_ms": 4346,
+      "total_latency_ms": 32303363,
+      "updated_at": "2026-12-09T14:07:55.568Z"
+    },
+    {
+      "id": "sms-manual-1795188239086",
+      "recipient_phone": "+998935821774",
+      "recipient_name": "Telegram orqali yozilgan",
+      "recipient_type": "manual",
+      "source_chat_id": 1594150529,
+      "message_text": "Kgjkv",
+      "status": "processing",
+      "attempts": 0,
+      "max_attempts": 3,
+      "created_at": "2026-11-20T15:23:59.086Z",
+      "queued_at": "2026-11-20T15:23:59.086Z",
+      "last_attempt_at": "2026-11-20T15:24:00.700Z"
+    },
+    {
+      "id": "sms-manual-1795252204539",
+      "recipient_phone": "+998935821774",
+      "recipient_name": "Telegram orqali yozilgan",
+      "recipient_type": "manual",
+      "source_chat_id": 1594150529,
+      "message_text": "Kgjkv",
+      "status": "DELIVERED",
+      "attempts": 0,
+      "max_attempts": 3,
+      "created_at": "2026-11-21T09:10:04.539Z",
+      "queued_at": "2026-11-21T09:10:04.539Z",
+      "last_attempt_at": "2026-11-21T09:10:07.669Z",
+      "tracking_id": "Z_f1QR1erwqlINzlIQrh9",
+      "sent_at": "2026-11-21T09:10:23.882Z",
+      "delivered_at": "2026-11-21T12:10:21.504+03:00",
+      "error_message": null,
+      "android_received_at": "2026-11-21T12:10:18.763+03:00",
+      "android_sent_at": "2026-11-21T12:10:19.762+03:00",
+      "lms_latency_ms": 4271,
+      "cloud_to_phone_latency_ms": 9953,
+      "phone_to_carrier_latency_ms": 999,
+      "android_latency_ms": 10952,
+      "carrier_latency_ms": 1742,
+      "total_latency_ms": 16965,
+      "updated_at": "2026-12-09T14:07:55.512Z"
+    },
+    {
+      "id": "sms-att-1795439079406-912ye",
+      "student_id": "usr-1793599332662",
+      "recipient_phone": "+998901234567",
+      "recipient_name": "Inayatov Amirbek (Otasi)",
+      "recipient_type": "father",
+      "category": "attendance",
+      "attendance_status": "present",
+      "message_text": "🟢 Hurmatli ota-ona!\n\nFarzandingiz Inayatov Amirbek bugun (23.11.2026) Full Stack guruhi (IT-1.1) darsida to‘liq qatnashdi.\n⏰ Dars vaqti: 18:00 - 19:30\n👨‍🏫 O‘qituvchi: Abdulazizbek Orifjonov\n\nFarzandingizning bilim olishdagi intilishini qo‘llab-quvvatlaymiz!\nHurmat bilan, EDUCO LMS",
+      "course_name": "Full Stack guruhi (IT-1.1)",
+      "status": "DELIVERED",
+      "attempts": 0,
+      "max_attempts": 3,
+      "idempotency_key": "sms-att-usr-1793599332662-2026-11-23-present-1795439079406",
+      "scheduled_at": "2026-11-23T13:04:39.406Z",
+      "queued_at": "2026-11-23T13:04:39.406Z",
+      "created_at": "2026-11-23T13:04:39.406Z",
+      "dispatched_at": "2026-11-23T13:04:46.890Z",
+      "android_sent_at": "2026-11-23T16:04:52.397+03:00",
+      "delivered_at": "2026-11-23T16:36:32.71+03:00",
+      "failed_at": null,
+      "tracking_id": "8BCNu6rxvwJkAP9FPCfLd",
+      "amount_due": 0,
+      "group_name": "",
+      "due_date": null,
+      "device_id": "dev-primary-1",
+      "last_attempt_at": "2026-11-23T13:04:46.617Z",
+      "error_message": null,
+      "billing_period": "2026-11",
+      "android_received_at": "2026-11-23T16:04:52.19+03:00",
+      "lms_latency_ms": 7484,
+      "android_latency_ms": 5507,
+      "carrier_latency_ms": 1900313,
+      "total_latency_ms": 1913304,
+      "sent_at": "2026-11-23T13:04:46.617Z",
+      "updated_at": "2026-11-23T13:52:01.952Z",
+      "cloud_to_phone_latency_ms": 5300,
+      "phone_to_carrier_latency_ms": 207
+    },
+    {
+      "id": "sms-att-1795439079401-bx5ow",
+      "student_id": "usr-student-943852253",
+      "recipient_phone": "+998908053432",
+      "recipient_name": "Qudratilla Negmatov (Otasi)",
+      "recipient_type": "father",
+      "category": "attendance",
+      "attendance_status": "present",
+      "message_text": "🟢 Hurmatli ota-ona!\n\nFarzandingiz Qudratilla Negmatov bugun (23.11.2026) Full Stack guruhi (IT-1.1) darsida to‘liq qatnashdi.\n⏰ Dars vaqti: 18:00 - 19:30\n👨‍🏫 O‘qituvchi: Abdulazizbek Orifjonov\n\nFarzandingizning bilim olishdagi intilishini qo‘llab-quvvatlaymiz!\nHurmat bilan, EDUCO LMS",
+      "course_name": "Full Stack guruhi (IT-1.1)",
+      "status": "DELIVERED",
+      "attempts": 0,
+      "max_attempts": 3,
+      "idempotency_key": "sms-att-usr-student-943852253-2026-11-23-present-1795439079400",
+      "scheduled_at": "2026-11-23T13:04:39.401Z",
+      "queued_at": "2026-11-23T13:04:39.401Z",
+      "created_at": "2026-11-23T13:04:39.401Z",
+      "dispatched_at": "2026-11-23T13:04:43.497Z",
+      "android_sent_at": "2026-11-23T16:04:47.492+03:00",
+      "delivered_at": "2026-11-23T16:04:50.041+03:00",
+      "failed_at": null,
+      "tracking_id": "QTEisXC4FXnsFWKQAnlE5",
+      "amount_due": 0,
+      "group_name": "",
+      "due_date": null,
+      "device_id": "dev-primary-1",
+      "last_attempt_at": "2026-11-23T13:04:43.253Z",
+      "error_message": null,
+      "billing_period": "2026-11",
+      "android_received_at": "2026-11-23T16:04:47.02+03:00",
+      "lms_latency_ms": 4096,
+      "android_latency_ms": 3995,
+      "carrier_latency_ms": 2549,
+      "total_latency_ms": 10640,
+      "sent_at": "2026-11-23T13:04:43.253Z",
+      "updated_at": "2026-11-23T13:52:02.029Z",
+      "cloud_to_phone_latency_ms": 3523,
+      "phone_to_carrier_latency_ms": 472
+    },
+    {
+      "id": "sms-att-1795439079395-ztk2g",
+      "student_id": "usr-student-930098339",
+      "recipient_phone": "+998909968163",
+      "recipient_name": "Ismoil Arslonov (Otasi)",
+      "recipient_type": "father",
+      "category": "attendance",
+      "attendance_status": "present",
+      "message_text": "🟢 Hurmatli ota-ona!\n\nFarzandingiz Ismoil Arslonov bugun (23.11.2026) Full Stack guruhi (IT-1.1) darsida to‘liq qatnashdi.\n⏰ Dars vaqti: 18:00 - 19:30\n👨‍🏫 O‘qituvchi: Abdulazizbek Orifjonov\n\nFarzandingizning bilim olishdagi intilishini qo‘llab-quvvatlaymiz!\nHurmat bilan, EDUCO LMS",
+      "course_name": "Full Stack guruhi (IT-1.1)",
+      "status": "DELIVERED",
+      "attempts": 0,
+      "max_attempts": 3,
+      "idempotency_key": "sms-att-usr-student-930098339-2026-11-23-present-1795439079395",
+      "scheduled_at": "2026-11-23T13:04:39.395Z",
+      "queued_at": "2026-11-23T13:04:39.395Z",
+      "created_at": "2026-11-23T13:04:39.395Z",
+      "dispatched_at": "2026-11-23T13:04:40.105Z",
+      "android_sent_at": "2026-11-23T16:04:48.822+03:00",
+      "delivered_at": "2026-11-23T16:04:51.552+03:00",
+      "failed_at": null,
+      "tracking_id": "lAxK4GY9ziRjp09Ztic7B",
+      "amount_due": 0,
+      "group_name": "",
+      "due_date": null,
+      "device_id": "dev-primary-1",
+      "last_attempt_at": "2026-11-23T13:04:39.566Z",
+      "error_message": null,
+      "billing_period": "2026-11",
+      "android_received_at": "2026-11-23T16:04:47.145+03:00",
+      "lms_latency_ms": 710,
+      "android_latency_ms": 8717,
+      "carrier_latency_ms": 2730,
+      "total_latency_ms": 12157,
+      "sent_at": "2026-11-23T13:04:39.566Z",
+      "updated_at": "2026-11-23T13:52:02.107Z",
+      "cloud_to_phone_latency_ms": 7040,
+      "phone_to_carrier_latency_ms": 1677
+    },
+    {
+      "id": "sms-att-1795441804165-h2heo",
+      "student_id": "usr-student-930098339",
+      "recipient_phone": "+998909968163",
+      "recipient_name": "Ismoil Arslonov (Otasi)",
+      "recipient_type": "father",
+      "category": "attendance",
+      "attendance_status": "present",
+      "message_text": "🟢 Hurmatli ota-ona!\n\nFarzandingiz Ismoil Arslonov bugun (23.11.2026) Full Stack guruhi (IT-1.1) darsida to‘liq qatnashdi.\n⏰ Dars vaqti: 18:00 - 19:30\n👨‍🏫 O‘qituvchi: Abdulazizbek Orifjonov\n\nFarzandingizning bilim olishdagi intilishini qo‘llab-quvvatlaymiz!\nHurmat bilan, EDUCO LMS",
+      "course_name": "Full Stack guruhi (IT-1.1)",
+      "status": "DELIVERED",
+      "attempts": 0,
+      "max_attempts": 3,
+      "idempotency_key": "sms-att-usr-student-930098339-2026-11-23-present-1795441804165",
+      "scheduled_at": "2026-11-23T13:50:04.165Z",
+      "queued_at": "2026-11-23T13:50:04.165Z",
+      "created_at": "2026-11-23T13:50:04.165Z",
+      "dispatched_at": "2026-11-23T13:50:06.296Z",
+      "android_sent_at": "2026-11-23T16:50:08.781+03:00",
+      "delivered_at": "2026-11-23T16:50:11.004+03:00",
+      "failed_at": null,
+      "tracking_id": "bOdJMo8jGIEhWfbMOXyUO",
+      "amount_due": 0,
+      "group_name": "",
+      "due_date": null,
+      "device_id": "dev-primary-1",
+      "last_attempt_at": "2026-11-23T13:50:04.294Z",
+      "error_message": null,
+      "billing_period": "2026-11",
+      "android_received_at": "2026-11-23T16:50:08.489+03:00",
+      "lms_latency_ms": 2131,
+      "android_latency_ms": 2485,
+      "carrier_latency_ms": 2223,
+      "total_latency_ms": 6839,
+      "sent_at": "2026-11-23T13:50:04.294Z",
+      "updated_at": "2026-11-23T13:52:01.879Z",
+      "cloud_to_phone_latency_ms": 2193,
+      "phone_to_carrier_latency_ms": 292
+    },
+    {
+      "id": "sms-att-1795441804168-x3x3e",
+      "student_id": "usr-1793599332662",
+      "recipient_phone": "+998909534786",
+      "recipient_name": "Amirbek Inayatov (Otasi)",
+      "recipient_type": "father",
+      "category": "attendance",
+      "attendance_status": "present",
+      "message_text": "🟢 Hurmatli ota-ona!\n\nFarzandingiz Amirbek Inayatov bugun (23.11.2026) Full Stack guruhi (IT-1.1) darsida to‘liq qatnashdi.\n⏰ Dars vaqti: 18:00 - 19:30\n👨‍🏫 O‘qituvchi: Abdulazizbek Orifjonov\n\nFarzandingizning bilim olishdagi intilishini qo‘llab-quvvatlaymiz!\nHurmat bilan, EDUCO LMS",
+      "course_name": "Full Stack guruhi (IT-1.1)",
+      "status": "DELIVERED",
+      "attempts": 0,
+      "max_attempts": 3,
+      "idempotency_key": "sms-att-usr-1793599332662-2026-11-23-present-1795441804168",
+      "scheduled_at": "2026-11-23T13:50:04.168Z",
+      "queued_at": "2026-11-23T13:50:04.168Z",
+      "created_at": "2026-11-23T13:50:04.168Z",
+      "dispatched_at": "2026-11-23T13:51:24.781Z",
+      "android_sent_at": "2026-11-23T16:51:28.207+03:00",
+      "delivered_at": "2026-11-23T16:51:29.076+03:00",
+      "failed_at": null,
+      "tracking_id": "CozaIZrIxcZiQ0zMxg4Gh",
+      "amount_due": 0,
+      "group_name": "",
+      "due_date": null,
+      "device_id": "dev-primary-1",
+      "last_attempt_at": "2026-11-23T13:50:14.421Z",
+      "error_message": null,
+      "billing_period": "2026-11",
+      "android_received_at": "2026-11-23T16:51:27.967+03:00",
+      "lms_latency_ms": 80613,
+      "android_latency_ms": 3426,
+      "carrier_latency_ms": 869,
+      "total_latency_ms": 84908,
+      "sent_at": "2026-11-23T13:50:14.421Z",
+      "updated_at": "2026-11-23T13:52:01.725Z",
+      "cloud_to_phone_latency_ms": 3186,
+      "phone_to_carrier_latency_ms": 240
+    },
+    {
+      "id": "sms-att-1795441804167-c1ukv",
+      "student_id": "usr-student-943852253",
+      "recipient_phone": "+998908053432",
+      "recipient_name": "Qudratilla Negmatov (Otasi)",
+      "recipient_type": "father",
+      "category": "attendance",
+      "attendance_status": "present",
+      "message_text": "🟢 Hurmatli ota-ona!\n\nFarzandingiz Qudratilla Negmatov bugun (23.11.2026) Full Stack guruhi (IT-1.1) darsida to‘liq qatnashdi.\n⏰ Dars vaqti: 18:00 - 19:30\n👨‍🏫 O‘qituvchi: Abdulazizbek Orifjonov\n\nFarzandingizning bilim olishdagi intilishini qo‘llab-quvvatlaymiz!\nHurmat bilan, EDUCO LMS",
+      "course_name": "Full Stack guruhi (IT-1.1)",
+      "status": "DELIVERED",
+      "attempts": 0,
+      "max_attempts": 3,
+      "idempotency_key": "sms-att-usr-student-943852253-2026-11-23-present-1795441804167",
+      "scheduled_at": "2026-11-23T13:50:04.167Z",
+      "queued_at": "2026-11-23T13:50:04.167Z",
+      "created_at": "2026-11-23T13:50:04.167Z",
+      "dispatched_at": "2026-11-23T13:50:11.333Z",
+      "android_sent_at": "2026-11-23T16:51:16.658+03:00",
+      "delivered_at": "2026-11-23T16:51:35.513+03:00",
+      "failed_at": null,
+      "tracking_id": "d5FEDhKEvm38mkMKqJcly",
+      "amount_due": 0,
+      "group_name": "",
+      "due_date": null,
+      "device_id": "dev-primary-1",
+      "last_attempt_at": "2026-11-23T13:50:09.380Z",
+      "error_message": null,
+      "billing_period": "2026-11",
+      "android_received_at": "2026-11-23T16:51:16.384+03:00",
+      "lms_latency_ms": 7166,
+      "android_latency_ms": 65325,
+      "carrier_latency_ms": 18855,
+      "total_latency_ms": 91346,
+      "sent_at": "2026-11-23T13:50:09.380Z",
+      "updated_at": "2026-11-23T13:52:01.799Z",
+      "cloud_to_phone_latency_ms": 65051,
+      "phone_to_carrier_latency_ms": 274
+    },
+    {
+      "id": "sms-manual-1795417545530",
+      "recipient_phone": "+998900291010",
+      "recipient_name": "Telegram orqali yozilgan",
+      "recipient_type": "manual",
+      "source_chat_id": 1594150529,
+      "message_text": "assalomu alaykum aka tg ga qarab yuboring !!!",
+      "status": "DELIVERED",
+      "attempts": 0,
+      "max_attempts": 3,
+      "created_at": "2026-11-23T07:05:45.530Z",
+      "queued_at": "2026-11-23T07:05:45.530Z",
+      "last_attempt_at": "2026-11-23T07:05:46.007Z",
+      "tracking_id": "aKgpxq888b_WfSaIuHa1P",
+      "sent_at": "2026-11-23T07:06:06.114Z",
+      "delivered_at": "2026-11-23T10:06:05.977+03:00",
+      "error_message": null,
+      "android_received_at": "2026-11-23T10:06:02.747+03:00",
+      "android_sent_at": "2026-11-23T10:06:03.674+03:00",
+      "lms_latency_ms": 428,
+      "cloud_to_phone_latency_ms": 16789,
+      "phone_to_carrier_latency_ms": 927,
+      "android_latency_ms": 17716,
+      "carrier_latency_ms": 2303,
+      "total_latency_ms": 20447,
+      "updated_at": "2026-12-09T14:07:55.453Z"
+    },
+    {
+      "id": "sms-manual-1795443305845",
+      "recipient_phone": "+998947882906",
+      "recipient_name": "Telegram orqali yozilgan",
+      "recipient_type": "manual",
+      "source_chat_id": 1594150529,
+      "message_text": "I have to do a few bits and pieces for",
+      "status": "DELIVERED",
+      "attempts": 0,
+      "max_attempts": 3,
+      "created_at": "2026-11-23T14:15:05.845Z",
+      "queued_at": "2026-11-23T14:15:05.845Z",
+      "last_attempt_at": "2026-11-23T14:15:09.590Z",
+      "tracking_id": "NfOfxJG0KNW2U48Qx6peK",
+      "sent_at": "2026-11-23T14:15:27.662Z",
+      "delivered_at": "2026-11-23T17:15:28.668+03:00",
+      "error_message": null,
+      "android_received_at": "2026-11-23T17:15:25.16+03:00",
+      "android_sent_at": "2026-11-23T17:15:26.064+03:00",
+      "lms_latency_ms": 4920,
+      "cloud_to_phone_latency_ms": 14395,
+      "phone_to_carrier_latency_ms": 904,
+      "android_latency_ms": 15299,
+      "carrier_latency_ms": 2604,
+      "total_latency_ms": 22823,
+      "updated_at": "2026-12-09T14:07:55.396Z"
+    },
+    {
+      "id": "sms-manual-1795494022319",
+      "recipient_phone": "+998997287205",
+      "recipient_name": "Telegram orqali yozilgan",
+      "recipient_type": "manual",
+      "source_chat_id": 1594150529,
+      "message_text": "njkj nmnjk nm",
+      "status": "DELIVERED",
+      "attempts": 0,
+      "max_attempts": 3,
+      "created_at": "2026-11-24T04:20:22.319Z",
+      "queued_at": "2026-11-24T04:20:22.319Z",
+      "last_attempt_at": "2026-11-24T04:20:22.570Z",
+      "tracking_id": "iz_r2vfLFelsG2XPS2dMc",
+      "sent_at": "2026-11-24T04:20:29.796Z",
+      "delivered_at": "2026-11-24T07:20:30.973+03:00",
+      "error_message": null,
+      "android_received_at": "2026-11-24T07:20:26.684+03:00",
+      "android_sent_at": "2026-11-24T07:20:27.634+03:00",
+      "lms_latency_ms": 616,
+      "cloud_to_phone_latency_ms": 3749,
+      "phone_to_carrier_latency_ms": 950,
+      "android_latency_ms": 4699,
+      "carrier_latency_ms": 3339,
+      "total_latency_ms": 8654,
+      "updated_at": "2026-12-09T14:07:55.339Z"
+    },
+    {
+      "id": "sms-manual-1795494039257",
+      "recipient_phone": "+998935821774",
+      "recipient_name": "Telegram orqali yozilgan",
+      "recipient_type": "manual",
+      "source_chat_id": 1594150529,
+      "message_text": "b n",
+      "status": "DELIVERED",
+      "attempts": 0,
+      "max_attempts": 3,
+      "created_at": "2026-11-24T04:20:39.258Z",
+      "queued_at": "2026-11-24T04:20:39.258Z",
+      "last_attempt_at": "2026-11-24T04:20:42.859Z",
+      "tracking_id": "39J-mZhu0ThS_qtvvjuub",
+      "sent_at": "2026-11-24T04:20:48.157Z",
+      "delivered_at": "2026-11-24T07:20:49.591+03:00",
+      "error_message": null,
+      "android_received_at": "2026-11-24T07:20:46.919+03:00",
+      "android_sent_at": "2026-11-24T07:20:47.805+03:00",
+      "lms_latency_ms": 4543,
+      "cloud_to_phone_latency_ms": 3118,
+      "phone_to_carrier_latency_ms": 886,
+      "android_latency_ms": 4004,
+      "carrier_latency_ms": 1786,
+      "total_latency_ms": 10333,
+      "updated_at": "2026-12-09T14:07:55.280Z"
+    },
+    {
+      "id": "sms-att-1795618628188-ywsmz",
+      "student_id": "usr-1793599332662",
+      "recipient_phone": "+998909534786",
+      "recipient_name": "Amirbek Inayatov (Otasi)",
+      "recipient_type": "father",
+      "category": "attendance",
+      "attendance_status": "present",
+      "message_text": "🟢 Hurmatli ota-ona!\n\nFarzandingiz Amirbek Inayatov bugun (25.11.2026) Full Stack guruhi (IT-1.1) darsida to‘liq qatnashdi.\n⏰ Dars vaqti: 18:00 - 19:30\n👨‍🏫 O‘qituvchi: Abdulazizbek Orifjonov\n\nFarzandingizning bilim olishdagi intilishini qo‘llab-quvvatlaymiz!\nHurmat bilan, EDUCO LMS",
+      "course_name": "Full Stack guruhi (IT-1.1)",
+      "status": "DELIVERED",
+      "attempts": 0,
+      "max_attempts": 3,
+      "idempotency_key": "sms-att-usr-1793599332662-2026-11-25-present-1795618628188",
+      "scheduled_at": "2026-11-25T14:57:08.188Z",
+      "queued_at": "2026-11-25T14:57:08.188Z",
+      "created_at": "2026-11-25T14:57:08.188Z",
+      "dispatched_at": "2026-11-25T14:57:19.215Z",
+      "android_sent_at": "2026-11-25T17:57:20.117+03:00",
+      "delivered_at": "2026-11-25T17:57:21.327+03:00",
+      "failed_at": null,
+      "tracking_id": "DYjYqIgcuNT1z7yVOblaF",
+      "amount_due": 0,
+      "group_name": "",
+      "due_date": null,
+      "device_id": "dev-primary-1",
+      "last_attempt_at": "2026-11-25T14:57:15.591Z",
+      "error_message": null,
+      "billing_period": "2026-11",
+      "android_received_at": "2026-11-25T17:57:19.897+03:00",
+      "lms_latency_ms": 11027,
+      "android_latency_ms": 902,
+      "carrier_latency_ms": 1210,
+      "total_latency_ms": 13139,
+      "sent_at": "2026-11-25T14:57:15.591Z",
+      "updated_at": "2026-12-04T04:59:44.896Z",
+      "cloud_to_phone_latency_ms": 682,
+      "phone_to_carrier_latency_ms": 220
+    },
+    {
+      "id": "sms-att-1795618628186-cajv9",
+      "student_id": "usr-student-943852253",
+      "recipient_phone": "+998908053432",
+      "recipient_name": "Qudratilla Negmatov (Otasi)",
+      "recipient_type": "father",
+      "category": "attendance",
+      "attendance_status": "present",
+      "message_text": "🟢 Hurmatli ota-ona!\n\nFarzandingiz Qudratilla Negmatov bugun (25.11.2026) Full Stack guruhi (IT-1.1) darsida to‘liq qatnashdi.\n⏰ Dars vaqti: 18:00 - 19:30\n👨‍🏫 O‘qituvchi: Abdulazizbek Orifjonov\n\nFarzandingizning bilim olishdagi intilishini qo‘llab-quvvatlaymiz!\nHurmat bilan, EDUCO LMS",
+      "course_name": "Full Stack guruhi (IT-1.1)",
+      "status": "DELIVERED",
+      "attempts": 0,
+      "max_attempts": 3,
+      "idempotency_key": "sms-att-usr-student-943852253-2026-11-25-present-1795618628186",
+      "scheduled_at": "2026-11-25T14:57:08.186Z",
+      "queued_at": "2026-11-25T14:57:08.186Z",
+      "created_at": "2026-11-25T14:57:08.186Z",
+      "dispatched_at": "2026-11-25T14:57:12.512Z",
+      "android_sent_at": "2026-11-25T17:57:21.105+03:00",
+      "delivered_at": "2026-11-25T17:57:23.678+03:00",
+      "failed_at": null,
+      "tracking_id": "GahXcAnOYNEev6m9gmZd2",
+      "amount_due": 0,
+      "group_name": "",
+      "due_date": null,
+      "device_id": "dev-primary-1",
+      "last_attempt_at": "2026-11-25T14:57:12.160Z",
+      "error_message": null,
+      "billing_period": "2026-11",
+      "android_received_at": "2026-11-25T17:57:19.976+03:00",
+      "lms_latency_ms": 4326,
+      "android_latency_ms": 8593,
+      "carrier_latency_ms": 2573,
+      "total_latency_ms": 15492,
+      "sent_at": "2026-11-25T14:57:12.160Z",
+      "updated_at": "2026-12-04T04:59:44.907Z",
+      "cloud_to_phone_latency_ms": 7464,
+      "phone_to_carrier_latency_ms": 1129
+    },
+    {
+      "id": "sms-att-1795618628184-kxg1x",
+      "student_id": "usr-student-930098339",
+      "recipient_phone": "+998909968163",
+      "recipient_name": "Ismoil Arslonov (Otasi)",
+      "recipient_type": "father",
+      "category": "attendance",
+      "attendance_status": "present",
+      "message_text": "🟢 Hurmatli ota-ona!\n\nFarzandingiz Ismoil Arslonov bugun (25.11.2026) Full Stack guruhi (IT-1.1) darsida to‘liq qatnashdi.\n⏰ Dars vaqti: 18:00 - 19:30\n👨‍🏫 O‘qituvchi: Abdulazizbek Orifjonov\n\nFarzandingizning bilim olishdagi intilishini qo‘llab-quvvatlaymiz!\nHurmat bilan, EDUCO LMS",
+      "course_name": "Full Stack guruhi (IT-1.1)",
+      "status": "DELIVERED",
+      "attempts": 0,
+      "max_attempts": 3,
+      "idempotency_key": "sms-att-usr-student-930098339-2026-11-25-present-1795618628184",
+      "scheduled_at": "2026-11-25T14:57:08.184Z",
+      "queued_at": "2026-11-25T14:57:08.184Z",
+      "created_at": "2026-11-25T14:57:08.184Z",
+      "dispatched_at": "2026-11-25T14:57:09.070Z",
+      "android_sent_at": "2026-11-25T17:57:12.842+03:00",
+      "delivered_at": "2026-11-25T17:57:14.941+03:00",
+      "failed_at": null,
+      "tracking_id": "rKthiUkrdmIUzzdkwnSGG",
+      "amount_due": 0,
+      "group_name": "",
+      "due_date": null,
+      "device_id": "dev-primary-1",
+      "last_attempt_at": "2026-11-25T14:57:08.315Z",
+      "error_message": null,
+      "billing_period": "2026-11",
+      "android_received_at": "2026-11-25T17:57:12.498+03:00",
+      "lms_latency_ms": 886,
+      "android_latency_ms": 3772,
+      "carrier_latency_ms": 2099,
+      "total_latency_ms": 6757,
+      "sent_at": "2026-11-25T14:57:08.315Z",
+      "updated_at": "2026-11-25T14:57:20.473Z",
+      "cloud_to_phone_latency_ms": 3428,
+      "phone_to_carrier_latency_ms": 344
+    },
+    {
+      "id": "sms-manual-1795582433779",
+      "recipient_phone": "+998935821774",
+      "recipient_name": "Telegram orqali yozilgan",
+      "recipient_type": "manual",
+      "source_chat_id": 1594150529,
+      "message_text": "Abdulaziz keling osh pishyabti !!",
+      "status": "DELIVERED",
+      "attempts": 0,
+      "max_attempts": 3,
+      "created_at": "2026-11-25T04:53:53.779Z",
+      "queued_at": "2026-11-25T04:53:53.779Z",
+      "last_attempt_at": "2026-11-25T04:53:55.389Z",
+      "tracking_id": "yPxDIq8eQ9CoiNAXlALBr",
+      "sent_at": "2026-11-25T04:55:02.652Z",
+      "error_message": null,
+      "admin_message_id": null,
+      "admin_chat_id": 1594150529,
+      "delivered_at": "2026-11-25T07:58:08.191+03:00",
+      "android_received_at": "2026-11-25T07:58:05.153+03:00",
+      "android_sent_at": "2026-11-25T07:58:06.941+03:00",
+      "lms_latency_ms": 2179,
+      "cloud_to_phone_latency_ms": 249195,
+      "phone_to_carrier_latency_ms": 1788,
+      "android_latency_ms": 250983,
+      "carrier_latency_ms": 1250,
+      "total_latency_ms": 254412,
+      "updated_at": "2026-12-09T14:07:55.223Z"
+    },
+    {
+      "id": "sms-manual-1795618669843",
+      "recipient_phone": "+998935821774",
+      "recipient_name": "Telegram orqali yozilgan",
+      "recipient_type": "manual",
+      "source_chat_id": 1594150529,
+      "message_text": "Abdulaziz keling osh pishyabti !!",
+      "status": "DELIVERED",
+      "attempts": 0,
+      "max_attempts": 3,
+      "created_at": "2026-11-25T14:57:49.843Z",
+      "queued_at": "2026-11-25T14:57:49.843Z",
+      "last_attempt_at": "2026-11-25T14:57:51.490Z",
+      "tracking_id": "dfIdmMA6I0N_vAmPqck3r",
+      "sent_at": "2026-11-25T14:57:56.770Z",
+      "delivered_at": "2026-11-25T17:57:57.261+03:00",
+      "error_message": null,
+      "android_received_at": "2026-11-25T17:57:54.565+03:00",
+      "android_sent_at": "2026-11-25T17:57:55.452+03:00",
+      "lms_latency_ms": 2336,
+      "cloud_to_phone_latency_ms": 2386,
+      "phone_to_carrier_latency_ms": 887,
+      "android_latency_ms": 3273,
+      "carrier_latency_ms": 1809,
+      "total_latency_ms": 7418,
+      "updated_at": "2026-12-07T14:29:19.837Z"
+    },
+    {
+      "id": "sms-att-1796218989258-lbrjn",
+      "student_id": "usr-student-930098339",
+      "recipient_phone": "+998909968163",
+      "recipient_name": "Ismoil Arslonov (Otasi)",
+      "recipient_type": "father",
+      "category": "attendance",
+      "attendance_status": "present",
+      "message_text": "🟢 Hurmatli ota-ona!\n\nFarzandingiz Ismoil Arslonov bugun (02.12.2026) Full Stack guruhi (IT-1.1) darsida to‘liq qatnashdi.\n⏰ Dars vaqti: 18:00 - 19:30\n👨‍🏫 O‘qituvchi: Abdulazizbek Orifjonov\n\nFarzandingizning bilim olishdagi intilishini qo‘llab-quvvatlaymiz!\nHurmat bilan, EDUCO LMS",
+      "course_name": "Full Stack guruhi (IT-1.1)",
+      "status": "DELIVERED",
+      "attempts": 0,
+      "max_attempts": 3,
+      "idempotency_key": "sms-att-usr-student-930098339-2026-12-02-present-1796218989258",
+      "scheduled_at": "2026-12-02T13:43:09.258Z",
+      "queued_at": "2026-12-02T13:43:09.258Z",
+      "created_at": "2026-12-02T13:43:09.258Z",
+      "dispatched_at": "2026-12-02T13:43:14.044Z",
+      "android_sent_at": "2026-12-02T16:43:16.803+03:00",
+      "delivered_at": "2026-12-02T16:43:19.107+03:00",
+      "failed_at": null,
+      "tracking_id": "kX926sOxlaXW0odMqiM_Q",
+      "amount_due": 0,
+      "group_name": "",
+      "due_date": null,
+      "device_id": "dev-primary-1",
+      "last_attempt_at": "2026-12-02T13:43:09.386Z",
+      "error_message": null,
+      "billing_period": "2026-12",
+      "android_received_at": "2026-12-02T16:43:16.443+03:00",
+      "lms_latency_ms": 4786,
+      "android_latency_ms": 2759,
+      "carrier_latency_ms": 2304,
+      "total_latency_ms": 9849,
+      "sent_at": "2026-12-02T13:43:09.386Z",
+      "updated_at": "2026-12-04T04:59:44.883Z",
+      "cloud_to_phone_latency_ms": 2399,
+      "phone_to_carrier_latency_ms": 360
+    },
+    {
+      "id": "sms-att-1796218989262-enlek",
+      "student_id": "usr-1793599332662",
+      "recipient_phone": "+998909534786",
+      "recipient_name": "Amirbek Inayatov (Otasi)",
+      "recipient_type": "father",
+      "category": "attendance",
+      "attendance_status": "absent",
+      "message_text": "🔴 DIQQAT: Hurmatli ota-ona!\n\nFarzandingiz Amirbek Inayatov bugun (02.12.2026) Full Stack guruhi (IT-1.1) fanidan darsda QATNASHMADI (Darsga kelmadi).\n⏰ Dars vaqti: 18:00 - 19:30\n👨‍🏫 O‘qituvchi: Abdulazizbek Orifjonov\n\nDars qoldirish sababini ma’lum qilish uchun o‘quv markazi ma’muriyati yoki ustoz bilan bog‘lanishingizni so‘raymiz.\nHurmat bilan, EDUCO LMS",
+      "course_name": "Full Stack guruhi (IT-1.1)",
+      "status": "DELIVERED",
+      "attempts": 0,
+      "max_attempts": 3,
+      "idempotency_key": "sms-att-usr-1793599332662-2026-12-02-absent-1796218989262",
+      "scheduled_at": "2026-12-02T13:43:09.262Z",
+      "queued_at": "2026-12-02T13:43:09.262Z",
+      "created_at": "2026-12-02T13:43:09.262Z",
+      "dispatched_at": null,
+      "android_sent_at": "2026-12-03T19:12:13.453+03:00",
+      "delivered_at": "2026-12-03T19:12:15.624+03:00",
+      "failed_at": null,
+      "tracking_id": "CzQIs5bWpdRv__ZCASkr5",
+      "amount_due": 0,
+      "group_name": "",
+      "due_date": null,
+      "device_id": null,
+      "last_attempt_at": "2026-12-03T16:11:59.849Z",
+      "error_message": null,
+      "billing_period": "2026-12",
+      "android_received_at": "2026-12-03T19:12:12.729+03:00",
+      "lms_latency_ms": 95331956,
+      "android_latency_ms": 12235,
+      "carrier_latency_ms": 2171,
+      "total_latency_ms": 95346362,
+      "sent_at": "2026-12-03T16:12:13.709Z",
+      "updated_at": "2026-12-07T14:29:19.689Z",
+      "cloud_to_phone_latency_ms": 11511,
+      "phone_to_carrier_latency_ms": 724
+    },
+    {
+      "id": "sms-att-1796218989260-18f04",
+      "student_id": "usr-student-943852253",
+      "recipient_phone": "+998908053432",
+      "recipient_name": "Qudratilla Negmatov (Otasi)",
+      "recipient_type": "father",
+      "category": "attendance",
+      "attendance_status": "present",
+      "message_text": "🟢 Hurmatli ota-ona!\n\nFarzandingiz Qudratilla Negmatov bugun (02.12.2026) Full Stack guruhi (IT-1.1) darsida to‘liq qatnashdi.\n⏰ Dars vaqti: 18:00 - 19:30\n👨‍🏫 O‘qituvchi: Abdulazizbek Orifjonov\n\nFarzandingizning bilim olishdagi intilishini qo‘llab-quvvatlaymiz!\nHurmat bilan, EDUCO LMS",
+      "course_name": "Full Stack guruhi (IT-1.1)",
+      "status": "DELIVERED",
+      "attempts": 0,
+      "max_attempts": 3,
+      "idempotency_key": "sms-att-usr-student-943852253-2026-12-02-present-1796218989260",
+      "scheduled_at": "2026-12-02T13:43:09.260Z",
+      "queued_at": "2026-12-02T13:43:09.260Z",
+      "created_at": "2026-12-02T13:43:09.260Z",
+      "dispatched_at": "2026-12-04T04:59:39.363Z",
+      "android_sent_at": "2026-12-04T07:59:42.071+03:00",
+      "delivered_at": "2026-12-04T14:17:59.67+03:00",
+      "failed_at": null,
+      "tracking_id": "oh_5pFxyOVWiEpvldOJF2",
+      "amount_due": 0,
+      "group_name": "",
+      "due_date": null,
+      "device_id": "dev-primary-1",
+      "last_attempt_at": "2026-12-04T04:59:38.045Z",
+      "error_message": null,
+      "billing_period": "2026-12",
+      "android_received_at": "2026-12-04T07:59:41.668+03:00",
+      "lms_latency_ms": 141390103,
+      "android_latency_ms": 2708,
+      "carrier_latency_ms": 22697599,
+      "total_latency_ms": 164090410,
+      "sent_at": "2026-12-04T04:59:38.045Z",
+      "updated_at": "2026-12-04T13:14:21.312Z",
+      "cloud_to_phone_latency_ms": 2305,
+      "phone_to_carrier_latency_ms": 403
+    },
+    {
+      "id": "sms-att-1796360377935-0c55g",
+      "student_id": "usr-1794373962292",
+      "recipient_phone": "+998977848807",
+      "recipient_name": "Mubina Shavqiddinova (Onasi)",
+      "recipient_type": "mother",
+      "category": "attendance",
+      "attendance_status": "present",
+      "message_text": "🟢 Hurmatli ota-ona!\n\nFarzandingiz Mubina Shavqiddinova bugun (04.12.2026) РАЗГОВОРЧИКИ ПРО&Почемучка darsida to‘liq qatnashdi.\n⏰ Dars vaqti: 18:00 - 20:00\n👨‍🏫 O‘qituvchi: Shaxnoza Ismatova\n\nFarzandingizning bilim olishdagi intilishini qo‘llab-quvvatlaymiz!\nHurmat bilan, EDUCO LMS",
+      "course_name": "РАЗГОВОРЧИКИ ПРО&Почемучка",
+      "status": "DELIVERED",
+      "attempts": 0,
+      "max_attempts": 3,
+      "idempotency_key": "sms-att-usr-1794373962292-2026-12-04-present-1796360377935",
+      "scheduled_at": "2026-12-04T04:59:37.935Z",
+      "queued_at": "2026-12-04T04:59:37.935Z",
+      "created_at": "2026-12-04T04:59:37.935Z",
+      "dispatched_at": "2026-12-04T04:59:43.571Z",
+      "android_sent_at": "2026-12-04T07:59:46.642+03:00",
+      "delivered_at": "2026-12-04T07:59:49.277+03:00",
+      "failed_at": null,
+      "tracking_id": "gY1DA4XpDqWVX52QV5RWR",
+      "amount_due": 0,
+      "group_name": "",
+      "due_date": null,
+      "device_id": "dev-primary-1",
+      "last_attempt_at": "2026-12-04T04:59:42.393Z",
+      "error_message": null,
+      "billing_period": "2026-12",
+      "android_received_at": "2026-12-04T07:59:46.442+03:00",
+      "lms_latency_ms": 5636,
+      "android_latency_ms": 3071,
+      "carrier_latency_ms": 2635,
+      "total_latency_ms": 11342,
+      "sent_at": "2026-12-04T04:59:42.393Z",
+      "updated_at": "2026-12-04T13:14:21.286Z",
+      "cloud_to_phone_latency_ms": 2871,
+      "phone_to_carrier_latency_ms": 200
+    },
+    {
+      "id": "sms-att-1796463299221-fctyp",
+      "student_id": "usr-1793599332662",
+      "recipient_phone": "+998909534786",
+      "recipient_name": "Amirbek Inayatov (Otasi)",
+      "recipient_type": "father",
+      "category": "attendance",
+      "attendance_status": "present",
+      "message_text": "🟢 Hurmatli ota-ona!\n\nFarzandingiz Amirbek Inayatov bugun (05.12.2026) darsga keldi.\n⏰ Dars vaqti: 18:00 - 19:30\n\nFarzandingizning bilim olishdagi intilishini qo‘llab-quvvatlaymiz!\nHurmat bilan, Abdulazizbek Orifjonov",
+      "course_name": "Full Stack guruhi (IT-1.1)",
+      "status": "DELIVERED",
+      "attempts": 0,
+      "max_attempts": 3,
+      "idempotency_key": "sms-att-usr-1793599332662-2026-12-05-present-1796463299221",
+      "scheduled_at": "2026-12-05T09:34:59.221Z",
+      "queued_at": "2026-12-05T09:34:59.221Z",
+      "created_at": "2026-12-05T09:34:59.221Z",
+      "dispatched_at": null,
+      "android_sent_at": "2026-12-05T12:35:09.971+03:00",
+      "delivered_at": "2026-12-05T12:35:11.039+03:00",
+      "failed_at": null,
+      "tracking_id": "2XnUJ03Pqf-ei0fN0Lgfs",
+      "amount_due": 0,
+      "group_name": "",
+      "due_date": null,
+      "device_id": null,
+      "last_attempt_at": "2026-12-05T09:35:07.010Z",
+      "error_message": null,
+      "billing_period": "2026-12",
+      "android_received_at": "2026-12-05T12:35:09.371+03:00",
+      "lms_latency_ms": 8289,
+      "android_latency_ms": 2461,
+      "carrier_latency_ms": 1068,
+      "total_latency_ms": 11818,
+      "sent_at": "2026-12-05T09:35:11.783Z",
+      "updated_at": "2026-12-07T14:29:19.507Z",
+      "cloud_to_phone_latency_ms": 1861,
+      "phone_to_carrier_latency_ms": 600
+    },
+    {
+      "id": "sms-att-1796463299219-lca7t",
+      "student_id": "usr-student-943852253",
+      "recipient_phone": "+998908053432",
+      "recipient_name": "Qudratilla Negmatov (Otasi)",
+      "recipient_type": "father",
+      "category": "attendance",
+      "attendance_status": "present",
+      "message_text": "🟢 Hurmatli ota-ona!\n\nFarzandingiz Qudratilla Negmatov bugun (05.12.2026) darsga keldi.\n⏰ Dars vaqti: 18:00 - 19:30\n\nFarzandingizning bilim olishdagi intilishini qo‘llab-quvvatlaymiz!\nHurmat bilan, Abdulazizbek Orifjonov",
+      "course_name": "Full Stack guruhi (IT-1.1)",
+      "status": "DELIVERED",
+      "attempts": 0,
+      "max_attempts": 3,
+      "idempotency_key": "sms-att-usr-student-943852253-2026-12-05-present-1796463299219",
+      "scheduled_at": "2026-12-05T09:34:59.219Z",
+      "queued_at": "2026-12-05T09:34:59.219Z",
+      "created_at": "2026-12-05T09:34:59.219Z",
+      "dispatched_at": null,
+      "android_sent_at": "2026-12-05T12:35:24.961+03:00",
+      "delivered_at": "2026-12-05T12:35:27.604+03:00",
+      "failed_at": null,
+      "tracking_id": "n9LWLCdI7ZSyovhV5Ma4K",
+      "amount_due": 0,
+      "group_name": "",
+      "due_date": null,
+      "device_id": null,
+      "last_attempt_at": "2026-12-05T09:35:18.359Z",
+      "error_message": null,
+      "billing_period": "2026-12",
+      "android_received_at": "2026-12-05T12:35:24.218+03:00",
+      "lms_latency_ms": 19604,
+      "android_latency_ms": 6138,
+      "carrier_latency_ms": 2643,
+      "total_latency_ms": 28385,
+      "sent_at": "2026-12-05T09:35:25.762Z",
+      "updated_at": "2026-12-07T14:29:19.411Z",
+      "cloud_to_phone_latency_ms": 5395,
+      "phone_to_carrier_latency_ms": 743
+    },
+    {
+      "id": "sms-att-1796463299216-gql3i",
+      "student_id": "usr-student-930098339",
+      "recipient_phone": "+998909968163",
+      "recipient_name": "Ismoil Arslonov (Otasi)",
+      "recipient_type": "father",
+      "category": "attendance",
+      "attendance_status": "present",
+      "message_text": "🟢 Hurmatli ota-ona!\n\nFarzandingiz Ismoil Arslonov bugun (05.12.2026) darsga keldi.\n⏰ Dars vaqti: 18:00 - 19:30\n\nFarzandingizning bilim olishdagi intilishini qo‘llab-quvvatlaymiz!\nHurmat bilan, Abdulazizbek Orifjonov",
+      "course_name": "Full Stack guruhi (IT-1.1)",
+      "status": "DELIVERED",
+      "attempts": 0,
+      "max_attempts": 3,
+      "idempotency_key": "sms-att-usr-student-930098339-2026-12-05-present-1796463299216",
+      "scheduled_at": "2026-12-05T09:34:59.216Z",
+      "queued_at": "2026-12-05T09:34:59.216Z",
+      "created_at": "2026-12-05T09:34:59.216Z",
+      "dispatched_at": "2026-12-05T09:34:59.737Z",
+      "android_sent_at": "2026-12-05T12:35:04.446+03:00",
+      "delivered_at": "2026-12-05T12:35:07.262+03:00",
+      "failed_at": null,
+      "tracking_id": "caLeI_t_D8fz3JeadSsIK",
+      "amount_due": 0,
+      "group_name": "",
+      "due_date": null,
+      "device_id": "dev-primary-1",
+      "last_attempt_at": "2026-12-05T09:34:59.354Z",
+      "error_message": null,
+      "billing_period": "2026-12",
+      "android_received_at": "2026-12-05T12:35:03.603+03:00",
+      "lms_latency_ms": 521,
+      "android_latency_ms": 4709,
+      "carrier_latency_ms": 2816,
+      "total_latency_ms": 8046,
+      "sent_at": "2026-12-05T09:34:59.354Z",
+      "updated_at": "2026-12-07T14:29:19.598Z",
+      "cloud_to_phone_latency_ms": 3866,
+      "phone_to_carrier_latency_ms": 843
+    },
+    {
+      "id": "sms-att-1796474813504-59nqm",
+      "student_id": "usr-1796302888866",
+      "recipient_phone": "+998990976612",
+      "recipient_name": "Fozil Shodiyev (Onasi)",
+      "recipient_type": "mother",
+      "category": "attendance",
+      "attendance_status": "absent",
+      "message_text": "🔴 Hurmatli ota-ona!\n\nFarzandingiz Fozil Shodiyev bugun (05.12.2026) darsga kelmadi.\n⏰ Dars vaqti: 17:30 - 19:00\n\nSababini ma’lum qilishingizni yoki ustoz bilan bog‘lanishingizni so‘raymiz.\nHurmat bilan, Shaxnoza Ismatova",
+      "course_name": "Разговорчики&Почемучка",
+      "status": "DELIVERED",
+      "attempts": 0,
+      "max_attempts": 3,
+      "idempotency_key": "sms-att-usr-1796302888866-2026-12-05-absent-1796474813504",
+      "scheduled_at": "2026-12-05T12:46:53.504Z",
+      "queued_at": "2026-12-05T12:46:53.504Z",
+      "created_at": "2026-12-05T12:46:53.504Z",
+      "dispatched_at": null,
+      "android_sent_at": "2026-12-05T16:20:20.953+03:00",
+      "delivered_at": "2026-12-05T16:52:26.035+03:00",
+      "failed_at": null,
+      "tracking_id": "Oa3MIITzVoWjxP9KfVh9a",
+      "amount_due": 0,
+      "group_name": "",
+      "due_date": null,
+      "device_id": null,
+      "last_attempt_at": "2026-12-05T13:20:09.160Z",
+      "error_message": null,
+      "billing_period": "2026-12",
+      "android_received_at": "2026-12-05T16:20:20.299+03:00",
+      "lms_latency_ms": 1995598,
+      "android_latency_ms": 11851,
+      "carrier_latency_ms": 1925082,
+      "total_latency_ms": 3932531,
+      "sent_at": "2026-12-05T13:20:21.972Z",
+      "updated_at": "2026-12-07T14:29:19.355Z",
+      "cloud_to_phone_latency_ms": 11197,
+      "phone_to_carrier_latency_ms": 654
+    },
+    {
+      "id": "sms-att-1796474813503-wgg6p",
+      "student_id": "usr-1794846656036",
+      "recipient_phone": "+998918219363",
+      "recipient_name": "Mubina Rasulova (Onasi)",
+      "recipient_type": "mother",
+      "category": "attendance",
+      "attendance_status": "present",
+      "message_text": "🟢 Hurmatli ota-ona!\n\nFarzandingiz Mubina Rasulova bugun (05.12.2026) darsga keldi.\n⏰ Dars vaqti: 17:30 - 19:00\n\nFarzandingizning bilim olishdagi intilishini qo‘llab-quvvatlaymiz!\nHurmat bilan, Shaxnoza Ismatova",
+      "course_name": "Разговорчики&Почемучка",
+      "status": "FAILED",
+      "attempts": 0,
+      "max_attempts": 3,
+      "idempotency_key": "sms-att-usr-1794846656036-2026-12-05-present-1796474813503",
+      "scheduled_at": "2026-12-05T12:46:53.503Z",
+      "queued_at": "2026-12-05T12:46:53.503Z",
+      "created_at": "2026-12-05T12:46:53.503Z",
+      "dispatched_at": null,
+      "android_sent_at": null,
+      "delivered_at": null,
+      "failed_at": "2026-12-09T14:07:55.161Z",
+      "tracking_id": "_poAxeh6D7GNgr6bZqeCV",
+      "amount_due": 0,
+      "group_name": "",
+      "due_date": null,
+      "device_id": null,
+      "last_attempt_at": "2026-12-05T13:20:30.040Z",
+      "error_message": "Delivery result from SC +998991390102: 68",
+      "billing_period": "2026-12",
+      "android_received_at": "2026-12-05T16:20:32.456+03:00",
+      "lms_latency_ms": 2015754,
+      "android_latency_ms": null,
+      "carrier_latency_ms": null,
+      "total_latency_ms": null,
+      "sent_at": null,
+      "updated_at": "2026-12-09T14:07:55.161Z",
+      "cloud_to_phone_latency_ms": 3199
+    },
+    {
+      "id": "sms-att-1796474813502-k4ati",
+      "student_id": "usr-1794846460876",
+      "recipient_phone": "+998501886558",
+      "recipient_name": "Komiljonova  Soliha (Onasi)",
+      "recipient_type": "mother",
+      "category": "attendance",
+      "attendance_status": "present",
+      "message_text": "🟢 Hurmatli ota-ona!\n\nFarzandingiz Komiljonova  Soliha bugun (05.12.2026) darsga keldi.\n⏰ Dars vaqti: 17:30 - 19:00\n\nFarzandingizning bilim olishdagi intilishini qo‘llab-quvvatlaymiz!\nHurmat bilan, Shaxnoza Ismatova",
+      "course_name": "Разговорчики&Почемучка",
+      "status": "DELIVERED",
+      "attempts": 0,
+      "max_attempts": 3,
+      "idempotency_key": "sms-att-usr-1794846460876-2026-12-05-present-1796474813502",
+      "scheduled_at": "2026-12-05T12:46:53.502Z",
+      "queued_at": "2026-12-05T12:46:53.502Z",
+      "created_at": "2026-12-05T12:46:53.502Z",
+      "dispatched_at": null,
+      "android_sent_at": "2026-12-05T16:20:48.838+03:00",
+      "delivered_at": "2026-12-05T16:20:50.855+03:00",
+      "failed_at": null,
+      "tracking_id": "XZBNLXq8ZBidm_XnENrce",
+      "amount_due": 0,
+      "group_name": "",
+      "due_date": null,
+      "device_id": null,
+      "last_attempt_at": "2026-12-05T13:20:43.163Z",
+      "error_message": null,
+      "billing_period": "2026-12",
+      "android_received_at": "2026-12-05T16:20:48.109+03:00",
+      "lms_latency_ms": 2028935,
+      "android_latency_ms": 6401,
+      "carrier_latency_ms": 2017,
+      "total_latency_ms": 2037353,
+      "sent_at": "2026-12-05T13:20:50.492Z",
+      "updated_at": "2026-12-07T14:29:19.082Z",
+      "cloud_to_phone_latency_ms": 5672,
+      "phone_to_carrier_latency_ms": 729
+    },
+    {
+      "id": "sms-att-1796474813502-tnktx",
+      "student_id": "usr-1794845712300",
+      "recipient_phone": "+998999005615",
+      "recipient_name": "Go’zal Erkinova (Onasi)",
+      "recipient_type": "mother",
+      "category": "attendance",
+      "attendance_status": "present",
+      "message_text": "🟢 Hurmatli ota-ona!\n\nFarzandingiz Go’zal Erkinova bugun (05.12.2026) darsga keldi.\n⏰ Dars vaqti: 17:30 - 19:00\n\nFarzandingizning bilim olishdagi intilishini qo‘llab-quvvatlaymiz!\nHurmat bilan, Shaxnoza Ismatova",
+      "course_name": "Разговорчики&Почемучка",
+      "status": "FAILED",
+      "attempts": 0,
+      "max_attempts": 3,
+      "idempotency_key": "sms-att-usr-1794845712300-2026-12-05-present-1796474813502",
+      "scheduled_at": "2026-12-05T12:46:53.502Z",
+      "queued_at": "2026-12-05T12:46:53.502Z",
+      "created_at": "2026-12-05T12:46:53.502Z",
+      "dispatched_at": null,
+      "android_sent_at": null,
+      "delivered_at": null,
+      "failed_at": "2026-12-09T14:07:55.074Z",
+      "tracking_id": "BNowd3eLIaLwc0hh-Z4_l",
+      "amount_due": 0,
+      "group_name": "",
+      "due_date": null,
+      "device_id": null,
+      "last_attempt_at": "2026-12-05T13:20:59.057Z",
+      "error_message": null,
+      "billing_period": "2026-12",
+      "android_received_at": "2026-12-05T16:21:02.243+03:00",
+      "lms_latency_ms": 2045145,
+      "android_latency_ms": null,
+      "carrier_latency_ms": null,
+      "total_latency_ms": null,
+      "sent_at": "2026-12-05T13:21:04.143Z",
+      "updated_at": "2026-12-09T14:07:55.075Z",
+      "cloud_to_phone_latency_ms": 3596
+    },
+    {
+      "id": "sms-att-1796474813501-du08d",
+      "student_id": "usr-1794845514620",
+      "recipient_phone": "+998933921552",
+      "recipient_name": "Abubakrxo’jayeva E’zoza (Otasi)",
+      "recipient_type": "father",
+      "category": "attendance",
+      "attendance_status": "present",
+      "message_text": "🟢 Hurmatli ota-ona!\n\nFarzandingiz Abubakrxo’jayeva E’zoza bugun (05.12.2026) darsga keldi.\n⏰ Dars vaqti: 17:30 - 19:00\n\nFarzandingizning bilim olishdagi intilishini qo‘llab-quvvatlaymiz!\nHurmat bilan, Shaxnoza Ismatova",
+      "course_name": "Разговорчики&Почемучка",
+      "status": "DELIVERED",
+      "attempts": 0,
+      "max_attempts": 3,
+      "idempotency_key": "sms-att-usr-1794845514620-2026-12-05-present-1796474813501",
+      "scheduled_at": "2026-12-05T12:46:53.501Z",
+      "queued_at": "2026-12-05T12:46:53.501Z",
+      "created_at": "2026-12-05T12:46:53.501Z",
+      "dispatched_at": null,
+      "android_sent_at": "2026-12-05T16:21:17.651+03:00",
+      "delivered_at": "2026-12-05T16:21:19.284+03:00",
+      "failed_at": null,
+      "tracking_id": "95PYeUnp4570m5-Cr6cSB",
+      "amount_due": 0,
+      "group_name": "",
+      "due_date": null,
+      "device_id": null,
+      "last_attempt_at": "2026-12-05T13:21:11.459Z",
+      "error_message": null,
+      "billing_period": "2026-12",
+      "android_received_at": "2026-12-05T16:21:17.198+03:00",
+      "lms_latency_ms": 2057247,
+      "android_latency_ms": 6903,
+      "carrier_latency_ms": 1633,
+      "total_latency_ms": 2065783,
+      "sent_at": "2026-12-05T13:21:18.462Z",
+      "updated_at": "2026-12-07T14:29:18.879Z",
+      "cloud_to_phone_latency_ms": 6450,
+      "phone_to_carrier_latency_ms": 453
+    },
+    {
+      "id": "sms-att-1796474813500-6jfin",
+      "student_id": "usr-1794845393160",
+      "recipient_phone": "+998930096441",
+      "recipient_name": "Soliha Saidova (Onasi)",
+      "recipient_type": "mother",
+      "category": "attendance",
+      "attendance_status": "present",
+      "message_text": "🟢 Hurmatli ota-ona!\n\nFarzandingiz Soliha Saidova bugun (05.12.2026) darsga keldi.\n⏰ Dars vaqti: 17:30 - 19:00\n\nFarzandingizning bilim olishdagi intilishini qo‘llab-quvvatlaymiz!\nHurmat bilan, Shaxnoza Ismatova",
+      "course_name": "Разговорчики&Почемучка",
+      "status": "DELIVERED",
+      "attempts": 1,
+      "max_attempts": 3,
+      "idempotency_key": "sms-att-usr-1794845393160-2026-12-05-present-1796474813500",
+      "scheduled_at": "2026-12-05T12:47:10.255Z",
+      "queued_at": "2026-12-05T12:46:53.500Z",
+      "created_at": "2026-12-05T12:46:53.500Z",
+      "dispatched_at": "2026-12-05T12:46:53.614Z",
+      "android_sent_at": "2026-12-05T16:21:27.59+03:00",
+      "delivered_at": "2026-12-05T16:21:29.973+03:00",
+      "failed_at": null,
+      "tracking_id": "vw8W3Ktt52l3iJH2S4URL",
+      "amount_due": 0,
+      "group_name": "",
+      "due_date": null,
+      "device_id": null,
+      "last_attempt_at": "2026-12-05T13:21:25.248Z",
+      "error_message": null,
+      "billing_period": "2026-12",
+      "android_received_at": "2026-12-05T16:21:27.107+03:00",
+      "lms_latency_ms": 114,
+      "android_latency_ms": 2073976,
+      "carrier_latency_ms": 2383,
+      "total_latency_ms": 2076473,
+      "sent_at": "2026-12-05T13:21:29.941Z",
+      "updated_at": "2026-12-07T14:29:18.823Z",
+      "cloud_to_phone_latency_ms": 2073493,
+      "phone_to_carrier_latency_ms": 483
+    },
+    {
+      "id": "sms-att-1796653751322-vx3x2",
+      "student_id": "usr-1793599332662",
+      "recipient_phone": "+998909534786",
+      "recipient_name": "Amirbek Inayatov (Otasi)",
+      "recipient_type": "father",
+      "category": "attendance",
+      "attendance_status": "present",
+      "message_text": "🟢 Hurmatli ota-ona!\n\nFarzandingiz Amirbek Inayatov bugun (07.12.2026) darsga keldi.\n⏰ Dars vaqti: 18:00 - 19:30\n\nFarzandingizning bilim olishdagi intilishini qo‘llab-quvvatlaymiz!\nHurmat bilan, Abdulazizbek Orifjonov",
+      "course_name": "Full Stack guruhi (IT-1.1)",
+      "status": "DELIVERED",
+      "attempts": 0,
+      "max_attempts": 3,
+      "idempotency_key": "sms-att-usr-1793599332662-2026-12-07-present-1796653751322",
+      "scheduled_at": "2026-12-07T14:29:11.322Z",
+      "queued_at": "2026-12-07T14:29:11.322Z",
+      "created_at": "2026-12-07T14:29:11.322Z",
+      "dispatched_at": "2026-12-07T14:29:18.271Z",
+      "android_sent_at": "2026-12-07T17:29:22.748+03:00",
+      "delivered_at": "2026-12-07T17:29:23.733+03:00",
+      "failed_at": null,
+      "tracking_id": "BA7ng139_FLG1MJQe--9v",
+      "amount_due": 0,
+      "group_name": "",
+      "due_date": null,
+      "device_id": "dev-primary-1",
+      "last_attempt_at": "2026-12-07T14:29:18.061Z",
+      "error_message": null,
+      "billing_period": "2026-12",
+      "android_received_at": "2026-12-07T17:29:21.928+03:00",
+      "lms_latency_ms": 6949,
+      "android_latency_ms": 4477,
+      "carrier_latency_ms": 985,
+      "total_latency_ms": 12411,
+      "sent_at": "2026-12-07T14:29:18.061Z",
+      "updated_at": "2026-12-08T06:24:31.388Z",
+      "cloud_to_phone_latency_ms": 3657,
+      "phone_to_carrier_latency_ms": 820
+    },
+    {
+      "id": "sms-att-1796653751318-aklk9",
+      "student_id": "usr-student-943852253",
+      "recipient_phone": "+998908053432",
+      "recipient_name": "Qudratilla Negmatov (Otasi)",
+      "recipient_type": "father",
+      "category": "attendance",
+      "attendance_status": "present",
+      "message_text": "🟢 Hurmatli ota-ona!\n\nFarzandingiz Qudratilla Negmatov bugun (07.12.2026) darsga keldi.\n⏰ Dars vaqti: 18:00 - 19:30\n\nFarzandingizning bilim olishdagi intilishini qo‘llab-quvvatlaymiz!\nHurmat bilan, Abdulazizbek Orifjonov",
+      "course_name": "Full Stack guruhi (IT-1.1)",
+      "status": "DELIVERED",
+      "attempts": 0,
+      "max_attempts": 3,
+      "idempotency_key": "sms-att-usr-student-943852253-2026-12-07-present-1796653751318",
+      "scheduled_at": "2026-12-07T14:29:11.318Z",
+      "queued_at": "2026-12-07T14:29:11.318Z",
+      "created_at": "2026-12-07T14:29:11.318Z",
+      "dispatched_at": "2026-12-07T14:29:15.000Z",
+      "android_sent_at": "2026-12-07T17:29:17.135+03:00",
+      "delivered_at": "2026-12-07T17:29:20.281+03:00",
+      "failed_at": null,
+      "tracking_id": "Tk5DXLgYrQcjFV9cf8cr4",
+      "amount_due": 0,
+      "group_name": "",
+      "due_date": null,
+      "device_id": "dev-primary-1",
+      "last_attempt_at": "2026-12-07T14:29:14.788Z",
+      "error_message": null,
+      "billing_period": "2026-12",
+      "android_received_at": "2026-12-07T17:29:16.502+03:00",
+      "lms_latency_ms": 3682,
+      "android_latency_ms": 2135,
+      "carrier_latency_ms": 3146,
+      "total_latency_ms": 8963,
+      "sent_at": "2026-12-07T14:29:14.788Z",
+      "updated_at": "2026-12-08T06:24:31.401Z",
+      "cloud_to_phone_latency_ms": 1502,
+      "phone_to_carrier_latency_ms": 633
+    },
+    {
+      "id": "sms-att-1796653751315-821qx",
+      "student_id": "usr-student-930098339",
+      "recipient_phone": "+998909968163",
+      "recipient_name": "Ismoil Arslonov (Otasi)",
+      "recipient_type": "father",
+      "category": "attendance",
+      "attendance_status": "present",
+      "message_text": "🟢 Hurmatli ota-ona!\n\nFarzandingiz Ismoil Arslonov bugun (07.12.2026) darsga keldi.\n⏰ Dars vaqti: 18:00 - 19:30\n\nFarzandingizning bilim olishdagi intilishini qo‘llab-quvvatlaymiz!\nHurmat bilan, Abdulazizbek Orifjonov",
+      "course_name": "Full Stack guruhi (IT-1.1)",
+      "status": "DELIVERED",
+      "attempts": 0,
+      "max_attempts": 3,
+      "idempotency_key": "sms-att-usr-student-930098339-2026-12-07-present-1796653751315",
+      "scheduled_at": "2026-12-07T14:29:11.315Z",
+      "queued_at": "2026-12-07T14:29:11.315Z",
+      "created_at": "2026-12-07T14:29:11.315Z",
+      "dispatched_at": "2026-12-07T14:29:11.718Z",
+      "android_sent_at": "2026-12-07T17:29:19.86+03:00",
+      "delivered_at": "2026-12-07T17:29:22.151+03:00",
+      "failed_at": null,
+      "tracking_id": "Ods0_GBNc6EJIkaiv5xkr",
+      "amount_due": 0,
+      "group_name": "",
+      "due_date": null,
+      "device_id": "dev-primary-1",
+      "last_attempt_at": "2026-12-07T14:29:11.454Z",
+      "error_message": null,
+      "billing_period": "2026-12",
+      "android_received_at": "2026-12-07T17:29:16.667+03:00",
+      "lms_latency_ms": 403,
+      "android_latency_ms": 8142,
+      "carrier_latency_ms": 2291,
+      "total_latency_ms": 10836,
+      "sent_at": "2026-12-07T14:29:11.454Z",
+      "updated_at": "2026-12-08T06:24:31.414Z",
+      "cloud_to_phone_latency_ms": 4949,
+      "phone_to_carrier_latency_ms": 3193
+    },
+    {
+      "id": "sms-att-1796711070249-urii5",
+      "student_id": "usr-1796711024393",
+      "recipient_phone": "+998997151080",
+      "recipient_name": "Saidazim Ilhomov (Onasi)",
+      "recipient_type": "mother",
+      "category": "attendance",
+      "attendance_status": "present",
+      "message_text": "🟢 Hurmatli ota-ona!\n\nFarzandingiz Saidazim Ilhomov bugun (08.12.2026) darsga keldi.\n⏰ Dars vaqti: 10:00 - 11:30\n\nFarzandingizning bilim olishdagi intilishini qo‘llab-quvvatlaymiz!\nHurmat bilan, Shaxnoza Ismatova",
+      "course_name": "Разговорчики MAX",
+      "status": "FAILED",
+      "attempts": 0,
+      "max_attempts": 3,
+      "idempotency_key": "sms-att-usr-1796711024393-2026-12-08-present-1796711070249",
+      "scheduled_at": "2026-12-08T06:24:30.249Z",
+      "queued_at": "2026-12-08T06:24:30.249Z",
+      "created_at": "2026-12-08T06:24:30.249Z",
+      "dispatched_at": "2026-12-08T06:24:30.951Z",
+      "android_sent_at": null,
+      "delivered_at": null,
+      "failed_at": "2026-12-09T14:07:54.994Z",
+      "tracking_id": "JWDPJQhzCVYvDnCMQnp4h",
+      "amount_due": 0,
+      "group_name": "",
+      "due_date": null,
+      "device_id": "dev-primary-1",
+      "last_attempt_at": "2026-12-08T06:24:30.355Z",
+      "error_message": null,
+      "billing_period": "2026-12",
+      "android_received_at": "2026-12-08T09:24:33.044+03:00",
+      "lms_latency_ms": 702,
+      "android_latency_ms": null,
+      "carrier_latency_ms": null,
+      "total_latency_ms": null,
+      "sent_at": "2026-12-08T06:24:30.355Z",
+      "updated_at": "2026-12-09T14:07:54.995Z",
+      "cloud_to_phone_latency_ms": 2093
+    },
+    {
+      "id": "sms-att-1796825266668-yl3db",
+      "student_id": "usr-1793599332662",
+      "recipient_phone": "+998909534786",
+      "recipient_name": "Amirbek Inayatov (Otasi)",
+      "recipient_type": "father",
+      "category": "attendance",
+      "attendance_status": "present",
+      "message_text": "🟢 Hurmatli ota-ona!\n\nFarzandingiz Amirbek Inayatov bugun (09.12.2026) darsga keldi.\n⏰ Dars vaqti: 18:00 - 19:30\n\nFarzandingizning bilim olishdagi intilishini qo‘llab-quvvatlaymiz!\nHurmat bilan, Abdulazizbek Orifjonov",
+      "course_name": "Full Stack guruhi (IT-1.1)",
+      "status": "DELIVERED",
+      "attempts": 0,
+      "max_attempts": 3,
+      "idempotency_key": "sms-att-usr-1793599332662-2026-12-09-present-1796825266668",
+      "scheduled_at": "2026-12-09T14:07:46.668Z",
+      "queued_at": "2026-12-09T14:07:46.668Z",
+      "created_at": "2026-12-09T14:07:46.668Z",
+      "dispatched_at": "2026-12-09T14:07:54.346Z",
+      "android_sent_at": "2026-12-09T17:07:59.735+03:00",
+      "delivered_at": "2026-12-09T17:08:01.667+03:00",
+      "failed_at": null,
+      "tracking_id": "EJ89VzYgccfUqtlp1iSIe",
+      "amount_due": 0,
+      "group_name": "",
+      "due_date": null,
+      "device_id": "dev-primary-1",
+      "last_attempt_at": "2026-12-09T14:07:54.028Z",
+      "error_message": null,
+      "billing_period": "2026-12",
+      "android_received_at": "2026-12-09T17:07:57.794+03:00",
+      "lms_latency_ms": 7678,
+      "android_latency_ms": 5389,
+      "carrier_latency_ms": 1932,
+      "total_latency_ms": 14999,
+      "sent_at": "2026-12-09T14:07:54.028Z",
+      "updated_at": "2026-12-10T05:23:39.446Z",
+      "cloud_to_phone_latency_ms": 3448,
+      "phone_to_carrier_latency_ms": 1941
+    },
+    {
+      "id": "sms-att-1796825266666-v3i7u",
+      "student_id": "usr-student-943852253",
+      "recipient_phone": "+998908053432",
+      "recipient_name": "Qudratilla Negmatov (Otasi)",
+      "recipient_type": "father",
+      "category": "attendance",
+      "attendance_status": "present",
+      "message_text": "🟢 Hurmatli ota-ona!\n\nFarzandingiz Qudratilla Negmatov bugun (09.12.2026) darsga keldi.\n⏰ Dars vaqti: 18:00 - 19:30\n\nFarzandingizning bilim olishdagi intilishini qo‘llab-quvvatlaymiz!\nHurmat bilan, Abdulazizbek Orifjonov",
+      "course_name": "Full Stack guruhi (IT-1.1)",
+      "status": "SUBMITTED",
+      "attempts": 0,
+      "max_attempts": 3,
+      "idempotency_key": "sms-att-usr-student-943852253-2026-12-09-present-1796825266666",
+      "scheduled_at": "2026-12-09T14:07:46.666Z",
+      "queued_at": "2026-12-09T14:07:46.666Z",
+      "created_at": "2026-12-09T14:07:46.666Z",
+      "dispatched_at": "2026-12-09T14:07:50.953Z",
+      "android_sent_at": "2026-12-09T17:07:53.743+03:00",
+      "delivered_at": null,
+      "failed_at": null,
+      "tracking_id": "eap50NamOtZfnBLFTD2wP",
+      "amount_due": 0,
+      "group_name": "",
+      "due_date": null,
+      "device_id": "dev-primary-1",
+      "last_attempt_at": "2026-12-09T14:07:50.663Z",
+      "error_message": null,
+      "billing_period": "2026-12",
+      "android_received_at": "2026-12-09T17:07:52.829+03:00",
+      "lms_latency_ms": 4287,
+      "android_latency_ms": 2790,
+      "carrier_latency_ms": null,
+      "total_latency_ms": null,
+      "sent_at": "2026-12-09T14:07:50.663Z",
+      "updated_at": "2026-12-09T14:07:54.929Z",
+      "cloud_to_phone_latency_ms": 1876,
+      "phone_to_carrier_latency_ms": 914
+    },
+    {
+      "id": "sms-att-1796825266664-ut9he",
+      "student_id": "usr-student-930098339",
+      "recipient_phone": "+998909968163",
+      "recipient_name": "Ismoil Arslonov (Otasi)",
+      "recipient_type": "father",
+      "category": "attendance",
+      "attendance_status": "present",
+      "message_text": "🟢 Hurmatli ota-ona!\n\nFarzandingiz Ismoil Arslonov bugun (09.12.2026) darsga keldi.\n⏰ Dars vaqti: 18:00 - 19:30\n\nFarzandingizning bilim olishdagi intilishini qo‘llab-quvvatlaymiz!\nHurmat bilan, Abdulazizbek Orifjonov",
+      "course_name": "Full Stack guruhi (IT-1.1)",
+      "status": "DISPATCHING",
+      "attempts": 0,
+      "max_attempts": 3,
+      "idempotency_key": "sms-att-usr-student-930098339-2026-12-09-present-1796825266664",
+      "scheduled_at": "2026-12-09T14:07:46.664Z",
+      "queued_at": "2026-12-09T14:07:46.664Z",
+      "created_at": "2026-12-09T14:07:46.664Z",
+      "dispatched_at": "2026-12-09T14:07:47.593Z",
+      "android_sent_at": null,
+      "delivered_at": null,
+      "failed_at": null,
+      "tracking_id": "PaqAjvnhu42kXOPN-rwJ6",
+      "amount_due": 0,
+      "group_name": "",
+      "due_date": null,
+      "device_id": "dev-primary-1",
+      "last_attempt_at": "2026-12-09T14:07:46.802Z",
+      "error_message": null,
+      "billing_period": "2026-12",
+      "android_received_at": null,
+      "lms_latency_ms": 138,
+      "android_latency_ms": null,
+      "carrier_latency_ms": null,
+      "total_latency_ms": null,
+      "sent_at": "2026-12-09T14:07:46.802Z",
+      "updated_at": "2026-12-09T14:07:47.602Z"
+    },
+    {
+      "id": "sms-att-1796880218876-pn5k3",
+      "student_id": "usr-1796711024393",
+      "recipient_phone": "+998997151080",
+      "recipient_name": "Saidazim Ilhomov (Onasi)",
+      "recipient_type": "mother",
+      "category": "attendance",
+      "attendance_status": "present",
+      "message_text": "🟢 Hurmatli ota-ona!\n\nFarzandingiz Saidazim Ilhomov bugun (10.12.2026) darsga keldi.\n⏰ Dars vaqti: 10:00 - 11:30\n\nFarzandingizning bilim olishdagi intilishini qo‘llab-quvvatlaymiz!\nHurmat bilan, Shaxnoza Ismatova",
+      "course_name": "Разговорчики MAX",
+      "status": "DISPATCHING",
+      "attempts": 0,
+      "max_attempts": 3,
+      "idempotency_key": "sms-att-usr-1796711024393-2026-12-10-present-1796880218876",
+      "scheduled_at": "2026-12-10T05:23:38.876Z",
+      "queued_at": "2026-12-10T05:23:38.876Z",
+      "created_at": "2026-12-10T05:23:38.876Z",
+      "dispatched_at": "2026-12-10T05:23:39.157Z",
+      "android_sent_at": null,
+      "delivered_at": null,
+      "failed_at": null,
+      "tracking_id": "8Ug8TfiQVJVA5qpvYYIr0",
+      "amount_due": 0,
+      "group_name": "",
+      "due_date": null,
+      "device_id": "dev-primary-1",
+      "last_attempt_at": "2026-12-10T05:23:38.982Z",
+      "error_message": null,
+      "billing_period": "2026-12",
+      "android_received_at": null,
+      "lms_latency_ms": 281,
+      "android_latency_ms": null,
+      "carrier_latency_ms": null,
+      "total_latency_ms": null,
+      "sent_at": "2026-12-10T05:23:38.982Z",
+      "updated_at": "2026-12-10T05:23:39.431Z"
+    },
+    {
+      "id": "sms-att-1796994989938-6r9n6",
+      "student_id": "usr-1793599332662",
+      "recipient_phone": "+998901234567",
+      "recipient_name": "Inayatov Amirbek (Otasi)",
+      "recipient_type": "father",
+      "category": "attendance",
+      "attendance_status": "present",
+      "message_text": "🟢 Hurmatli ota-ona!\n\nFarzandingiz Inayatov Amirbek bugun (11.12.2026) darsga keldi.\n⏰ Dars vaqti: 18:00 - 19:30\n\nFarzandingizning bilim olishdagi intilishini qo‘llab-quvvatlaymiz!\nHurmat bilan, Abdulazizbek Orifjonov",
+      "course_name": "Full Stack guruhi (IT-1.1)",
+      "status": "DISPATCHING",
+      "attempts": 0,
+      "max_attempts": 3,
+      "idempotency_key": "sms-att-usr-1793599332662-2026-12-11-present-1796994989938",
+      "scheduled_at": "2026-12-11T13:16:29.938Z",
+      "queued_at": "2026-12-11T13:16:29.938Z",
+      "created_at": "2026-12-11T13:16:29.938Z",
+      "dispatched_at": "2026-12-11T13:16:37.542Z",
+      "android_sent_at": null,
+      "delivered_at": null,
+      "failed_at": null,
+      "tracking_id": null,
+      "amount_due": 0,
+      "group_name": "",
+      "due_date": null,
+      "device_id": null,
+      "last_attempt_at": "2026-12-11T13:16:37.542Z",
+      "error_message": null,
+      "billing_period": "2026-12",
+      "android_received_at": null,
+      "lms_latency_ms": null,
+      "android_latency_ms": null,
+      "carrier_latency_ms": null,
+      "total_latency_ms": null,
+      "sent_at": null,
+      "updated_at": "2026-12-11T13:16:37.547Z"
+    },
+    {
+      "id": "sms-att-1796994989934-l8uoi",
+      "student_id": "usr-student-943852253",
+      "recipient_phone": "+998908053432",
+      "recipient_name": "Qudratilla Negmatov (Otasi)",
+      "recipient_type": "father",
+      "category": "attendance",
+      "attendance_status": "present",
+      "message_text": "🟢 Hurmatli ota-ona!\n\nFarzandingiz Qudratilla Negmatov bugun (11.12.2026) darsga keldi.\n⏰ Dars vaqti: 18:00 - 19:30\n\nFarzandingizning bilim olishdagi intilishini qo‘llab-quvvatlaymiz!\nHurmat bilan, Abdulazizbek Orifjonov",
+      "course_name": "Full Stack guruhi (IT-1.1)",
+      "status": "DISPATCHING",
+      "attempts": 0,
+      "max_attempts": 3,
+      "idempotency_key": "sms-att-usr-student-943852253-2026-12-11-present-1796994989934",
+      "scheduled_at": "2026-12-11T13:16:29.934Z",
+      "queued_at": "2026-12-11T13:16:29.934Z",
+      "created_at": "2026-12-11T13:16:29.934Z",
+      "dispatched_at": "2026-12-11T13:16:34.339Z",
+      "android_sent_at": null,
+      "delivered_at": null,
+      "failed_at": null,
+      "tracking_id": "6mT8FvYaBPmgX0ARDtq0Y",
+      "amount_due": 0,
+      "group_name": "",
+      "due_date": null,
+      "device_id": "dev-primary-1",
+      "last_attempt_at": "2026-12-11T13:16:34.132Z",
+      "error_message": null,
+      "billing_period": "2026-12",
+      "android_received_at": null,
+      "lms_latency_ms": 4198,
+      "android_latency_ms": null,
+      "carrier_latency_ms": null,
+      "total_latency_ms": null,
+      "sent_at": "2026-12-11T13:16:34.132Z",
+      "updated_at": "2026-12-11T13:16:34.356Z"
+    },
+    {
+      "id": "sms-att-1796994989925-rhf2q",
+      "student_id": "usr-student-930098339",
+      "recipient_phone": "+998909968163",
+      "recipient_name": "Ismoil Arslonov (Otasi)",
+      "recipient_type": "father",
+      "category": "attendance",
+      "attendance_status": "present",
+      "message_text": "🟢 Hurmatli ota-ona!\n\nFarzandingiz Ismoil Arslonov bugun (11.12.2026) darsga keldi.\n⏰ Dars vaqti: 18:00 - 19:30\n\nFarzandingizning bilim olishdagi intilishini qo‘llab-quvvatlaymiz!\nHurmat bilan, Abdulazizbek Orifjonov",
+      "course_name": "Full Stack guruhi (IT-1.1)",
+      "status": "DISPATCHING",
+      "attempts": 0,
+      "max_attempts": 3,
+      "idempotency_key": "sms-att-usr-student-930098339-2026-12-11-present-1796994989924",
+      "scheduled_at": "2026-12-11T13:16:29.924Z",
+      "queued_at": "2026-12-11T13:16:29.924Z",
+      "created_at": "2026-12-11T13:16:29.924Z",
+      "dispatched_at": "2026-12-11T13:16:30.999Z",
+      "android_sent_at": null,
+      "delivered_at": null,
+      "failed_at": null,
+      "tracking_id": "7Y4shEx3h_J60rFZd1_dF",
+      "amount_due": 0,
+      "group_name": "",
+      "due_date": null,
+      "device_id": "dev-primary-1",
+      "last_attempt_at": "2026-12-11T13:16:30.455Z",
+      "error_message": null,
+      "billing_period": "2026-12",
+      "android_received_at": null,
+      "lms_latency_ms": 531,
+      "android_latency_ms": null,
+      "carrier_latency_ms": null,
+      "total_latency_ms": null,
+      "sent_at": "2026-12-11T13:16:30.455Z",
+      "updated_at": "2026-12-11T13:16:31.019Z"
+    },
+    {
+      "id": "sms-att-1796999928385-gu2m6",
+      "student_id": "usr-1794846735394",
+      "recipient_phone": "+998774559597",
+      "recipient_name": "Akbarov Sulaymon (Onasi)",
+      "recipient_type": "mother",
+      "category": "attendance",
+      "attendance_status": "present",
+      "message_text": "🟢 Hurmatli ota-ona!\n\nFarzandingiz Akbarov Sulaymon bugun (11.12.2026) darsga keldi.\n⏰ Dars vaqti: 18:00 - 19:30\n\nFarzandingizning bilim olishdagi intilishini qo‘llab-quvvatlaymiz!\nHurmat bilan, Shaxnoza Ismatova",
+      "course_name": "Мини-мир",
+      "status": "sent",
+      "attempts": 0,
+      "max_attempts": 3,
+      "idempotency_key": "sms-att-usr-1794846735394-2026-12-11-present-1796999928385",
+      "scheduled_at": "2026-12-11T14:38:48.385Z",
+      "queued_at": "2026-12-11T14:38:48.385Z",
+      "created_at": "2026-12-11T14:38:48.385Z",
+      "dispatched_at": null,
+      "android_sent_at": null,
+      "delivered_at": "2026-12-11T14:38:58.406Z",
+      "failed_at": null,
+      "tracking_id": "jtCLF0g4lytYtkco7rts1",
+      "amount_due": 0,
+      "group_name": "",
+      "due_date": null,
+      "device_id": null,
+      "last_attempt_at": "2026-12-11T14:38:51.038Z",
+      "error_message": null,
+      "billing_period": "2026-12",
+      "android_received_at": null,
+      "lms_latency_ms": null,
+      "android_latency_ms": null,
+      "carrier_latency_ms": null,
+      "total_latency_ms": null,
+      "sent_at": "2026-12-11T14:38:55.787Z",
+      "updated_at": "2026-12-11T14:38:48.389Z"
+    },
+    {
+      "id": "sms-att-1796999928384-zlddz",
+      "student_id": "usr-1794845304037",
+      "recipient_phone": "+998975479606",
+      "recipient_name": "Mustafo Hayitov (Onasi)",
+      "recipient_type": "mother",
+      "category": "attendance",
+      "attendance_status": "present",
+      "message_text": "🟢 Hurmatli ota-ona!\n\nFarzandingiz Mustafo Hayitov bugun (11.12.2026) darsga keldi.\n⏰ Dars vaqti: 18:00 - 19:30\n\nFarzandingizning bilim olishdagi intilishini qo‘llab-quvvatlaymiz!\nHurmat bilan, Shaxnoza Ismatova",
+      "course_name": "Мини-мир",
+      "status": "sent",
+      "attempts": 0,
+      "max_attempts": 3,
+      "idempotency_key": "sms-att-usr-1794845304037-2026-12-11-present-1796999928384",
+      "scheduled_at": "2026-12-11T14:38:48.384Z",
+      "queued_at": "2026-12-11T14:38:48.384Z",
+      "created_at": "2026-12-11T14:38:48.384Z",
+      "dispatched_at": null,
+      "android_sent_at": null,
+      "delivered_at": "2026-12-11T14:39:23.083Z",
+      "failed_at": null,
+      "tracking_id": "o8dO426vA3j1InuvX7QNf",
+      "amount_due": 0,
+      "group_name": "",
+      "due_date": null,
+      "device_id": null,
+      "last_attempt_at": "2026-12-11T14:39:02.457Z",
+      "error_message": null,
+      "billing_period": "2026-12",
+      "android_received_at": null,
+      "lms_latency_ms": null,
+      "android_latency_ms": null,
+      "carrier_latency_ms": null,
+      "total_latency_ms": null,
+      "sent_at": "2026-12-11T14:39:09.653Z",
+      "updated_at": "2026-12-11T14:38:48.387Z"
     }
   ],
   "educo_db_sms_logs": [
+    {
+      "id": "log-1796999949653",
+      "queue_id": "sms-att-1796999928384-zlddz",
+      "recipient_phone": "+998975479606",
+      "recipient_name": "Mustafo Hayitov (Onasi)",
+      "message_text": "🟢 Hurmatli ota-ona!\n\nFarzandingiz Mustafo Hayitov bugun (11.12.2026) darsga keldi.\n⏰ Dars vaqti: 18:00 - 19:30\n\nFarzandingizning bilim olishdagi intilishini qo‘llab-quvvatlaymiz!\nHurmat bilan, Shaxnoza Ismatova",
+      "status": "sent",
+      "tracking_id": "o8dO426vA3j1InuvX7QNf",
+      "sent_at": "2026-12-11T14:39:09.653Z"
+    },
+    {
+      "id": "log-1796999935787",
+      "queue_id": "sms-att-1796999928385-gu2m6",
+      "recipient_phone": "+998774559597",
+      "recipient_name": "Akbarov Sulaymon (Onasi)",
+      "message_text": "🟢 Hurmatli ota-ona!\n\nFarzandingiz Akbarov Sulaymon bugun (11.12.2026) darsga keldi.\n⏰ Dars vaqti: 18:00 - 19:30\n\nFarzandingizning bilim olishdagi intilishini qo‘llab-quvvatlaymiz!\nHurmat bilan, Shaxnoza Ismatova",
+      "status": "sent",
+      "tracking_id": "jtCLF0g4lytYtkco7rts1",
+      "sent_at": "2026-12-11T14:38:55.787Z"
+    },
     {
       "id": "log-1795084570417",
       "queue_id": "sms-manual-1795084551725",
@@ -17907,6 +20897,161 @@
       "status": "sent",
       "tracking_id": "YjhNERgysO9xom-XcMyn3",
       "sent_at": "2026-11-17T03:00:54.162Z"
+    },
+    {
+      "id": "sms-log-1796320375557-ywpu",
+      "queue_id": "sms-manual-1795084551725",
+      "tracking_id": "CH_fVJuQuA_NP8LYUUVOi",
+      "device_id": null,
+      "recipient_phone": "+998935821774",
+      "recipient_name": "Abdulazizbek Orifjonov",
+      "status": "DELIVERED",
+      "dispatched_at": "2026-11-19T13:36:02.377+03:00",
+      "android_received_at": "2026-11-19T13:36:06.255+03:00",
+      "android_sent_at": "2026-11-19T13:36:06.835+03:00",
+      "delivered_at": "2026-11-19T13:36:09.242+03:00",
+      "failed_at": null,
+      "response_payload": {
+        "reconciled": true,
+        "gateway_state": "Delivered",
+        "states": {
+          "Delivered": "2026-11-19T13:36:09.242+03:00",
+          "Pending": "2026-11-19T13:36:02.376+03:00",
+          "Processed": "2026-11-19T13:36:06.255+03:00",
+          "Sent": "2026-11-19T13:36:06.835+03:00"
+        },
+        "lms_latency_ms": 10649,
+        "cloud_to_phone_latency_ms": 3878,
+        "phone_to_carrier_latency_ms": 580,
+        "carrier_latency_ms": 2407,
+        "total_latency_ms": 17514
+      },
+      "error_details": null,
+      "created_at": "2026-12-03T17:52:55.557Z"
+    },
+    {
+      "id": "sms-log-1796320375573-zf41",
+      "queue_id": "sms-manual-1795084498436",
+      "tracking_id": "FxiFeUlY_njlZvKMvQDF-",
+      "device_id": null,
+      "recipient_phone": "+998936101774",
+      "recipient_name": "Abdulazizbek (Admin)",
+      "status": "DELIVERED",
+      "dispatched_at": "2026-11-19T13:35:08.106+03:00",
+      "android_received_at": "2026-11-19T13:35:16.563+03:00",
+      "android_sent_at": "2026-11-19T13:35:17.156+03:00",
+      "delivered_at": "2026-11-19T13:50:29.309+03:00",
+      "failed_at": null,
+      "response_payload": {
+        "reconciled": true,
+        "gateway_state": "Delivered",
+        "states": {
+          "Delivered": "2026-11-19T13:50:29.309+03:00",
+          "Pending": "2026-11-19T13:35:08.104+03:00",
+          "Processed": "2026-11-19T13:35:16.563+03:00",
+          "Sent": "2026-11-19T13:35:17.156+03:00"
+        },
+        "lms_latency_ms": 9668,
+        "cloud_to_phone_latency_ms": 8457,
+        "phone_to_carrier_latency_ms": 593,
+        "carrier_latency_ms": 912153,
+        "total_latency_ms": 930871
+      },
+      "error_details": null,
+      "created_at": "2026-12-03T17:52:55.573Z"
+    },
+    {
+      "id": "sms-log-1796320375593-lq4m",
+      "queue_id": "sms-manual-1795084308279",
+      "tracking_id": "63PvullMYrtvZhBsncwPX",
+      "device_id": null,
+      "recipient_phone": "+998936101774",
+      "recipient_name": "Telegram orqali yozilgan",
+      "status": "DELIVERED",
+      "dispatched_at": "2026-11-19T13:31:48.779+03:00",
+      "android_received_at": "2026-11-19T13:31:56.471+03:00",
+      "android_sent_at": "2026-11-19T13:31:57.147+03:00",
+      "delivered_at": "2026-11-19T13:50:28.794+03:00",
+      "failed_at": null,
+      "response_payload": {
+        "reconciled": true,
+        "gateway_state": "Delivered",
+        "states": {
+          "Delivered": "2026-11-19T13:50:28.794+03:00",
+          "Pending": "2026-11-19T13:31:48.778+03:00",
+          "Processed": "2026-11-19T13:31:56.471+03:00",
+          "Sent": "2026-11-19T13:31:57.147+03:00"
+        },
+        "lms_latency_ms": 500,
+        "cloud_to_phone_latency_ms": 7692,
+        "phone_to_carrier_latency_ms": 676,
+        "carrier_latency_ms": 1111647,
+        "total_latency_ms": 1120515
+      },
+      "error_details": null,
+      "created_at": "2026-12-03T17:52:55.593Z"
+    },
+    {
+      "id": "sms-log-1796320375617-w15v",
+      "queue_id": "sms-manual-1795084151284",
+      "tracking_id": "A7UwZfm8IsK0Ehszrjj5T",
+      "device_id": null,
+      "recipient_phone": "+998936101774",
+      "recipient_name": "Telegram orqali yozilgan",
+      "status": "DELIVERED",
+      "dispatched_at": "2026-11-19T13:29:50.074+03:00",
+      "android_received_at": "2026-11-19T13:29:59.145+03:00",
+      "android_sent_at": "2026-11-19T13:29:59.963+03:00",
+      "delivered_at": "2026-11-19T13:50:27.732+03:00",
+      "failed_at": null,
+      "response_payload": {
+        "reconciled": true,
+        "gateway_state": "Delivered",
+        "states": {
+          "Delivered": "2026-11-19T13:50:27.732+03:00",
+          "Pending": "2026-11-19T13:29:50.073+03:00",
+          "Processed": "2026-11-19T13:29:59.145+03:00",
+          "Sent": "2026-11-19T13:29:59.963+03:00"
+        },
+        "lms_latency_ms": 38790,
+        "cloud_to_phone_latency_ms": 9071,
+        "phone_to_carrier_latency_ms": 818,
+        "carrier_latency_ms": 1227769,
+        "total_latency_ms": 1276448
+      },
+      "error_details": null,
+      "created_at": "2026-12-03T17:52:55.617Z"
+    },
+    {
+      "id": "sms-log-1796320375638-vb0c",
+      "queue_id": "sms-manual-1795083783712",
+      "tracking_id": "_oHymF5-TnkILvX3KdMHj",
+      "device_id": null,
+      "recipient_phone": "+998936101774",
+      "recipient_name": "Telegram orqali yozilgan",
+      "status": "DELIVERED",
+      "dispatched_at": "2026-11-19T13:23:24.496+03:00",
+      "android_received_at": "2026-11-19T13:26:16.542+03:00",
+      "android_sent_at": "2026-11-19T13:26:17.601+03:00",
+      "delivered_at": "2026-11-19T13:26:21.837+03:00",
+      "failed_at": null,
+      "response_payload": {
+        "reconciled": true,
+        "gateway_state": "Delivered",
+        "states": {
+          "Delivered": "2026-11-19T13:26:21.837+03:00",
+          "Pending": "2026-11-19T13:23:24.495+03:00",
+          "Processed": "2026-11-19T13:26:16.542+03:00",
+          "Sent": "2026-11-19T13:26:17.601+03:00"
+        },
+        "lms_latency_ms": 20784,
+        "cloud_to_phone_latency_ms": 172046,
+        "phone_to_carrier_latency_ms": 1059,
+        "carrier_latency_ms": 4236,
+        "total_latency_ms": 198125
+      },
+      "error_details": null,
+      "created_at": "2026-12-03T17:52:55.638Z"
     }
   ],
   "educo_db_chat_messages": [
@@ -18017,6 +21162,17 @@
           "seen_at": "2026-11-01T08:15:08.115Z"
         }
       ]
+    },
+    {
+      "id": "msg-1796357301969-0ebh",
+      "group_id": "grp-fullstack",
+      "sender_id": "usr-teacher-ismatova",
+      "message": "salom",
+      "created_at": "2026-12-04T04:08:21.969Z",
+      "updated_at": "2026-12-04T04:08:21.969Z",
+      "chat_attachments": [],
+      "seen_by": [],
+      "reactions": []
     }
   ],
   "educo_db_notifications": [
@@ -18269,6 +21425,76 @@
       "is_read": false,
       "link": "/attendance",
       "created_at": "2026-11-19T12:45:08.700Z"
+    },
+    {
+      "id": "notif-ht-1796993153037-t6qn",
+      "user_id": "usr-teacher-yusupjonova",
+      "title": "⏰ Shoshilinch: Darsning yarmi (45 daqiqa) o‘tdi!",
+      "message": "«Arab tili 1.1 (ARB-1.1)» guruhi darsi boshlanganiga 45 daqiqa bo‘ldi. Davomat hali olinmadi. Iltimos, darhol belgilang!",
+      "type": "warning",
+      "is_read": false,
+      "link": "/attendance",
+      "created_at": "2026-12-11T12:45:53.038Z"
+    },
+    {
+      "id": "notif-ht-1796996702738-hj1a",
+      "user_id": "usr-1793622233829",
+      "title": "⏰ Shoshilinch: Darsning yarmi (45 daqiqa) o‘tdi!",
+      "message": "«Rus tili 1.3 (RUS-1.3)» guruhi darsi boshlanganiga 45 daqiqa bo‘ldi. Davomat hali olinmadi. Iltimos, darhol belgilang!",
+      "type": "warning",
+      "is_read": false,
+      "link": "/attendance",
+      "created_at": "2026-12-11T13:45:02.746Z"
+    },
+    {
+      "id": "notif-ht-1796996704386-x7v1",
+      "user_id": "usr-1793622233829",
+      "title": "⏰ Shoshilinch: Darsning yarmi (45 daqiqa) o‘tdi!",
+      "message": "«Rus tili 1.2 (RUS-1.2)» guruhi darsi boshlanganiga 45 daqiqa bo‘ldi. Davomat hali olinmadi. Iltimos, darhol belgilang!",
+      "type": "warning",
+      "is_read": false,
+      "link": "/attendance",
+      "created_at": "2026-12-11T13:45:04.386Z"
+    },
+    {
+      "id": "notif-ht-1796996709648-8070",
+      "user_id": "usr-1793466843425",
+      "title": "⏰ Shoshilinch: Darsning yarmi (45 daqiqa) o‘tdi!",
+      "message": "«Full Stack guruhi (IT-1.1)» guruhi darsi boshlanganiga 45 daqiqa bo‘ldi. Davomat hali olinmadi. Iltimos, darhol belgilang!",
+      "type": "warning",
+      "is_read": false,
+      "link": "/attendance",
+      "created_at": "2026-12-11T13:45:09.648Z"
+    },
+    {
+      "id": "notif-ht-1797054322548-2jcd",
+      "user_id": "usr-1793603060709",
+      "title": "⏰ Shoshilinch: Darsning yarmi (45 daqiqa) o‘tdi!",
+      "message": "«Matematika 1.2 (MAT-1.2)» guruhi darsi boshlanganiga 45 daqiqa bo‘ldi. Davomat hali olinmadi. Iltimos, darhol belgilang!",
+      "type": "warning",
+      "is_read": false,
+      "link": "/attendance",
+      "created_at": "2026-12-12T05:45:22.551Z"
+    },
+    {
+      "id": "notif-ht-1797054325625-fedr",
+      "user_id": "usr-1793622233829",
+      "title": "⏰ Shoshilinch: Darsning yarmi (45 daqiqa) o‘tdi!",
+      "message": "«Rus tili 1.3 (RUS-1.3)» guruhi darsi boshlanganiga 45 daqiqa bo‘ldi. Davomat hali olinmadi. Iltimos, darhol belgilang!",
+      "type": "warning",
+      "is_read": false,
+      "link": "/attendance",
+      "created_at": "2026-12-12T05:45:25.625Z"
+    },
+    {
+      "id": "notif-ht-1797223552218-5ftj",
+      "user_id": "usr-teacher-toshtemirova",
+      "title": "⏰ Shoshilinch: Darsning yarmi (45 daqiqa) o‘tdi!",
+      "message": "«Ingliz tili 1.1 (ENG-1.1)» guruhi darsi boshlanganiga 45 daqiqa bo‘ldi. Davomat hali olinmadi. Iltimos, darhol belgilang!",
+      "type": "warning",
+      "is_read": false,
+      "link": "/attendance",
+      "created_at": "2026-12-14T04:45:52.218Z"
     }
   ],
   "educo_db_sms_settings": {
@@ -21124,7 +24350,7 @@
       "joined_at": "2026-11-04T06:03:14.870Z"
     }
   ],
-  "_sync_version": 11118,
+  "_sync_version": 34888,
   "_deleted_ids": [
     "usr-1793468630979",
     "usr-test-sync-1",
@@ -21447,8 +24673,23 @@
     "sms-manual-1794661649625",
     "sms-manual-1794662948666",
     "sms-manual-1794666934485",
-    "sms-att-1794675464959-ljbk0"
+    "sms-att-1794675464959-ljbk0",
+    "br-1796362388780"
   ],
-  "_updated_at": 1795095937099,
-  "educo_db_teacher_feedback": []
+  "_updated_at": 1797223812161,
+  "educo_db_teacher_feedback": [],
+  "educo_db_branches": [
+    {
+      "id": "br-main",
+      "name": "Asosiy filial",
+      "address": "",
+      "phone": "",
+      "is_main": true,
+      "status": "active",
+      "admin_ids": [],
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z"
+    }
+  ],
+  "educo_db_audit_logs": []
 }
